@@ -4,8 +4,8 @@
 
 ## 概要
 
-**LxiRaw_Open** は、指定された接続先情報またはプロパティ設定値に基づき、LXI 計測器との **SCPI Raw Socket 通信セッション** を開設する通信制御系コマンドです。
-共通基底クラス `LxiOpenCommandBase`（`TermAnalysis.Lxi.Core`）を継承し、`RawScpiTransportClient.Shared` を介して TCP ソケット接続（`SocketTransportCore` ベース、既定ポート `5025`）を確立します。既存セッションが存在する場合は安全にクローズした上で新規接続を行います。
+**LxiRaw_Open** は、指定された接続先情報に基づき、LXI 計測器との **SCPI Raw Socket 通信セッション** を開設する通信制御系コマンドです。
+共通基底クラス `LxiOpenCommandBase`（`TermAnalysis.Lxi.Core`）を継承し、`RawScpiTransportClient` を生成して TCP ソケット接続（既定ポート `5025`）を確立し、`LxiSessionRegistry.Shared` へ登録・アクティブ化します。同一エイリアスの既存セッションが存在する場合は安全にクローズした上で新規接続を行います。
 
 ---
 
@@ -14,18 +14,19 @@
 ### コマンド構文
 
 ```csv
-,SEQUENCE, [ステップキー], LxiRaw_Open, "[IP: 192.168.0.10]", "[Port: 5025]", "[TimeoutMs: 5000]"
+,SEQUENCE, [ステップキー], LxiRaw_Open, "[IP: 127.0.0.1]", "[Port: 5025]", "[TimeoutMs: 5000]", "[Alias: default]"
 ```
 
-※ 引数を省略した場合は、プロパティ設定画面の現在値が自動適用されます。
+※ 引数を省略した場合は、各既定値（`127.0.0.1`、`5025`、`5000` ms、エイリアス `"default"`）が適用されます。
 
 ### パラメータ（引数）一覧
 
 | 引数位置 | 引数名 | 必須/任意 | 説明・制約 |
 | :--- | :--- | :---: | :--- |
-| 第 1 引数 | `IP` | 任意 | 接続先 LXI 計測器の IPv4 / IPv6 アドレスまたはホスト名（既定: UI 設定値または `"192.168.0.10"`）。Auto-IP（`169.254.x.x`）およびローカルループバック（`127.0.0.1`）に対応します。 |
+| 第 1 引数 | `IP` | 任意 | 接続先 LXI 計測器の IPv4 / IPv6 アドレスまたはホスト名（省略時の既定値: **`"127.0.0.1"`** ）。Auto-IP（`169.254.x.x`）、IPv4 ループバック（`127.0.0.1`）、および IPv6（`"::1"`, `"[::1]"`, `"fe80::1%12"`, `"[::1]:5025"` 形式）に対応します。 |
 | 第 2 引数 | `Port` | 任意 | SCPI Raw Socket の TCP ポート番号（`1`〜`65535`、既定: `"5025"`）。 |
-| 第 3 引数 | `TimeoutMs` | 任意 | 接続確立および送受信のタイムアウト時間［ミリ秒］（`100`〜`300000`、既定: `"5000"`）。 |
+| 第 3 引数 | `TimeoutMs` | 任意 | 接続確立および送受信のタイムアウト時間［ミリ秒］（`100` 以上の整数、既定: `"5000"`。非数値文字列はサブアドレスとして解釈）。 |
+| 第 4 引数 | `Alias` | 任意 | セッション識別用エイリアス名（例: `"PSU1"`, `"DMM1"`）。省略時は既定セッション（`"default"`）として単一接続を管理します。 |
 
 ---
 
@@ -78,7 +79,7 @@ sequenceDiagram
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
-    Cmd->>Cmd: IsExtensionLicensed("LxiRaw") ＆ ValidateParamRange(0, 3) ＆ 引数解析
+    Cmd->>Cmd: IsExtensionLicensed("LxiRaw") ＆ ValidateParamRange(0, 4) ＆ 引数解析
     Cmd->>Trans: ConnectAsync(ip, port, null, timeoutMs) (TCP 3-Way Handshake)
     Trans->>Dev: 接続ハンドシェイク送出
     Dev-->>Trans: 接続確立応答
@@ -98,7 +99,7 @@ sequenceDiagram
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
 1. **ライセンス検証および引数範囲ガード**:
-   - `LxiRaw` 拡張ライセンスが未認証の場合はエラーコード `-100` で停止し、引数が 4 個以上指定された場合（`ValidateParamRange(0, 3)` 違反）は `_log.LogError` に記録して `SetErrorAndHalt` で停止します。
+   - `LxiRaw` 拡張ライセンスが未認証の場合はエラーコード `-100` で停止し、引数が 5 個以上指定された場合（`ValidateParamRange(0, 4)` 違反）は `_log.LogError` に記録して `SetErrorAndHalt` で停止します。
 2. **既存セッションの安全解放と接続失敗停止**:
    - 再オープン時は既存セッションを先に切断してから新規接続します。ネットワーク到達不可・タイムアウト・ポート拒否時は `SetErrorAndHalt(-1, failMsg)` で安全停止します。
 
@@ -119,4 +120,4 @@ sequenceDiagram
 | No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | 正常系 | `IsSimulationMode = true` 下で引数 `"192.168.0.20"`, `"5025"`, `"3000"` を指定して実行 | `!param.HasError` かつ `param.IsCommandGo == true`、`Host == "192.168.0.20"`、`Port == 5025`、`TimeoutMs == 3000` となる | 接続先パラメータ反映およびセッションオープンの検証 |
-| **2** | 異常系 | 余剰引数（`"192.168.0.20"`, `"5025"`, `"3000"`, `"EXTRA"`）を指定して実行 | `ValidateParamRange(0, 3)` により拒否され、`HasError == true` かつ `!IsCommandGo` となる | 引数上限超過時のバリデーション拒否検証 |
+| **2** | 異常系 | 余剰引数（`"192.168.0.20"`, `"5025"`, `"3000"`, `"PSU1"`, `"EXTRA"`）を指定して実行 | `ValidateParamRange(0, 4)` により拒否され、`HasError == true` かつ `!IsCommandGo` となる | 引数上限超過時のバリデーション拒否検証 |

@@ -13,7 +13,7 @@
 ### コマンド構文
 
 ```csv
-,SEQUENCE, [ステップキー], LxiMulti_Query, "[Alias]", "[CommandText]", "[DestKey]"
+,SEQUENCE, [ステップキー], LxiMulti_Query, "[Alias]", "[CommandText]", "[DestKey(任意)]", "[TimeoutMs(任意)]"
 ```
 
 ### パラメータ（引数）一覧
@@ -22,7 +22,8 @@
 | :--- | :--- | :---: | :--- |
 | 第 1 引数 | `Alias` | 必須 | 問い合わせ先計測器のエイリアス名（例: `"DMM1"`）。 |
 | 第 2 引数 | `CommandText` | 必須 | 送信するクエリ文字列（例: `"MEAS:VOLT:DC?"`）。変数展開対応。 |
-| 第 3 引数 | `DestKey` | 必須 | 応答文字列を格納する `PARAM` 変数キー名。 |
+| 第 3 引数 | `DestKey` | 任意 | 応答文字列を格納する `PARAM` 変数キー名。省略時は結果セルおよび共通受信ワークバッファのみへ格納。 |
+| 第 4 引数 | `TimeoutMs` | 任意 | 応答待機タイムアウト時間［ミリ秒］（省略時は `0` としてクライアント既定値を使用）。 |
 
 ---
 
@@ -72,17 +73,17 @@ sequenceDiagram
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
-    Cmd->>Cmd: IsExtensionLicensed("LxiMulti") ＆ ValidateParamRange(3, 3)
-    Cmd->>Mgr: QueryAsync(alias, command)
-    Mgr->>Dev: ILxiTransportClient.QueryAsync(command)
+    Cmd->>Cmd: IsExtensionLicensed("LxiMulti") ＆ ValidateParamRange(2, 4)
+    Cmd->>Mgr: Query(alias, command, timeoutMs)
+    Mgr->>Dev: ILxiTransportClient.Query(command, timeoutMs)
     Dev-->>Mgr: 応答文字列
     alt 取得成功 (または IsSimulationMode == true)
         Mgr-->>Cmd: response
         Cmd->>Cmd: DestKey ＆ 結果セル ＆ ワークバッファへ格納
         Cmd-->>Driver: 正常完了 (IsCommandGo = true)
     else 未登録・タイムアウト・通信失敗
-        Mgr-->>Cmd: 例外
-        Cmd->>Cmd: SetErrorAndHalt(-1, failMsg)
+        Mgr-->>Cmd: null / 例外
+        Cmd->>Cmd: ERROR_TIMEOUT 格納 / SetErrorAndHalt
         Cmd-->>Driver: 異常停止 (IsCommandGo = false)
     end
     deactivate Cmd
@@ -92,7 +93,7 @@ sequenceDiagram
 
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
-1. **ライセンス・引数検証**: `LxiMulti` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(3, 3)` 違反）時は停止します。
+1. **ライセンス・引数検証**: `LxiMulti` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(2, 4)` 違反）時は停止します。
 2. **セッション別排他制御**: 同一エイリアスへの同時アクセスをチャネル単位ロックで直列化し、他エイリアスとは並列性を維持します。
 
 ---
@@ -112,4 +113,4 @@ sequenceDiagram
 | No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | 正常系 | `IsSimulationMode = true` 下で `"DMM1"`, `"*IDN?"`, `"V_OUT"` を実行 | `!HasError`、`IsCommandGo == true`、`V_OUT` に模擬応答が格納される | エイリアス指定個別クエリの検証 |
-| **2** | 異常系 | 未登録エイリアス `"NONE"` を指定して実行 | `HasError == true` かつ `!IsCommandGo` となる | 未登録エイリアス拒否の検証 |
+| **2** | 異常系 | 引数 1 個以下・5 個以上（`ValidateParamRange(2, 4)` 違反）、または未登録エイリアス `"NONE"` を指定して実行 | `HasError == true` かつ `!IsCommandGo` となる | 引数範囲違反・未登録エイリアス拒否の検証 |

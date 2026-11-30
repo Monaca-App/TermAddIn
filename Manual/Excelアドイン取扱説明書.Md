@@ -1,6 +1,6 @@
 ﻿# Excelアドイン取扱説明書 (User Manual)
 
-本ドキュメントは、Excel 上からシリアル機器（RS-232C / UART）、ネットワーク機器（Telnet）、産業用 Modbus 機器、ならびに三菱電機 MELSEC・オムロン SYSMAC・キーエンス KV シーケンサのテストシーケンスを構築・実行するための **Excel アドイン（TermAddIn）** の総合取扱説明書です。リボン機能、4 列制御ブロックと 3 種実行ボタン（単体・`Step`・`Start`）、Excel エクステンション順序制御、設定ファイル（`Setting.xml`）、除外キャッシュ機構、32bit / 64bit 動作環境、および関連マクロコマンドリファレンスを本書 1 冊に統合して解説します。
+本ドキュメントは、Excel 上からシリアル機器（RS-232C / UART）、ネットワーク機器（Telnet）、産業用 Modbus 機器、三菱電機 MELSEC・オムロン SYSMAC・キーエンス KV シーケンサ、ならびに LAN（LXI 規格）6 拡張（`LxiRaw` / `LxiVxi11` / `LxiHiSlip` / `LxiEvent` / `LxiSync` / `LxiMulti`）のテストシーケンスを構築・実行するための **Excel アドイン（TermAddIn）** の総合取扱説明書です。リボン機能、4 列制御ブロックと 3 種実行ボタン（単体・`Step`・`Start`）、Excel エクステンション順序制御、設定ファイル（`Setting.xml`）、除外キャッシュ機構、32bit / 64bit 動作環境、および関連マクロコマンドリファレンスを本書 1 冊に統合して解説します。
 
 ---
 
@@ -61,9 +61,11 @@ Excel の上部メニュー（ **「アドイン」** タブ）に追加され�
 | **①〜②** | **ツール** | **スタイル保存** | 選択行（単体実行行 9 キー／制御ブロック行 6 キー）のセル書式を既定テンプレートとして `Setting.xml` へ保存 |
 | **②** | | **Startボタン配置** | シート上に 4 列制御ブロック（`Start` ボタン・`Step` ボタン・`開始位置`・`現在位置`）を動的配置 |
 | **②** | | **シーケンス削除** | 選択中のシーケンス行（2行分）または制御ブロック行（`Start` / `Step` 両ボタン含む）を安全に削除 |
+| **②** | | **スタイル適用** | アクティブシート上の全シーケンス行・制御ブロックへ保存済みスタイル（背景色・罫線・フォント・列幅・ボタンスタイル）を一括適用し、全 Monaca ボタンを現在のセルサイズ（2行分）へ整列・再描画 |
 | **②** | | **テレメトリ分析** | テレメトリログ（`telemetry_*.jsonl`）のコマンド別集計・棒グラフ・ウォーターフォール・構造化ログを GUI で可視化分析（[操作説明書](./Core/TelemetryAnalyzer.Md)） |
 | **③〜④** | **Term制御** | **ツール起動** | ④ タスク番号の選択ダイアログ（`P1`〜`P10`）で選択したターミナルメイン画面を起動・前面表示 |
 | **③〜④** | | **シーケンス配置** | ④ タスク番号選択後にコマンド編集画面をモーダル表示し、選択・編集したコマンドとパラメータの 2 行構成を基準列へ自動生成 |
+| **③** | | **環境起動配置** | 「使い方」シート等のセットアップページ上の任意セルへ、ダイアログで `TermAddIn`（`MonacaBtn_EnvT_*`）または `TermEmulator`（`MonacaBtn_EnvE_*`）を選択した 2 行×3 列の環境起動ブロックを配置（タスク番号選択ダイアログは開きません） |
 
 ---
 
@@ -79,6 +81,7 @@ Excel の上部メニュー（ **「アドイン」** タブ）に追加され�
     2. **単体実行シーケンス行（9 キー）と制御ブロック行（6 キー）の自動判別・別管理** :
        * **単体実行シーケンス行を選択して保存した場合** : `Label`（実行ボタン列）、`WaitLabel` / `WaitValue`、`CommandLabel` / `CommandValue`、`ResultLabel` / `ResultValue`、`ParamHelp` / `ParamValue` の **9 キー** が列幅を含めて保存されます。
        * **Start / Step 制御ブロック行を選択して保存した場合** : 基準列から順に `StartButton`（`col`）、`StepButton`（`col + 1`）、`StartLabel` / `StartValue`（`col + 2`）、`CurrentLabel` / `CurrentValue`（`col + 3`）の **6 キー** が個別スタイルとして保存されます。ただし **制御ブロック 4 列の列幅は保存・復元の管理対象から除外されており、次回配置時も単体実行シーケンス行側で設定された列幅がそのまま維持されます** （列幅の上書き干渉を防止）。
+       * **環境起動ブロック行（`MonacaBtn_EnvT_*` / `MonacaBtn_EnvE_*`）を選択して保存した場合** : 起動ボタン列（`EnvButton`）、オプション見出し／値（`EnvOptionLabel` / `EnvOptionValue`）、ロードファイル見出し／値（`EnvFilesLabel` / `EnvFilesValue`）の **5 キー** が列幅を含めて保存され、新規配置および「スタイル適用」へ反映されます。
 
 #### 🔘 Startボタン配置 ボタン
 *   **機能** : シーケンス全体の一括実行および 1 ステップずつのデバッグ実行を統括する **4 列構成の制御ブロック** を、シートの基準列に揃えて縦 2 行で動的配置します。
@@ -97,6 +100,11 @@ Excel の上部メニュー（ **「アドイン」** タブ）に追加され�
 #### 🔘 シーケンス削除 ボタン
 *   **機能** : アクティブセルが存在する単体実行シーケンス行（2 行分）、または制御ブロック行（`Start` ボタン・`Step` ボタンを含む 2 行分）をシート上から安全に削除します。
 *   **確認ダイアログとボタンの安全な削除** : 削除確認ダイアログで [はい] を選択した場合のみ、対象 2 行上のすべてのボタン（`Start` / `Step` / 単体 `実行` ボタン）を安全に解除・削除したうえで行削除（上方向シフト）を実行します。
+
+#### 🔘 スタイル適用 ボタン
+*   **機能** : アクティブシート上に配置されているすべての単体実行シーケンス行（`Wait` / `Command` / `Result` / 公開パラメータ列）および制御ブロック行（`Start` / `Step` / `開始位置` / `現在位置`）へ「スタイル保存」済みの書式を一括適用し、あわせてすべての Monaca 管理ボタンを確定後のセルの列幅・行高（縦 2 行分）にぴったり合わせて整列・再描画します。
+*   **保存済みスタイルの自動適用** : `Setting.xml` に記録されている単体実行行 9 キー（`Label` / `WaitLabel` / `WaitValue` / `CommandLabel` / `CommandValue` / `ResultLabel` / `ResultValue` / `ParamHelp` / `ParamValue`、列幅含む）および制御ブロック 6 キー（`StartButton` / `StepButton` / `StartLabel` / `StartValue` / `CurrentLabel` / `CurrentValue`、列幅除外）の背景色・罫線・文字色・フォント・ボタンスタイルを一括反映します（未記録のキーは既存書式を維持します）。
+*   **用途** : 「スタイル保存」で新しいデザインを登録したあとに既存シート全体へ一括反映したい場合や、列幅・行高変更や手動操作で不揃いになったボタン位置・サイズをワンクリックで均一に揃え直したい場合に使用します（`xlMove` を維持しつつ内部描画をリフレッシュするため、ボタン文字が横に引き伸ばされて乱れることはありません）。
 
 #### 🔘 テレメトリ分析 ボタン
 *   **機能** : 解析エンジンが出力するテレメトリログ（`telemetry_traces.jsonl` / `telemetry_logs.jsonl` / `telemetry_metrics.jsonl`）を読み込み、KPI サマリー・コマンド別処理時間集計・水平棒グラフ・`TraceId` ウォーターフォールタイムライン・構造化ログ・メトリクスを統合分析する GUI 画面（`TelemetryAnalyzer`）を開きます。
@@ -128,6 +136,12 @@ Excel の上部メニュー（ **「アドイン」** タブ）に追加され�
     *   結果出力項目が定義されたコマンドでは、ブック内の名前定義から出力先を選択できます。
     *   `Result` 下段セルに名前定義（例: `応答データ_CH1`）や別セル番地が設定されている場合、実行結果は **その指定先セルへ転記され、`Result` 下段セル自身の名前定義文字列は上書きされずに保持** されます（`Result` 下段が空欄の場合のみ `Result` 下段セル自身へ書き込まれます）。
 
+#### 🔘 環境起動配置 ボタン
+*   **機能** : 「使い方」シート等のセットアップページ上の任意アクティブセル位置へ、ファイル指定付きで **`TermAddIn`** または **`TermEmulator.exe`** を起動する **2 行×3 列の環境起動ブロック** を配置します。
+*   **配置設定ダイアログでの選択** :
+    *   **`TermAddIn`（`MonacaBtn_EnvT_*`）**: オプション欄にタスク番号（`P1`〜`P10`）、ロードファイル欄にコマンド定義ファイル（`.csv`、`+` 連結対応）を指定します。ボタン押下時、実在ファイルが 1 件以上確認された場合のみ **対象タスクの現在の記憶（`Setting.xml`）を全クリアして新しい指定ファイル群で記憶しなおし** 、コマンド一覧を即時再構築します（実在 0 件時は既存記憶を保護してエラー中断）。
+    *   **`TermEmulator`（`MonacaBtn_EnvE_*`）**: ロードファイル欄にシミュレータ設定ファイル（`.temu.xml`、`+` 連結対応）を指定します。ボタン押下時、`TermEmulator.exe` を `--file="..."` 付きで **一時適用モード（`Profiles` 非破壊・終了時自動無効化）** にて起動します（既起動時は差し替えリロード＆前面表示）。
+
 ---
 
 ## 🗂️ 3. シート上の実行ボタンと順序制御仕様
@@ -155,13 +169,13 @@ Excel の上部メニュー（ **「アドイン」** タブ）に追加され�
 *   **動作** : `現在位置` セルが空欄の場合は `開始位置` から新規開始し、`現在位置` に番地が入っている場合（`Step` 実行の途中、`Excel_Break` による一時停止後、またはキャンセル中断後）は **その `現在位置` の続きから途中再開** して、1 ステップごとに `現在位置` を動的更新しながら連続実行します。ライセンス未認証等で無効状態となっているボタン行は `"NOP"`（何もしない行）として自動スキップして進行し、正常完走または `Excel_Exit` 到達時に `現在位置` とループスタックをクリアします。
 
 ### 🔀 4. Excel エクステンション共通コマンドによる順序制御
-専用ボタンを増やすことなく、通常のミニシーケンス（`,SEQUENCE`）内に `Core\Excel` ドメインの 8 コマンド（`Excel_Jump`, `Excel_Judge`, `Excel_Loop`, `Excel_Next`, `Excel_Break`, `Excel_Wait`, `Excel_Msg_Box`, `Excel_Exit`）を記述することで、測定値に応じたシート行の条件分岐ジャンプや複数行区間の反復ループを実行できます。ミニシーケンス側ではジャンプ先を **1 始まりの公開パラメータ番号** で指定し、実際の遷移先セル番地（`A12` 等）または Excel 名前定義はシート側の対応パラメータ列で柔軟に指定します。
+専用ボタンを増やすことなく、通常のミニシーケンス（`,SEQUENCE`）内に `Core\Excel` ドメインの 9 コマンド（`Excel_Jump`, `Excel_Select`, `Excel_Judge`, `Excel_Loop`, `Excel_Next`, `Excel_Break`, `Excel_Wait`, `Excel_Msg_Box`, `Excel_Exit`）を記述することで、測定値に応じたシート行の条件分岐ジャンプ・インデックス多分岐や複数行区間の反復ループを実行できます。ミニシーケンス側ではジャンプ先を **公開パラメータキー名** で指定し、実際の遷移先セル番地（`A12` 等）または Excel 名前定義はシート側の対応パラメータ列で柔軟に指定します。
 
 ---
 
 ## 💾 4. 設定の自動保存・復元機能
 *   **Excel セルの装飾テンプレート（全 15 キー）** : 「スタイル保存」で登録した単体実行行（9 キー）および制御ブロック行（6 キー、列幅非干渉）の書式は `Setting.xml` に自動保存され、次回配置時にそのまま再現されます。
-*   **各通信プロトコルおよび画面座標設定** : COM ポート条件、Telnet 接続先、Modbus 32 チャネル設定、MELSEC 計算機リンク / MCプロトコル設定、OMRON FINS / Sysmac 設定、KEYENCE KV 上位リンク設定、および各タスク画面の表示位置・非公開コマンド表示状態は `Setting.xml` に自動保存・復元されます。
+*   **各通信プロトコルおよび画面座標設定** : COM ポート条件、Telnet 接続先、Modbus 32 チャネル設定、MELSEC 計算機リンク / MCプロトコル設定、OMRON FINS / Sysmac 設定、KEYENCE KV 上位リンク設定、LXI 規格 6 拡張（`LxiRaw` / `LxiVxi11` / `LxiHiSlip` / `LxiEvent` / `LxiSync` / `LxiMulti`）設定、および各タスク画面の表示位置・非公開コマンド表示状態は `Setting.xml` に自動保存・復元されます。
 
 ---
 
@@ -180,6 +194,7 @@ Excel の上部メニュー（ **「アドイン」** タブ）に追加され�
 | **通信モード・コマンド集** | `Monaca Term` / `ModeSetting`, `Command` | `ModeTerm`（通信モード）、`SELECT`（有効選択数）、`COMMAND00`〜（`タイトル,CSVパス`） | タスクごとの選択中通信モード、およびコマンド集タブで登録・有効化されたマクロスクリプト一覧を保持します。 |
 | **基本通信設定（COM / Telnet / Modbus）** | `Monaca Term` / `Comm`, `Telnet`, `ModbusRTU`, `ModbusSocket` | `CommPort`, `BaudRate`, `Parity`, `DataBits`, `StopBits`, `Handshake`, `Echo`, `WaitPrompt` / `HostIp`, `Port`, `ConnectTimeoutSec`, `LocalEcho`, `NewLine` / `SelectedChannel`, `CH01`〜`CH32` | シリアル（UART）条件、Telnet 接続条件、および Modbus RTU / Modbus TCP の全 32 チャネル設定をタスク別に保持します。 |
 | **PLC拡張設定（MELSEC / OMRON / KEYENCE）** | `Monaca Term` / `MELSEC`, `MELSEC_MC`, `OMRON_FINS`, `KEYENCE_KV` | `PortName`, `ProtocolType`, `StationNo`, `PcNo` / `Host`, `Port`, `Protocol`, `NetworkNo`, `FrameFormat` / `DestNet`, `DestNode`, `SrcNode`, `UnitNo` / `SerialPortName`, `SerialFormat`, `DefaultDataSuffix`, `AutoSessionHandshake`, `TimeoutMs` 等 | 三菱電機 MELSEC（計算機リンク・MCプロトコル QnA 互換 3E バイナリフレーム）、オムロン FINS / HostLink、およびキーエンス KV 上位リンクの通信パラメータをタスク別に保持します。 |
+| **LXI 6 拡張設定（`LxiRaw`〜`LxiMulti`）** | `Monaca Term` / `LXI_RAW`, `LXI_VXI11`, `LXI_HISLIP`, `LXI_EVENT`, `LXI_SYNC`, `LXI_MULTI` | `Host`, `Port`, `IpPreference`, `SubAddress`, `TimeoutMs`, `UseTls` 等 | LXI 規格 6 拡張の接続先ホスト（IPv4 / IPv6）・ポート・IP 優先モード・サブアドレス・タイムアウト・TLS 2.0 設定をタスク別に保持します。 |
 | **システムログ設定** | `Monaca Term` / `Log` | `Dir` / `File` / `Level` | ログ保存先フォルダ、ファイル名、および出力レベル（全 8 種類：`Test`, `Debug`, `Warning`, `Error`, `Save`, `Info`, `Critical`, `None`）を指定します。 |
 | **画面の位置・サイズ** | `Monaca Term` / `Point` | 各画面識別名 | メイン画面および **コマンド編集画面** の表示座標・ウィンドウサイズ・画面スケール情報（5 要素）、ならびに **プロパティ設定画面** の表示座標 `(X, Y)`（2 要素）を保持します。 |
 | **表示フォント・表示制御・言語設定** | `Monaca Term` / `Properties`<br>`Common` / `Properties`, `System` | `Font` / `VisibleCont` / `Language` | ターミナルログ表示フォント設定（`[フォント名],[サイズ],[スタイル],[文字色]`）、コマンド編集画面の非公開コマンド隠蔽状態（`VisibleCont`）、および UI 表示言語（`""`, `"ja-JP"`, `"en-US"`）を保持します。 |
@@ -220,6 +235,8 @@ Excel の上部メニュー（ **「アドイン」** タブ）に追加され�
 | **MELSEC MCプロトコル（`MelcoMC`）** | **◯ 完全動作** | **◯ 完全動作** | QnA / Q / L / iQ-R / iQ-F 向け **QnA 互換 3E フレーム（バイナリ形式・TCP 専用）** で完全動作。 |
 | **OMRON FINS / Sysmac（`Omron`）** | **◯ 完全動作** | **◯ 完全動作** | FINS/UDP・FINS/TCP およびシリアル HostLink（FA / Cモード）ともに完全動作。 |
 | **KEYENCE KV 上位リンク（`Keyence`）** | **◯ 完全動作** | **◯ 完全動作** | Ethernet TCP/UDP（Port 8501）および RS-232C シリアル上位リンクともに完全動作。 |
+| **LXI 基本通信 3 拡張（`LxiRaw` / `LxiVxi11` / `LxiHiSlip`）** | **◯ 完全動作** | **◯ 完全動作** | VISA レス Pure C# 実装。IPv4 / IPv6 デュアルスタック（RFC 3986 `[IPv6]`・ゾーン ID 含む）および TLS 2.0 に対応。 |
+| **LXI 拡張・運用 3 拡張（`LxiEvent` / `LxiSync` / `LxiMulti`）** | **◯ 完全動作** | **◯ 完全動作** | LXI Event Messaging・PTPv2 時刻同期 / WTB・マルチ機器並列セッション統括（IPv4 / IPv6 混在可）に対応。 |
 
 *   市販の USB-シリアル変換ケーブルを使用する場合は、ご使用の Windows OS（64bit / 32bit）に対応した仮想 COM ポート（VCP）ドライバーがデバイスマネージャー上で認識されていることを確認してください。
 *   実機のシリアル機器や PLC が手元にない環境で事前開発・デバッグを行う場合は、公式無償ツール **[c2c（仮想ヌルモデム＆通信モニター）](https://github.com/Monaca-App/c2c)** および **[TermEmulator（総合仮想デバイス＆産業用プロトコルスレーブ）](https://github.com/Monaca-App/TermEmulator)** を併用することで、カーネルドライバの導入や管理者権限なしに仮想 COM ポートペアやローカル TCP/UDP 上で折り返しテスト・PLC 仮想応答検証を行えます。
@@ -228,7 +245,7 @@ Excel の上部メニュー（ **「アドイン」** タブ）に追加され�
 
 ## 📚 8. マクロコマンド・関連マニュアル一覧
 
-本アドインのシーケンス内で利用可能な Term 固有通信コマンド（ **7 ドメイン・67 コマンド** ）および全製品共通基盤コマンド（ **7 ドメイン・63 コマンド** ）のリファレンス案内です（ **総合計 130 コマンド** ）。
+本アドインのシーケンス内で利用可能な Term 固有通信コマンド（ **13 ドメイン・116 コマンド** ）および全製品共通基盤コマンド（ **7 ドメイン・64 コマンド** ）のリファレンス案内です（ **総合計 180 コマンド** ）。
 
 ### ① 画面操作マニュアル・マクロ総合ガイド・関連ツール
 *   [メイン画面取扱説明書 (`メイン画面取扱説明書.Md`)](./メイン画面取扱説明書.Md)
@@ -238,7 +255,7 @@ Excel の上部メニュー（ **「アドイン」** タブ）に追加され�
 *   [c2c - ドライバ不要の仮想ヌルモデム＆通信モニター案内 (`README.md`)](https://github.com/Monaca-App/c2c)
 *   [TermEmulator - 総合仮想デバイス＆産業用プロトコルスレーブ案内 (`README.md`)](https://github.com/Monaca-App/TermEmulator)
 
-### ② Term 固有通信制御コマンド（全 7 ドメイン・67 コマンド）
+### ② Term 固有通信制御コマンド（全 13 ドメイン・116 コマンド）
 
 #### 1. COM ポート通信制御（`Comm`：全 6 コマンド）
 RS-232C / UART シリアルインターフェースを介した機器制御コマンド群です（[Comm エクステンション専用マニュアル](https://github.com/Monaca-App/TermAddIn_Comm)）。
@@ -276,11 +293,20 @@ Ethernet TCP/UDP（Port 8501）および RS-232C シリアル経由の KV 上位
 *   **高水準デバイス操作（4コマンド）** : [`Kv_ReadWord`](./Keyence/Kv_ReadWord.Md) / [`Kv_WriteWord`](./Keyence/Kv_WriteWord.Md) / [`Kv_ReadBit`](./Keyence/Kv_ReadBit.Md) / [`Kv_WriteBit`](./Keyence/Kv_WriteBit.Md)
 *   **汎用電文送受信（2コマンド）** : [`Kv_Send`](./Keyence/Kv_Send.Md) / [`Kv_Receive`](./Keyence/Kv_Receive.Md)
 
-### ③ 共通基盤マクロコマンド（全 7 ドメイン・63 コマンド：[共通基盤マニュアル総合目次](../README.md)）
+#### 8. LAN（LXI 規格）基本通信・拡張機能 6 拡張（`LxiRaw`〜`LxiMulti`：全 49 コマンド・IPv4 / IPv6 対応）
+NI-VISA 不要の Pure C# で LAN 計測器を制御する LXI 独立 6 拡張コマンド群です。
+*   **`LxiRaw`（SCPI Raw Socket・8 コマンド）** : [LxiRaw 取扱説明書](./LxiRaw/LxiRaw取扱説明書.Md) ／ [専用 README](https://github.com/Monaca-App/TermAddIn_LxiRaw)
+*   **`LxiVxi11`（VXI-11 ONC RPC・11 コマンド）** : [LxiVxi11 取扱説明書](./LxiVxi11/LxiVxi11取扱説明書.Md) ／ [専用 README](https://github.com/Monaca-App/TermAddIn_LxiVxi11)
+*   **`LxiHiSlip`（HiSLIP 2ch / TLS 2.0・11 コマンド）** : [LxiHiSlip 取扱説明書](./LxiHiSlip/LxiHiSlip取扱説明書.Md) ／ [専用 README](https://github.com/Monaca-App/TermAddIn_LxiHiSlip)
+*   **`LxiEvent`（LAN Event / Event Logs・5 コマンド）** : [LxiEvent 取扱説明書](./LxiEvent/LxiEvent取扱説明書.Md) ／ [専用 README](https://github.com/Monaca-App/TermAddIn_LxiEvent)
+*   **`LxiSync`（IEEE 1588 PTPv2 / WTB・6 コマンド）** : [LxiSync 取扱説明書](./LxiSync/LxiSync取扱説明書.Md) ／ [専用 README](https://github.com/Monaca-App/TermAddIn_LxiSync)
+*   **`LxiMulti`（マルチ LXI 並列セッション・8 コマンド）** : [LxiMulti 取扱説明書](./LxiMulti/LxiMulti取扱説明書.Md) ／ [専用 README](https://github.com/Monaca-App/TermAddIn_LxiMulti)
+
+### ③ 共通基盤マクロコマンド（全 7 ドメイン・64 コマンド：[共通基盤マニュアル総合目次](../README.md)）
 通信プロトコルやハードウェアの種類に依存しない、全製品共通の Excel シート順序制御・シーケンス内部制御・パラメータ演算・配列操作・ワーク・ファイル・透過ポート通信コマンド群です。
 
-*   **1. Excel シート順序制御エクステンション（`Core/Excel`：全 8 コマンド）** :
-    *   [シート行無条件ジャンプ (`Excel_Jump`)](./Core/Excel/Excel_Jump.Md) / [シート行条件分岐判定 (`Excel_Judge`)](./Core/Excel/Excel_Judge.Md)
+*   **1. Excel シート順序制御エクステンション（`Core/Excel`：全 9 コマンド）** :
+    *   [シート行無条件ジャンプ (`Excel_Jump`)](./Core/Excel/Excel_Jump.Md) / [インデックス多分岐ジャンプ (`Excel_Select`)](./Core/Excel/Excel_Select.Md) / [シート行条件分岐判定 (`Excel_Judge`)](./Core/Excel/Excel_Judge.Md)
     *   [シート行ループ開始 (`Excel_Loop`)](./Core/Excel/Excel_Loop.Md) / [シート行ループ終端 (`Excel_Next`)](./Core/Excel/Excel_Next.Md) / [ループ脱出・一時中断 (`Excel_Break`)](./Core/Excel/Excel_Break.Md)
     *   [ミリ秒待機 (`Excel_Wait`)](./Core/Excel/Excel_Wait.Md) / [対話確認・分岐 (`Excel_Msg_Box`)](./Core/Excel/Excel_Msg_Box.Md) / [シート実行終了・停止 (`Excel_Exit`)](./Core/Excel/Excel_Exit.Md)
 *   **2. パラメータ・サブルーチン・ループ制御（`Core/Param`：全 17 コマンド）** :

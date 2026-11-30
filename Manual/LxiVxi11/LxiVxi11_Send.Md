@@ -14,7 +14,7 @@
 ### コマンド構文
 
 ```csv
-,SEQUENCE, [ステップキー], LxiVxi11_Send, "[CommandText]"
+,SEQUENCE, [ステップキー], LxiVxi11_Send, "[CommandText]", "[Alias(任意)]"
 ```
 
 ### パラメータ（引数）一覧
@@ -22,12 +22,13 @@
 | 引数位置 | 引数名 | 必須/任意 | 説明・制約 |
 | :--- | :--- | :---: | :--- |
 | 第 1 引数 | `CommandText` | 必須 | 計測器へ送信するコマンド文字列（例: `"OUTP ON"`, `"VOLT 5.0"`, `"*TRG"`）。空文字は不可。変数展開（`$KEY$`）に対応します。 |
+| 第 2 引数 | `Alias` | 任意 | 送信対象のセッションエイリアス名。省略時は現在のアクティブセッションを対象とします。 |
 
 ---
 
 ## 🔄 特殊置換規約・分岐規約の適用
 
-* **動的置換（`$`）**: 第 1 引数内で `$PARAMキー$` を指定すると、実行時に変数プールの現在値へ動的置換されます。（適用可能な引数: 第 1 引数）
+* **動的置換（`$`）**: 第 1・第 2 引数で `$PARAMキー$` による動的置換に対応します。
 * **ジャンプ先指定（`#`）**: 非適用。
 * **共通コマンド指定（`@`）**: 非適用。
 * **カンマのエスケープ**: 送信文字列内にカンマ（例: `"SOUR:LIST:VOLT 1.0,2.0,3.0"`）が含まれる場合は、必ず `"..."` で囲んで記述します。
@@ -71,7 +72,7 @@ sequenceDiagram
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
-    Cmd->>Cmd: IsExtensionLicensed("LxiVxi11") ＆ ValidateParamRange(1, 1) ＆ 変数展開
+    Cmd->>Cmd: IsExtensionLicensed("LxiVxi11") ＆ ValidateParamRange(1, 2) ＆ 変数展開
     Cmd->>Trans: WriteAsync(command) (RPC device_write / END=1)
     Trans->>Dev: コマンド文字列送信
     alt 送信成功 (または IsSimulationMode == true)
@@ -90,7 +91,7 @@ sequenceDiagram
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
 1. **ライセンス検証・引数検証**:
-   - `LxiVxi11` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(1, 1)` 違反）または空文字送信指定時は `SetErrorAndHalt(-1, failMsg)` で停止します。
+   - `LxiVxi11` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(1, 2)` 違反）または空文字送信指定時は `SetErrorAndHalt(-1, failMsg)` で停止します。
 2. **未接続ガード**:
    - セッション未接続（`!IsConnected` かつ `!IsSimulationMode`）のまま呼び出された場合は通信エラーとして安全停止します。
 
@@ -111,4 +112,4 @@ sequenceDiagram
 | No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | 正常系 | `IsSimulationMode = true` 下で `"OUTP ON"` を送信 | `!param.HasError` かつ `IsCommandGo == true`、`LastSentCommand == "OUTP ON"` となる | コマンド送信および履歴記録の検証 |
-| **2** | 異常系 | 引数なし、または空文字列 `""` を指定して実行 | `HasError == true` かつ `!IsCommandGo` となる | 必須引数欠落・空送信拒否の検証 |
+| **2** | 異常系 | 引数 0 個または 3 個以上（`ValidateParamRange(1, 2)` 違反）、あるいは空文字列 `""` を指定して実行 | `HasError == true` かつ `!IsCommandGo` となる | 引数範囲違反・空送信拒否の検証 |

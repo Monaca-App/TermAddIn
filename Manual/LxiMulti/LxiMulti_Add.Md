@@ -13,7 +13,7 @@
 ### コマンド構文
 
 ```csv
-,SEQUENCE, [ステップキー], LxiMulti_Add, "[Alias]", "[Mode: LxiRaw/LxiVxi11/LxiHiSlip]", "[IP]", "[Port]", "[SubAddr(任意)]"
+,SEQUENCE, [ステップキー], LxiMulti_Add, "[Alias]", "[Mode: LxiRaw/LxiVxi11/LxiHiSlip]", "[IP]", "[Port(任意)]", "[SubAddress(任意)]", "[TimeoutMs(任意)]"
 ```
 
 ※ 同一エイリアス名で再登録した場合は、既存セッションを安全切断した上で設定を上書き更新します。
@@ -24,9 +24,10 @@
 | :--- | :--- | :---: | :--- |
 | 第 1 引数 | `Alias` | 必須 | 計測器を識別する任意のエイリアス名（英数字・`_`・`-`、例: `"PSU1"`, `"DMM1"`, `"OSC1"`）。 |
 | 第 2 引数 | `Mode` | 必須 | 使用する LXI 基本通信拡張名（`"LxiRaw"`, `"LxiVxi11"`, `"LxiHiSlip"` のいずれか。大文字小文字不問）。対象拡張が導入済み・ライセンス有効である必要があります。 |
-| 第 3 引数 | `IP` | 必須 | 接続先計測器の IPv4 / IPv6 アドレスまたはホスト名。 |
-| 第 4 引数 | `Port` | 必須 | 接続先 TCP ポート番号（`1`〜`65535`。例: Raw=`5025`, VXI-11=`111`, HiSLIP=`4880`）。 |
-| 第 5 引数 | `SubAddr` | 任意 | VXI-11 / HiSLIP 使用時の論理サブアドレス（例: `"inst0"`, `"gpib0,22"`, `"hislip0"`）。`LxiRaw` では省略可能。 |
+| 第 3 引数 | `IP` | 必須 | 接続先計測器の IPv4 / IPv6 アドレスまたはホスト名（IPv6 は `"::1"`, `"[::1]"`, `"fe80::1%12"` 等に対応。IPv4 機器と IPv6 機器の混在登録が可能）。 |
+| 第 4 引数 | `Port` | 任意 | 接続先 TCP ポート番号（省略時は既定 `0` として通信方式ごとの標準ポートを適用。例: Raw=`5025`, VXI-11=`111`, HiSLIP=`4880`）。 |
+| 第 5 引数 | `SubAddress` | 任意 | VXI-11 / HiSLIP 使用時の論理サブアドレス（例: `"inst0"`, `"gpib0,22"`, `"hislip0"`）。`LxiRaw` では省略可能。 |
+| 第 6 引数 | `TimeoutMs` | 任意 | 送受信タイムアウト時間［ミリ秒］（省略時は既定 `5000` ms）。 |
 
 ---
 
@@ -35,7 +36,7 @@
 * **動的置換（`$`）**: 全引数で `$PARAMキー$` による動的置換に対応します。
 * **ジャンプ先指定（`#`）**: 非適用。
 * **共通コマンド指定（`@`）**: 非適用。
-* **カンマのエスケープ**: `SubAddr` にカンマを含む場合（例: `"gpib0,22"`）は必ず `"..."` で囲んで記述します。
+* **カンマのエスケープ**: `SubAddress` にカンマを含む場合（例: `"gpib0,22"`）は必ず `"..."` で囲んで記述します。
 * **エイリアス（別名）**: `Analysis_LxiMulti_Add`, `Sqn_LxiMulti_Add`
 
 ---
@@ -79,8 +80,8 @@ sequenceDiagram
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
-    Cmd->>Cmd: IsExtensionLicensed("LxiMulti") ＆ ValidateParamRange(4, 5)
-    Cmd->>Mgr: AddDevice(alias, mode, ip, port, subAddr)
+    Cmd->>Cmd: IsExtensionLicensed("LxiMulti") ＆ ValidateParamRange(3, 6)
+    Cmd->>Mgr: Add(alias, mode, ip, port, subAddress, timeoutMs)
     Mgr->>Core: 指定 Mode の拡張ライセンス検証 ＆ クライアント生成
     alt 登録成功
         Core-->>Mgr: ILxiTransportClient
@@ -99,7 +100,7 @@ sequenceDiagram
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
 1. **二段階ライセンス検証**: `LxiMulti` 自体のライセンスに加え、指定された `Mode`（`LxiRaw` / `LxiVxi11` / `LxiHiSlip`）の拡張 DLL 導入およびライセンス有効性を検証し、未認証時は `-100` で停止します。
-2. **エイリアス・ポート妥当性検証**: 空エイリアスや範囲外ポート（`1`〜`65535` 以外）は `SetErrorAndHalt(-1, failMsg)` で拒否します。
+2. **引数範囲・妥当性検証**: 引数 2 個以下または 7 個以上（`ValidateParamRange(3, 6)` 違反）、空エイリアス、または未知の通信方式は `SetErrorAndHalt(-1, failMsg)` で拒否します。
 
 ---
 
@@ -118,4 +119,4 @@ sequenceDiagram
 | No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | 正常系 | `"PSU1"`, `"LxiRaw"`, `"192.168.0.10"`, `"5025"` を指定して実行 | `!HasError`、`IsCommandGo == true`、`ContainsAlias("PSU1") == true` となる | エイリアス登録およびファクトリバインド検証 |
-| **2** | 異常系 | 未知の通信方式 `"LxiUnknown"` を指定して実行 | `HasError == true` かつ `!IsCommandGo` となる | 未対応プロトコル指定の拒否検証 |
+| **2** | 異常系 | 引数 2 個以下・7 個以上（`ValidateParamRange(3, 6)` 違反）、または未知の通信方式 `"LxiUnknown"` を指定して実行 | `HasError == true` かつ `!IsCommandGo` となる | 引数範囲違反・未対応プロトコル指定の拒否検証 |

@@ -13,7 +13,7 @@
 ### コマンド構文
 
 ```csv
-,SEQUENCE, [ステップキー], LxiMulti_ParallelQuery, "[AliasList]", "[QueryText]", "[DestKey]"
+,SEQUENCE, [ステップキー], LxiMulti_ParallelQuery, "[AliasList]", "[QueryText]", "[DestKey(任意)]", "[TimeoutMs(任意)]"
 ```
 
 ※ 返却結果は指定した `AliasList` の記述順を維持したタブ／カンマ区切り（例: `"5.001,4.998,12.03"`）で格納されるため、並列実行しても結果列の順序は常に決定的です。
@@ -24,7 +24,8 @@
 | :--- | :--- | :---: | :--- |
 | 第 1 引数 | `AliasList` | 必須 | 並列クエリ対象のエイリアス一覧（セミコロン区切り、例: `"DMM1;DMM2;OSC1"`）または `"ALL"`。 |
 | 第 2 引数 | `QueryText` | 必須 | 各機器へ同時送信するクエリ文字列（例: `"FETC?"`, `"MEAS:VOLT?"`）。変数展開対応。 |
-| 第 3 引数 | `DestKey` | 必須 | 全台の応答を指定順に結合した文字列を格納する `PARAM` 変数キー名（`TermAddIn` 実行時は結果セル範囲へ横展開可能）。 |
+| 第 3 引数 | `DestKey` | 任意 | 全台の応答を指定順に結合した文字列を格納する `PARAM` 変数キー名（省略時は結果セルおよび共通受信ワークバッファのみへ格納。`TermAddIn` 実行時は結果セル範囲へ横展開可能）。 |
+| 第 4 引数 | `TimeoutMs` | 任意 | 応答待機タイムアウト時間［ミリ秒］（省略時は `0` として各クライアント既定値を使用）。 |
 
 ---
 
@@ -76,18 +77,18 @@ sequenceDiagram
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
-    Cmd->>Cmd: IsExtensionLicensed("LxiMulti") ＆ ValidateParamRange(3, 3)
-    Cmd->>Mgr: ParallelQueryAsync(aliasList, queryText) (Task.WhenAll)
-    Mgr->>Devs: 全対象へ同時 QueryAsync(queryText)
+    Cmd->>Cmd: IsExtensionLicensed("LxiMulti") ＆ ValidateParamRange(2, 4)
+    Cmd->>Mgr: ParallelQuery(aliasList, queryText, timeoutMs, out allOk)
+    Mgr->>Devs: 全対象へ同時 Query(queryText, timeoutMs)
     Devs-->>Mgr: 各機器の応答 (非同期到着)
     Mgr->>Mgr: 指定 AliasList 順に結果を整列・結合
     alt 全台取得成功 (または IsSimulationMode == true)
-        Mgr-->>Cmd: 結合応答文字列
+        Mgr-->>Cmd: 結合応答文字列 (allOk = true)
         Cmd->>Cmd: DestKey ＆ 結果セル ＆ ワークバッファへ格納
         Cmd-->>Driver: 正常完了 (IsCommandGo = true)
     else 一部タイムアウト・通信失敗
-        Mgr-->>Cmd: 失敗エイリアス詳細
-        Cmd->>Cmd: SetErrorAndHalt(-1, failMsg)
+        Mgr-->>Cmd: 結合応答文字列 (allOk = false)
+        Cmd->>Cmd: DestKey ＆ 結果セルへ格納 (IsCommandGo = false)
         Cmd-->>Driver: 異常停止 (IsCommandGo = false)
     end
     deactivate Cmd
@@ -97,8 +98,8 @@ sequenceDiagram
 
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
-1. **決定的順序保証**: 非同期応答の到着順序に依存せず、引数 `AliasList` の記述順で配列スロットへ格納します。
-2. **部分失敗の明確な検出**: 1 台でもタイムアウトまたは通信エラーが発生した場合は不完全データを採用せず、`SetErrorAndHalt(-1, failMsg)` で停止します。
+1. **ライセンス・引数検証**: `LxiMulti` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(2, 4)` 違反）時は停止します。
+2. **決定的順序保証と部分失敗の検出**: 非同期応答の到着順序に依存せず引数 `AliasList` の記述順で結果を結合し、1 台でもタイムアウトまたは通信エラーが発生した場合は `IsCommandGo = false` として安全停止します。
 
 ---
 
@@ -117,4 +118,4 @@ sequenceDiagram
 | No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | 正常系 | `IsSimulationMode = true` で 2 台オープン後、`"DMM1;DMM2"`, `"FETC?"`, `"ALL_VOLTS"` を実行 | `!HasError`、`IsCommandGo == true`、`ALL_VOLTS` に 2 台分の応答が指定順で格納される | 同時並列クエリおよび順序保証の検証 |
-| **2** | 異常系 | 引数 2 個のみ（`DestKey` 欠落）で実行 | `ValidateParamRange(3, 3)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 必須引数欠落の拒否検証 |
+| **2** | 異常系 | 引数 1 個以下または 5 個以上を指定して実行 | `ValidateParamRange(2, 4)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数範囲違反の拒否検証 |

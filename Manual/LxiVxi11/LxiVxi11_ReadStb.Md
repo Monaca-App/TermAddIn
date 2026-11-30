@@ -14,7 +14,7 @@
 ### コマンド構文
 
 ```csv
-,SEQUENCE, [ステップキー], LxiVxi11_ReadStb, "[DestKey(任意)]"
+,SEQUENCE, [ステップキー], LxiVxi11_ReadStb, "[DestKey(任意)]", "[Alias(任意)]"
 ```
 
 ### パラメータ（引数）一覧
@@ -22,12 +22,13 @@
 | 引数位置 | 引数名 | 必須/任意 | 説明・制約 |
 | :--- | :--- | :---: | :--- |
 | 第 1 引数 | `DestKey` | 任意 | 取得したステータスバイト（10 進整数文字列 `"0"`〜`"255"`）を格納する `PARAM` 変数キー名。省略時は結果セルのみへ格納。 |
+| 第 2 引数 | `Alias` | 任意 | 読取対象のセッションエイリアス名。省略時は現在のアクティブセッションを対象とします。 |
 
 ---
 
 ## 🔄 特殊置換規約・分岐規約の適用
 
-* **動的置換（`$`）**: 第 1 引数で `$PARAMキー$` による動的置換に対応します。
+* **動的置換（`$`）**: 第 1・第 2 引数で `$PARAMキー$` による動的置換に対応します。
 * **ジャンプ先指定（`#`）**: 非適用。
 * **共通コマンド指定（`@`）**: 非適用。
 * **エイリアス（別名）**: `Analysis_LxiVxi11_ReadStb`, `Sqn_LxiVxi11_ReadStb`
@@ -69,7 +70,7 @@ sequenceDiagram
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
-    Cmd->>Cmd: IsExtensionLicensed("LxiVxi11") ＆ ValidateParamRange(0, 1)
+    Cmd->>Cmd: IsExtensionLicensed("LxiVxi11") ＆ ValidateParamRange(0, 2)
     Cmd->>Trans: ReadStatusByteAsync() (RPC device_readstb)
     Trans->>Dev: 帯域外 STB 要求送出
     Dev-->>Trans: 8 ビット STB 応答 (0〜255)
@@ -90,7 +91,7 @@ sequenceDiagram
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
 1. **ライセンス検証・引数ガード**:
-   - `LxiVxi11` 未認証時は `-100`、引数 2 個以上は `ValidateParamRange(0, 1)` 違反で停止します。
+   - `LxiVxi11` 未認証時は `-100`、引数 3 個以上は `ValidateParamRange(0, 2)` 違反で停止します。
 2. **帯域外チャネル障害時の安全停止**:
    - 未接続または応答タイムアウト時は `SetErrorAndHalt(-1, failMsg)` で停止します。
 
@@ -111,4 +112,4 @@ sequenceDiagram
 | No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | 正常系 | `IsSimulationMode = true`（模擬 STB=`16`）下で `DestKey="STB_VAL"` を指定して実行 | `!param.HasError`、`IsCommandGo == true`、変数 `STB_VAL == "16"` となる | 帯域外 STB 読取および変数格納の検証 |
-| **2** | 異常系 | 余剰引数 2 個を指定して実行 | `ValidateParamRange(0, 1)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数上限超過の拒否検証 |
+| **2** | 異常系 | 余剰引数 3 個以上を指定して実行 | `ValidateParamRange(0, 2)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数上限超過の拒否検証 |

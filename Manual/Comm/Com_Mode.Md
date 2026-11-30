@@ -13,19 +13,20 @@
 ### コマンド構文
 
 ```csv
-,SEQUENCE, [ステップキー], Com_Mode, "[CommPropertyOrSettingType]", "[HandshakeOrValue]", "[TxDelimiter]", "[DataMode]"
+,SEQUENCE, [ステップキー], Com_Mode, "[CommPropertyOrSettingType]", "[HandshakeOrValue]", "[TxDelimiter]", "[DataMode]", "[Echo]"
 ```
 
-※ 上記の最大 4 引数による位置指定のほか、`Com_Mode, "<SettingType>", "<Value>"` の 2 引数キー指定形式（`PORT`, `PROPERTY` / `COMMPROPERTY`, `HANDSHAKE`, `LINEENDING` / `TXDELIMITER`, `SPI` / `DATAMODE`, `SELECTCOMMODE` / `MODE`）や、1 引数の自動判別ショートハンド記法にも対応しています。
+※ 上記の最大 5 引数による位置指定のほか、`Com_Mode, "<SettingType>", "<Value>"` の 2 引数キー指定形式（`PORT`, `PROPERTY` / `COMMPROPERTY`, `HANDSHAKE`, `LINEENDING` / `TXDELIMITER`, `SPI` / `DATAMODE`, `ECHO`, `SELECTCOMMODE` / `MODE`）や、1 引数の自動判別ショートハンド記法にも対応しています。
 
 ### パラメータ（引数）一覧
 
 | 引数位置 | パラメータ名 | 必須/任意 | 型・制約 | 説明 |
 | :---: | :--- | :---: | :--- | :--- |
-| 第1引数 | `CommProperty` | 任意 | `"Baud,Parity,DataBits,StopBits"`（例: `"9600,N,8,1"`） | UART 通信条件をカンマ区切り文字列で指定します。空文字 `""` または省略時は現在値を維持します。<br>※第 1 引数に単独キーワード（`"COM3"`, `"TXCR"`, `"TXCRLF"`, `"ASCII"`, `"BIN"` 等）を指定するショートハンド記法や、2 引数 `<SettingType>, <Value>` 形式にも対応しています。 |
+| 第1引数 | `CommProperty` | 任意 | `"Baud,Parity,DataBits,StopBits"`（例: `"9600,N,8,1"`） | UART 通信条件をカンマ区切り文字列で指定します。空文字 `""` または省略時は現在値を維持します。<br>※第 1 引数に単独キーワード（`"COM3"`, `"TXCR"`, `"TXCRLF"`, `"ASCII"`, `"BIN"`, `"ECHO_ON"`, `"ECHO_OFF"` 等）を指定するショートハンド記法や、2 引数 `<SettingType>, <Value>` 形式にも対応しています。 |
 | 第2引数 | `Handshake` | 任意 | `NONE` / `XONXOFF` / `RTSCTS` / `RTSXON`（`BOTH`） | ハードウェア／ソフトウェアフロー制御方式を指定します（`XON/XOFF`, `RTS/CTS`, `RTS`, `RTSXONXOFF` 等の表記も可。未定義文字列指定時は `NONE` となります）。空文字または省略時は現在値を維持します。 |
 | 第3引数 | `TxDelimiter` | 任意 | `TXCR`（`CR`） / `TXCRLF`（`CRLF`） / `NON`（`NONE`） | `Com_Send` 等で自動付与する送信末改行コードを指定します。<br>※`"TXLF"` 等の未定義トークンを渡した場合、`TermRingBufferManager.ApplyTxDelimiter` では未対応（`false`）となるため `TermRingBufferManager.TxDelimiter` および `TermForm.TXCRLF` は変更前の値を維持し、位置指定または 2 引数指定時は `UartTransportCore.Shared.NewLine` のみが `\r`（CR）に設定されます（`UartTransportCore.Shared.NewLine` を `\n` にしたい場合は 2 引数形式 `Com_Mode, "LineEnding", "LF"` を使用するか、`Com_Send` 側の改行引数で `"LF"` を指定します）。 |
 | 第4引数 | `DataMode` | 任意 | `ASCII`（`SPI_ON`） / `BIN`（`SPI_OFF`） | 受信リングバッファおよびログの解釈モードを指定します。<br>・`ASCII`: SPI フィルタが有効化され、`0x00` および `0xFF` を自動除外して有効テキストのみを蓄積します。<br>・`BIN`: フィルタを行わず、全バイトをそのままバイナリ透過受信します。 |
+| 第5引数 | `Echo` | 任意 | `ON` / `OFF`（`TRUE` / `FALSE`, `ECHO_ON` / `ECHO_OFF`, `あり` / `なし`） | 送信コマンド文字列を Monaca Term 画面およびログへローカルエコー表示するかどうかを指定します。空文字または省略時は現在値を維持します。 |
 
 ---
 
@@ -78,7 +79,7 @@ sequenceDiagram
     participant Buf as "TermRingBufferManager (受信バッファ)"
 
     Script->>Cmd: Func(parent, param)
-    Cmd->>Cmd: ValidateParamRange(0, 4) および引数の解析 (別名 / 2引数指定 / 位置指定)
+    Cmd->>Cmd: ValidateParamRange(0, 5) および引数の解析 (別名 / 2引数指定 / 位置指定)
     opt CommProperty が指定されている場合
         Cmd->>Port: ApplyPropertyString (有効な BaudRate / Parity / DataBits / StopBits を更新)
     end
@@ -93,9 +94,12 @@ sequenceDiagram
         Cmd->>Port: SpiMode 更新 (ASCII = true / BIN = false)
         Cmd->>Buf: ApplyDataMode (DataMode = ASCII / BIN)
     end
+    opt Echo が指定されている場合
+        Cmd->>Port: Echo 設定更新 (ON / OFF)
+    end
     alt 設定適用が正常完了した場合
         Cmd-->>Script: 正常完了 (IsCommandGo = true)
-    else 引数範囲外 (5個以上: -10) または設定変更例外 (-1) の場合
+    else 引数範囲外 (6個以上: -10) または設定変更例外 (-1) の場合
         Cmd->>Cmd: エラーログ出力 (_log.LogError / _log.LogCritical)
         Cmd-->>Script: 安全停止 (SetErrorAndHalt(-10 / -1, ...))
     end
@@ -108,7 +112,7 @@ sequenceDiagram
 1. **不正な通信パラメータ指定時の現在値維持と安全なフォールバック** :
    - `CommProperty` に非数値または `0` 以下のボーレートが指定された場合は `ApplyCommPropertyString` が `false` を返し、`9600` bps へリセットすることなく **変更前の通信条件をそのまま維持** します。同様に、範囲外のデータビット（`5`〜`8` 以外または非整数）が指定された場合も `8` へリセットせず **変更前の `DataBits` を維持** します（一方、未定義のパリティ文字・ストップビット・ハンドシェイク文字列が指定された場合はそれぞれ `Parity.None` / `StopBits.One` / `Handshake.None` へ安全にフォールバックし、`"TXLF"` 等の未定義送信デリミタ指定時は `TermRingBufferManager.TxDelimiter` および `TermForm.TXCRLF` が変更前値を維持しつつ `UartTransportCore.Shared.NewLine` が `"\r"` となります）。
 2. **引数個数境界ガードおよびオープン中の動的変更保護** :
-   - 5 個以上の引数が渡された場合は `ValidateParamRange(0, 4)` によりエラーコード `-10` で安全停止します。またポートオープン中にボーレート等を変更した際、OS ドライバ側で例外が発生した場合は `SetErrorAndHalt(-1, ex.Message)` により安全に停止します。
+   - 6 個以上の引数が渡された場合は `ValidateParamRange(0, 5)` によりエラーコード `-10` で安全停止します。またポートオープン中にボーレート等を変更した際、OS ドライバ側で例外が発生した場合は `SetErrorAndHalt(-1, ex.Message)` により安全に停止します。
 
 ---
 
@@ -127,4 +131,4 @@ sequenceDiagram
 | No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | 正常系 | 引数 `"38400,O,7,2"`, `"RtsCts"`, `"TXCRLF"`, `"ASCII"` の 4 引数一括設定を指定して `Func(null, param)` を実行 | `!param.HasError` かつ `BaudRate == 38400`、`Parity == Parity.Odd`、`DataBits == 7`、`StopBits == StopBits.Two`、`Handshake == Handshake.RequestToSend`、`NewLine == "\r\n"`、`SpiMode == true` となる | 通信プロパティ・フロー制御・送信デリミタ・ASCII（SPI）モードの一括反映検証 |
-| **2** | 異常系 | 過剰引数 5 個（`"9600,N,8,1"`, `"None"`, `"TXCR"`, `"ASCII"`, `"EXTRA_INVALID"`）を指定して `Func(null, invalidParam)` を実行 | `invalidParam.HasError == true` かつ `!invalidParam.IsCommandGo` となり安全に拒否・停止する | 引数上限（`ValidateParamRange(0, 4)`）違反時の境界防御検証 |
+| **2** | 異常系 | 過剰引数 6 個（`"9600,N,8,1"`, `"None"`, `"TXCR"`, `"ASCII"`, `"ON"`, `"EXTRA_INVALID"`）を指定して `Func(null, invalidParam)` を実行 | `invalidParam.HasError == true` かつ `!invalidParam.IsCommandGo` となり安全に拒否・停止する | 引数上限（`ValidateParamRange(0, 5)`）違反時の境界防御検証 |

@@ -14,22 +14,22 @@
 ### コマンド構文
 
 ```csv
-,SEQUENCE, [ステップキー], LxiRaw_Clear
+,SEQUENCE, [ステップキー], LxiRaw_Clear, "[Alias(任意)]"
 ```
 
 ### パラメータ（引数）一覧
 
-本コマンドは引数を必要としません（`ValidateParamRange(0, 0)`）。
+本コマンドは引数を省略できます（`ValidateParamRange(0, 1)`）。
 
 | 引数位置 | 引数名 | 必須/任意 | 説明・制約 |
 | :--- | :--- | :---: | :--- |
-| － | （なし） | － | 引数を指定すると引数超過エラーとして拒否されます。 |
+| 第 1 引数 | `Alias` | 任意 | デバイスクリア対象のセッションエイリアス名。省略時は現在のアクティブセッションを対象とします。 |
 
 ---
 
 ## 🔄 特殊置換規約・分岐規約の適用
 
-* **動的置換（`$`）**: 非適用。
+* **動的置換（`$`）**: 第 1 引数で `$PARAMキー$` による動的置換に対応します。
 * **ジャンプ先指定（`#`）**: 非適用。
 * **共通コマンド指定（`@`）**: 非適用。
 * **エイリアス（別名）**: `Analysis_LxiRaw_Clear`, `Sqn_LxiRaw_Clear`
@@ -71,7 +71,7 @@ sequenceDiagram
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
-    Cmd->>Cmd: IsExtensionLicensed("LxiRaw") ＆ ValidateParamRange(0, 0)
+    Cmd->>Cmd: IsExtensionLicensed("LxiRaw") ＆ ValidateParamRange(0, 1)
     Cmd->>Trans: DeviceClearAsync() (*CLS 送出 ＆ 受信バッファクリア)
     Trans->>Dev: デバイスクリア送出
     alt クリア成功 (または IsSimulationMode == true)
@@ -90,7 +90,7 @@ sequenceDiagram
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
 1. **ライセンス検証・引数ガード**:
-   - `LxiRaw` 未認証時は `-100`、余剰引数指定時は `ValidateParamRange(0, 0)` 違反で停止します。
+   - `LxiRaw` 未認証時は `-100`、引数 2 個以上指定時は `ValidateParamRange(0, 1)` 違反で停止します。
 2. **未接続・クリア失敗時の安全停止**:
    - セッション未接続またはタイムアウト時は `SetErrorAndHalt(-1, failMsg)` で停止します。
 
@@ -111,4 +111,4 @@ sequenceDiagram
 | No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | 正常系 | `IsSimulationMode = true` 下で引数なしで実行 | `!param.HasError` かつ `IsCommandGo == true` となる | デバイスクリア送出の正常完了検証 |
-| **2** | 異常系 | 余剰引数 `"EXTRA"` を指定して実行 | `ValidateParamRange(0, 0)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数上限超過の拒否検証 |
+| **2** | 異常系 | 余剰引数 2 個以上（例: `"ALIAS1"`, `"EXTRA"`）を指定して実行 | `ValidateParamRange(0, 1)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数上限超過の拒否検証 |

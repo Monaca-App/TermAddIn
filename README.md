@@ -14,7 +14,7 @@
 
 ## 📖 概要
 
-**TermAddIn** は、Microsoft Excel のワークシート上から RS-232C シリアル接続機器、TCP/IP ネットワーク機器（Telnet）、産業用 Modbus デバイス（RTU / ASCII / TCP）、ならびに三菱電機 MELSEC・オムロン SYSMAC・キーエンス KV シーケンサの通信制御シーケンスを構築・実行・データ収集できる Excel VSTO アドインです。
+**TermAddIn** は、Microsoft Excel のワークシート上から RS-232C シリアル接続機器、TCP/IP ネットワーク機器（Telnet、 **IPv4 / IPv6 デュアルスタック標準対応** ）、産業用 Modbus デバイス（RTU / ASCII / TCP）、ならびに三菱電機 MELSEC・オムロン SYSMAC・キーエンス KV シーケンサの通信制御シーケンスを構築・実行・データ収集できる Excel VSTO アドインです。
 
 プログラミング言語による面倒なコーディングやマクロ（VBA）の開発を行うことなく、 **使い慣れた Excel のセルにコマンドとパラメータを入力するだけ** で、機器への電文送信、プロンプト待機、レジスタ読出・書込、測定値のセル自動展開、一括シーケンス実行がすべて Excel 上で完結します。
 
@@ -39,9 +39,9 @@
 * 本アドイン最大の強みとして、Excel シート上に動的配置されるコマンド実行ボタン（ActiveX ボタン）の制御・イベントハンドリングはすべてアドイン（VSTO / .NET）側から動的にバインド・制御されます。
 * そのため、ブックをマクロ有効形式（`.xlsm`）に変換することなく、 **普段使いの標準的な `.xlsx` 形式のままシーケンスボタンの配置・保存・実行がすべて完結** します。マクロの実行許可設定やセキュリティポリシーに縛られない、極めて高い利便性と安全性を両立しています。
 
-### 2. プラグイン型エクステンション拡張アーキテクチャ（7大通信プロトコル標準搭載 ＆ 今後も拡張予定）
+### 2. プラグイン型エクステンション拡張アーキテクチャ（全 13 種通信プロトコル公開中 ＆ 今後も拡張予定）
 * **機能ドメイン単一 DLL（ExtAnalysis）構造**: TermAddIn は各通信機能が独立したエクステンション（DLL）として分離されており、必要な機能のみをロードして安全かつ軽量に稼働します。
-* **標準搭載の7大通信エクステンション**:
+* **公開中の汎用通信・PLC エクステンション（7 種）**:
   * **[RS-232C / UART シリアル通信（`Comm`）](https://github.com/Monaca-App/TermAddIn_Comm)**: ボーレート、パリティ、データ長、ストップビット、フロー制御（RTS/CTS, XON/XOFF）、終端デリミタ（CR / CRLF）、ASCII / バイナリ透過モードを柔軟に制御し、組込基板や計測器との対話通信を実現します。
   * **[TCP/IP Telnet ソケット通信（`Telnet`）](https://github.com/Monaca-App/TermAddIn_Telnet)**: ネットワーク機器や産業用コントローラに対して IP アドレス・ポート番号指定でソケット接続し、NVT（IAC コマンド）自動ネゴシエーションやプロンプト待機を行えます。
   * **[Modbus 通信制御（`Modbus`）](https://github.com/Monaca-App/TermAddIn_Modbus)**: **Modbus RTU** 、 **Modbus ASCII** 、および **Modbus TCP** の全3モードに対応。CRC-16 / LRC チェックサムや MBAP ヘッダを自動生成・検証し、保持レジスタ（FC03）・入力レジスタ（FC04）の読出および単一・複数レジスタ書込をコマンド1行で実行できます。
@@ -49,13 +49,14 @@
   * **[三菱電機 MELSEC MCプロトコル通信（`MelcoMC`）](https://github.com/Monaca-App/TermAddIn_MelcoMC)**: イーサネット経由の業界標準 **MC プロトコル（QnA 互換 3E フレーム・TCP/IP バイナリ交信）** に完全対応。シーケンサ CPU や Ethernet ユニット直結でワード・ビットデバイスの高速一括読出・書込を実行できます。
   * **[オムロン FINS / Sysmac 通信（`Omron`）](https://github.com/Monaca-App/TermAddIn_Omron)**: **FINS/UDP（ポート 9600）** 、 **FINS/TCP（自動ノード通知ハンドシェイク付き）** 、および **シリアル HostLink（FCS 自動計算）** の全3方式に対応。SYSMAC CS/CJ/CP/NJ/NX シリーズの各メモリエリア（DM, CIO, WR, HR, AR, EM 等）をコマンド1行で制御できます。
   * **[キーエンス KV 上位リンク通信（`Keyence`）](https://github.com/Monaca-App/TermAddIn_Keyence)**: **Ethernet TCP/UDP 上位リンク（標準ポート 8501）** および **RS-232C シリアル上位リンク（自動 `CR`/`CQ` 対応）** に対応。KV-8000〜KV-Nano の DM/EM/W/MR/R 等をデータ形式サフィックス（`.U`/`.S`/`.H`/`.D`/`.L`）付きで高速制御できます。
-* **将来拡張予定のエクステンション・ラインナップ（順次拡張予定・選択購入方式）**:
-  * **[LAN 計測器・基本通信 ①：`LxiRaw`（SCPI Raw Socket）](https://github.com/Monaca-App/TermAddIn_LxiRaw)**: 外部 VISA ドライバ不要で TCP 5025 等による SCPI 自動計測・IEEE 488.2 バイナリブロック取得を実現（mDNS 自動発見・LXI XML 識別・計測器仕様書 PDF からのコマンド定義 CSV 自動生成 AI プロンプトを用意予定）。
+* **公開中の LAN（LXI 規格）計測器制御エクステンション群（6 種・選択購入方式）**:
+  * **[LAN 計測器・基本通信 ①：`LxiRaw`（SCPI Raw Socket）](https://github.com/Monaca-App/TermAddIn_LxiRaw)**: 外部 VISA ドライバ不要で TCP 5025 等による SCPI 自動計測・IEEE 488.2 バイナリブロック取得を実現（mDNS 自動発見・LXI XML 識別・計測器仕様書 PDF からのコマンド定義 CSV 自動生成 AI プロンプト対応）。
   * **[LAN 計測器・基本通信 ②：`LxiVxi11`（VXI-11 / ONC RPC）](https://github.com/Monaca-App/TermAddIn_LxiVxi11)**: Portmapper 111 / XDR による LXI Core 準拠通信、帯域外 STB・Clear・Trigger・Lock 制御を VISA レスで実現。
   * **[LAN 計測器・基本通信 ③：`LxiHiSlip`（HiSLIP / TCP 4880）](https://github.com/Monaca-App/TermAddIn_LxiHiSlip)**: 同期・非同期 2 チャネルおよび LXI 1.6 TLS 2.0 暗号化対応の高速大容量波形転送・厳格ロック制御。
   * **[LAN 計測器・LXI 拡張 ④：`LxiEvent`（LAN Event & Event Logs）](https://github.com/Monaca-App/TermAddIn_LxiEvent)**: UDP マルチキャスト `224.0.23.159:5044` / TCP による配線レス同期トリガおよびイベントログ取得。
   * **[LAN 計測器・LXI 拡張 ⑤：`LxiSync`（IEEE 1588 PTPv2 & WTB）](https://github.com/Monaca-App/TermAddIn_LxiSync)**: PTP 同期状態監視・未来時刻指定一斉トリガ・タイムスタンプ整列・Wired Trigger Bus（`LXI0`〜`LXI7`）制御。
   * **[LAN 計測器・運用拡張 ⑥：`LxiMulti`（マルチ機器並列制御）](https://github.com/Monaca-App/TermAddIn_LxiMulti)**: 電源・DMM・オシロ等の複数 LXI 計測器の同時セッション保持・一斉トリガ・並列クエリ統括。
+* **将来拡張予定のエクステンション（順次拡張予定）**:
   * **無線・IoT 計測エクステンション（`BLE` / `Wireless`）**: Bluetooth Low Energy / SPP による無線センサロギング。
 
 ### 3. プロンプト自動待機・受信データ抽出（sscanf / sprintf 2次元展開）
@@ -96,7 +97,7 @@
 
 ### 12. ドライバ不要の仮想通信中継 ＆ 仮想デバイス・PLC エミュレータ連携（`c2c` / `TermEmulator` 対応）
 * 実機のシリアル機器や RS-232C / RS-485 変換ケーブルが手元にない環境でも、公式無償コンパニオンツール **[c2c](https://github.com/Monaca-App/c2c)** を起動するだけで、カーネルドライバの導入や管理者権限なしに仮想 COM ポートペア（例: `COM10` ⇔ `COM11`、8ピン仮想結線対応）や Ethernet 中継を利用できます。
-* さらに総合エミュレータ **[TermEmulator](https://github.com/Monaca-App/TermEmulator)** を併用すれば、SCPI 計測器や 6 種産業用プロトコル（Modbus / MELSEC 計算機リンク / MELSEC MC 3E / Telnet / OMRON FINS・HostLink / KEYENCE KV）の仮想スレーブ自動応答、共有デバイスメモリ監視、通信ログからの自動モック再現、および遅延・無応答などの異常系テストまで PC 1 台で実行できます（お持ちの `TermAddIn_*.License` をそのまま相互共用可能）。
+* さらに総合エミュレータ **[TermEmulator](https://github.com/Monaca-App/TermEmulator)** を併用すれば、SCPI 計測器や 12 種プロトコル（PLC / Telnet 6 種：Modbus / MELSEC 計算機リンク / MELSEC MC 3E / Telnet / OMRON FINS・HostLink / KEYENCE KV ＋ LXI 6 種：LxiRaw / LxiVxi11 / LxiHiSlip / LxiEvent / LxiSync / LxiMulti）の仮想スレーブ自動応答、共有デバイスメモリ監視、通信ログからの自動モック再現、および遅延・無応答などの異常系テストまで PC 1 台で実行できます（お持ちの `TermAddIn_*.License` をそのまま相互共用可能）。
 
 ---
 
@@ -147,18 +148,21 @@ Excel 上部に表示される専用リボンタブ（「アドイン」タブ�
 | **ツール (`tool`)** | **スタイル保存 (`Save_Style`)** | 現在選択されている行のセル装飾（背景色、罫線、フォント、列幅等）を読み取り、今後の新規作成時の既定テンプレートとして保存します。 |
 | **ツール (`tool`)** | **Startボタン配置 (`Start`)** | シート上に **4 列制御ブロック（`Start` 一括実行ボタン・`Step` 1行実行ボタン・`開始位置` 選択セル・`現在位置` 表示セル）** を配置します。 |
 | **ツール (`tool`)** | **シーケンス削除 (`Delete_Sequence`)** | 選択中のシーケンス行（2行分）または Start 制御ブロック行を、Excel内部の連携を安全に解除しながら削除します。 |
+| **ツール (`tool`)** | **スタイル適用 (`Align_Buttons`)** | アクティブシート上の全シーケンス行・制御ブロックへ保存済みスタイル（背景色・罫線・フォント・列幅・ボタンスタイル）を一括適用し、全 Monaca ボタンを現在のセルサイズへ整列・再描画します。 |
+| **ツール (`tool`)** | **テレメトリ分析 (`Telemetry_Analyzer`)** | テレメトリログ（`telemetry_*.jsonl`）のコマンド別集計・棒グラフ・ウォーターフォール・構造化ログを GUI で可視化分析します。 |
 | **Term制御 (`Term`)** | **ツール起動 (`ToolOpen`)** | タスク番号選択ダイアログ（`P1`〜`P10` の最大 10 タスク）で対象タスクを選び、対応するメイン操作画面を表示します。接続状態の確認や送受信ログのリアルタイム監視が可能です。 |
 | **Term制御 (`Term`)** | **シーケンス配置 (`Make_Sequence`)** | タスク番号（`P1`〜`P10`）を選択後、コマンド編集画面がモーダル表示され、選択・設定したコマンドと初期パラメータをシート基準列へ自動整列生成します（既存シーケンス行では確認後に直下行へ自動挿入）。 |
+| **Term制御 (`Term`)** | **環境起動配置 (`Place_EnvLauncher`)** | セットアップページ上の任意セルへ、ファイル指定付きで `TermAddIn` または `TermEmulator` を起動する 2 行×3 列の環境起動ブロックを配置します。 |
 
 ---
 
-## 🖥️ メイン画面機能（7モード切替・ログ管理・タイムスタンプ）
+## 🖥️ メイン画面機能（13モード切替・ログ管理・タイムスタンプ）
 
 Excel リボンメニューの **「ツール起動 (`ToolOpen`)」** ボタンから呼び出せるメイン画面から、対話的な通信テストやログ記録、動作モード切り替えを直接操作できます。
 
-### 1. 通信モード切替（全 7 通信モード動的連携）
-* メイン画面メニューの **`[通信モード]`** から、有効ライセンスに応じた **全 7 モード（`RS-232C` / `TELNET` / `MODBUS` / `MELSEC` / `MELSEC MC` / `OMRON FINS` / `KEYENCE KV`）** をワンクリックで切り替えられます。
-* マクロスクリプト実行時は、スクリプト内のオープンコマンド（`Com_Open`, `Telnet_Open`, `Modbus_Open`, `Melsec_Open`, `Mc_Open`, `Fins_Open`, `Kv_Open`）によって該当プロトコルでの通信セッションが開始されます。
+### 1. 通信モード切替（全 13 通信モード動的連携）
+* メイン画面メニューの **`[通信モード]`** から、有効ライセンスに応じた **全 13 モード（`RS-232C` / `TELNET` / `MODBUS` / `MELSEC` / `MELSEC MC` / `OMRON FINS / Sysmac` / `KEYENCE KV 上位リンク` / `LXI Raw` / `LXI VXI-11` / `LXI HiSLIP` / `LXI Event` / `LXI Sync` / `LXI Multi`）** をワンクリックで切り替えられます。
+* マクロスクリプト実行時は、スクリプト内のオープンコマンド（`Com_Open`, `Telnet_Open`, `Modbus_Open`, `Melsec_Open`, `Mc_Open`, `Fins_Open`, `Kv_Open`, `LxiRaw_Open`, `LxiVxi11_Open`, `LxiHiSlip_Open`, `LxiEvent_Open`, `LxiMulti_OpenAll` 等）によって該当プロトコルでの通信セッションが開始されます。
 
 ### 2. 接続時刻表示（通信ログ タイムスタンプ付加）
 * メニューの **[時刻表示] ➔ [時刻有効] / [時刻無効]** から、送受信データログの各行の先頭にミリ秒精度のタイムスタンプ（`yyyy/MM/dd HH:mm:ss.fff`）を付加してリアルタイム表示・記録するかどうかを切り替えることができます。
@@ -191,11 +195,13 @@ Excel リボンメニューの **「ツール起動 (`ToolOpen`)」** ボタン�
 | **[MELSEC MCプロトコル（`MelcoMC`）](https://github.com/Monaca-App/TermAddIn_MelcoMC)** | **◯ 完全動作** | **◯ 完全動作** | MC プロトコル QnA 互換 3E フレーム（TCP/IP バイナリ交信）にて 32bit / 64bit 問わず完全動作します。 |
 | **[OMRON FINS / Sysmac（`Omron`）](https://github.com/Monaca-App/TermAddIn_Omron)** | **◯ 完全動作** | **◯ 完全動作** | FINS/UDP・FINS/TCP およびシリアル HostLink（物理 COM・[c2c](https://github.com/Monaca-App/c2c) 仮想 COM）ともに完全動作します。 |
 | **[KEYENCE KV 上位リンク（`Keyence`）](https://github.com/Monaca-App/TermAddIn_Keyence)** | **◯ 完全動作** | **◯ 完全動作** | Ethernet TCP/UDP（Port 8501）および RS-232C シリアル上位リンクともに完全動作します。 |
+| **LXI 基本通信 3 拡張（[`LxiRaw`](https://github.com/Monaca-App/TermAddIn_LxiRaw) / [`LxiVxi11`](https://github.com/Monaca-App/TermAddIn_LxiVxi11) / [`LxiHiSlip`](https://github.com/Monaca-App/TermAddIn_LxiHiSlip)）** | **◯ 完全動作** | **◯ 完全動作** | VISA レス Pure C# 実装。IPv4 / IPv6 デュアルスタックおよび TLS 2.0 に対応し 32bit / 64bit 問わず完全動作します。 |
+| **LXI 拡張・運用 3 拡張（[`LxiEvent`](https://github.com/Monaca-App/TermAddIn_LxiEvent) / [`LxiSync`](https://github.com/Monaca-App/TermAddIn_LxiSync) / [`LxiMulti`](https://github.com/Monaca-App/TermAddIn_LxiMulti)）** | **◯ 完全動作** | **◯ 完全動作** | LXI Event Messaging・PTPv2 時刻同期 / WTB・マルチ機器並列セッション統括（IPv4 / IPv6 混在可）ともに完全動作します。 |
 
 ### 🖥️ 高解像度（高DPI）モニタ環境における推奨事項・制限事項
 
 * **UIレイアウトの最小サイズ制約**:
-  * メイン画面および各種設定ダイアログは、高DPIスケーリング環境下でも各操作ボタンやステータスの視認性を確保するため、最小ウィンドウ幅を **`500px × DPIスケール比率`** に制限しています。拡大率は **100%〜200%** の範囲でのご利用を強く推奨します。
+  * メイン画面および各種設定ダイアログは、高DPIスケーリング環境下でも各操作ボタンやステータスの視認性を確保するため、最小ウィンドウ幅を **`520px × DPIスケール比率`** に制限しています。拡大率は **100%〜200%** の範囲でのご利用を強く推奨します。
 * **異なる拡大率のマルチモニタ環境での注意事項**:
   * スケーリング倍率の異なる複数ディスプレイ間を跨いでウィンドウをドラッグ移動した場合、Windows および Office の再描画タイミングにより、一時的な表示のちらつきや ActiveX ボタン描画にわずかなズレが生じる場合があります。その場合はウィンドウを一度最大化/元に戻すか、Excel の「互換性を優先する」表示設定をご利用ください。
 
@@ -207,19 +213,24 @@ Excel リボンメニューの **「ツール起動 (`ToolOpen`)」** ボタン�
   <img src="images/Monaca_app_get.jpg" width="140" alt="プログラム（入手）" />
 </a>
 
-> 上記の **「プログラム（入手）」アイコン** をクリックすると、必要なセットアッププログラム一式（[`TermAddIn_Setup.zip`](https://github.com/Monaca-App/TermAddIn/raw/main/Setup/TermAddIn_Setup.zip)：`Term/` および `TermAddIn/`）が直接ダウンロードされます。ダウンロードした ZIP ファイルを展開して以下の順に実行してください。
+> 上記の **「プログラム（入手）」アイコン** をクリックすると、本体・Excel アドインのセットアッププログラム一式（[`TermAddIn_Setup.zip`](https://github.com/Monaca-App/TermAddIn/raw/main/Setup/TermAddIn_Setup.zip)：`Term/` および `TermAddIn/`）が直接ダウンロードされます。  
+> また、全 13 種の通信プロトコル拡張（`Comm`〜`Keyence`・LXI 6 拡張）とサンプル資材をまとめて導入できる一括セットアップアーカイブ **[`TermAnalysis_Setup.zip`](https://github.com/Monaca-App/TermAddIn/raw/main/Setup/TermAnalysis_Setup.zip)** （`TermAnalysis.All/`）も同リポジトリの `Setup/` フォルダに添付しています。ダウンロードした ZIP ファイルを展開して以下の順に実行してください。
+
+* **本体 ＋ Excel アドイン**: [`Setup/TermAddIn_Setup.zip`](https://github.com/Monaca-App/TermAddIn/raw/main/Setup/TermAddIn_Setup.zip)（収録内容: `Term/`・`TermAddIn/`）
+* **全 13 通信プロトコル拡張 一括パック**: [`Setup/TermAnalysis_Setup.zip`](https://github.com/Monaca-App/TermAddIn/raw/main/Setup/TermAnalysis_Setup.zip)（収録内容: `TermAnalysis.All/setup.exe`, `TermAnalysis.All/TermAnalysis.All.Setup.msi`）
 
 本製品は、 **① 本体（Term 通信アプリ・共通基盤・マニュアル）** と **② Excel アドイン（VSTO アドイン本体・Excel 自動登録）** の 2 つの MSI インストーラーで構成されています。  
-さらに、使用する通信プロトコル（`Comm` / `Telnet` / `Modbus` / `Melco` / `MelcoMC` / `Omron` / `Keyence`）のエクステンション インストーラーを追加導入することで機能が拡張されます。  
+さらに、 **③ 通信プロトコル拡張** として、全 13 拡張を一括導入できる **[`TermAnalysis_Setup.zip`](https://github.com/Monaca-App/TermAddIn/raw/main/Setup/TermAnalysis_Setup.zip)** （`TermAnalysis.All`）、または使用する通信プロトコル（`Comm` / `Telnet` / `Modbus` / `Melco` / `MelcoMC` / `Omron` / `Keyence`、および LXI 6 拡張：`LxiRaw` / `LxiVxi11` / `LxiHiSlip` / `LxiEvent` / `LxiSync` / `LxiMulti`）ごとの個別エクステンション インストーラーを追加導入することで機能が拡張されます。  
 いずれも共通のインストール先フォルダ（`C:\Program Files (x86)\Monaca_App_Store\Monaca Common\`）へ統合導入されます。
 
-### インストーラー構成（`TermAddIn_Setup.zip` 内）
+### インストーラー構成（`TermAddIn_Setup.zip` / `TermAnalysis_Setup.zip`）
 
-| 導入順 | フォルダ | インストーラーファイル | 役割 |
+| 導入順 | 配布 ZIP / フォルダ | インストーラーファイル | 役割 |
 | :---: | :--- | :--- | :--- |
-| **① 先に実行** | `Term/` | `setup.exe` / `Term.Setup.msi` | Term 本体アプリ（`Term.exe`）・共通通信基盤・HTML 取扱説明書を導入します。 |
-| **② 次に実行** | `TermAddIn/` | `setup.exe` / `TermAddIn.Setup.msi` | Excel VSTO アドイン本体（`Monaca.Term.AddIn`）を導入し、Excel へ自動登録します。 |
-| **③ 必要に応じて** | 各エクステンション ZIP (`Setup/*_Setup.zip`) | `TermAnalysis.*.Setup.msi` / `setup.exe` | 使用する通信プロトコル拡張 DLL とサンプル資材を追加導入します（[Comm](https://github.com/Monaca-App/TermAddIn_Comm) / [Telnet](https://github.com/Monaca-App/TermAddIn_Telnet) / [Modbus](https://github.com/Monaca-App/TermAddIn_Modbus) / [Melco](https://github.com/Monaca-App/TermAddIn_Melco) / [MelcoMC](https://github.com/Monaca-App/TermAddIn_MelcoMC) / [Omron](https://github.com/Monaca-App/TermAddIn_Omron) / [Keyence](https://github.com/Monaca-App/TermAddIn_Keyence)）。 |
+| **① 先に実行** | [`TermAddIn_Setup.zip`](https://github.com/Monaca-App/TermAddIn/raw/main/Setup/TermAddIn_Setup.zip) 内 `Term/` | `setup.exe` / `Term.Setup.msi` | Term 本体アプリ（`Term.exe`）・共通通信基盤・HTML 取扱説明書を導入します。 |
+| **② 次に実行** | [`TermAddIn_Setup.zip`](https://github.com/Monaca-App/TermAddIn/raw/main/Setup/TermAddIn_Setup.zip) 内 `TermAddIn/` | `setup.exe` / `TermAddIn.Setup.msi` | Excel VSTO アドイン本体（`Monaca.Term.AddIn`）を導入し、Excel へ自動登録します。 |
+| **③ 一括導入（推奨）** | [`TermAnalysis_Setup.zip`](https://github.com/Monaca-App/TermAddIn/raw/main/Setup/TermAnalysis_Setup.zip) 内 `TermAnalysis.All/` | `setup.exe` / `TermAnalysis.All.Setup.msi` | 全 13 種の通信プロトコル拡張 DLL（`Comm` / `Telnet` / `Modbus` / `Melco` / `MelcoMC` / `Omron` / `Keyence` / `LxiRaw` / `LxiVxi11` / `LxiHiSlip` / `LxiEvent` / `LxiSync` / `LxiMulti`）および各サンプル資材を一括導入します。 |
+| **③ 個別導入（任意）** | 各エクステンション ZIP (`Setup/TermAddIn_*_Setup.zip`) | `TermAnalysis.*.Setup.msi` / `setup.exe` | 必要な通信プロトコル拡張のみを個別に導入する場合に使用します（[Comm](https://github.com/Monaca-App/TermAddIn_Comm) / [Telnet](https://github.com/Monaca-App/TermAddIn_Telnet) / [Modbus](https://github.com/Monaca-App/TermAddIn_Modbus) / [Melco](https://github.com/Monaca-App/TermAddIn_Melco) / [MelcoMC](https://github.com/Monaca-App/TermAddIn_MelcoMC) / [Omron](https://github.com/Monaca-App/TermAddIn_Omron) / [Keyence](https://github.com/Monaca-App/TermAddIn_Keyence) / [LxiRaw](https://github.com/Monaca-App/TermAddIn_LxiRaw) / [LxiVxi11](https://github.com/Monaca-App/TermAddIn_LxiVxi11) / [LxiHiSlip](https://github.com/Monaca-App/TermAddIn_LxiHiSlip) / [LxiEvent](https://github.com/Monaca-App/TermAddIn_LxiEvent) / [LxiSync](https://github.com/Monaca-App/TermAddIn_LxiSync) / [LxiMulti](https://github.com/Monaca-App/TermAddIn_LxiMulti)）。 |
 
 ### 導入ステップ
 
@@ -231,15 +242,16 @@ Excel リボンメニューの **「ツール起動 (`ToolOpen`)」** ボタン�
    * 続いて **`TermAddIn/`** フォルダ内の **`setup.exe`** （または **`TermAddIn.Setup.msi`** ）を実行します。
    * ※ インストール時は **Microsoft Excel をすべて終了** しておいてください。
    * 完了すると、Excel VSTO アドインが自動的にレジストリ登録され、デスクトップの **`Monaca\Manual`** フォルダへ取扱説明書へのショートカットが作成されます。
-3. **③ 通信プロトコル拡張（`TermAnalysis.*.Setup`）のインストール**:
-   * 利用したい通信プロトコルの各エクステンション リポジトリから `TermAddIn_<Ext>_Setup.zip` をダウンロード・展開し、`TermAnalysis.<Ext>/` 内の **`setup.exe`** （または **`TermAnalysis.<Ext>.Setup.msi`** ）を実行します。
-   * 拡張 DLL が共通フォルダ（`Monaca Common`）へ配置され、動作確認用サンプル資材が `Monaca Sample\<Ext>\` へ導入されます。
+3. **③ 通信プロトコル拡張のインストール（一括パックまたは個別導入）**:
+   * **全 13 拡張を一括導入する場合（推奨）**: 添付の **[`TermAnalysis_Setup.zip`](https://github.com/Monaca-App/TermAddIn/raw/main/Setup/TermAnalysis_Setup.zip)** をダウンロード・展開し、 **`TermAnalysis.All/`** フォルダ内の **`setup.exe`** （または **`TermAnalysis.All.Setup.msi`** ）を実行します。
+   * **必要なプロトコルのみ個別導入する場合**: 各エクステンション リポジトリから `TermAddIn_<Ext>_Setup.zip` をダウンロード・展開し、`TermAnalysis.<Ext>/` 内の **`setup.exe`** （または **`TermAnalysis.<Ext>.Setup.msi`** ）を実行します。
+   * 拡張 DLL が共通フォルダ（`Monaca Common`）へ配置され、動作確認用サンプル資材が `Monaca Sample\TermAddIn\<Ext>\` へ導入されます。
 4. **動作確認**:
    * **Microsoft Excel** を起動し、上部リボンの **「アドイン」タブ** 内に **「ツール」** および **「Term制御」** グループが追加されていることを確認します。
 
 > [!TIP]
 > **スタンドアロン運用（Excel なし）について**  
-> Excel アドインを使用せず、単体アプリケーション（`Term.exe`）のみを利用する場合は、 **① `Term/`** と必要な **③ 通信プロトコル拡張** のインストールで動作します。
+> Excel アドインを使用せず、単体アプリケーション（`Term.exe`）のみを利用する場合は、 **① `Term/`** と必要な **③ 通信プロトコル拡張（`TermAnalysis_Setup.zip` または個別拡張）** のインストールで動作します。
 
 ### ⚠️ インストール時に認証・セキュリティメッセージが表示される場合
 
@@ -256,7 +268,7 @@ Excel リボンメニューの **「ツール起動 (`ToolOpen`)」** ボタン�
 
 ### アンインストール手順
 * Windows の「設定」>「アプリ」>「インストールされているアプリ」（または「コントロールパネル」の「プログラムと機能」）を開き、一覧から不要になったコンポーネントをアンインストールしてください。
-  1. 各通信プロトコル拡張（ **`TermAnalysis.*.Setup`** ）
+  1. 通信プロトコル拡張一括パック（ **`Monaca TermAnalysis.All`** ）または各通信プロトコル個別拡張（ **`TermAnalysis.*.Setup`** ）
   2. **`TermAddIn.Setup`** （Excel アドインの登録解除・削除）
   3. **`Term.Setup`** （Term 本体アプリ・共通基盤の削除）
 * ※ 他の Monaca アプリ工房製品（`GPIB` / `GpibAddIn` / `c2c` / `TermEmulator` 等）を併用している場合、共通基盤（`Monaca Common`）の共有ファイルは Windows Installer の参照カウント機能により自動的に保護されます。
@@ -267,13 +279,13 @@ Excel リボンメニューの **「ツール起動 (`ToolOpen`)」** ボタン�
 
 > [!TIP]
 > **サンプルスクリプトおよび実機なし折り返し・仮想機器テストで確認する場合**  
-> * 各通信プロトコル拡張のインストーラーを実行すると、全 7 通信プロトコル拡張の動作確認用サンプルマクロ・AIプロンプト群（[COM シリアル通信 `Comm`](https://github.com/Monaca-App/TermAddIn_Comm) の `Comm.csv`、[Telnet 通信 `Telnet`](https://github.com/Monaca-App/TermAddIn_Telnet) の `Telnet.csv`、[Modbus 通信 `Modbus`](https://github.com/Monaca-App/TermAddIn_Modbus) の `Modbus_RTU.csv`・`Modbus_ASCII.csv`・`Modbus_TCP.csv`、[MELSEC 計算機リンク `Melco`](https://github.com/Monaca-App/TermAddIn_Melco) の `Melco_P1.csv`〜`Melco_P5.csv`、[MELSEC MC プロトコル `MelcoMC`](https://github.com/Monaca-App/TermAddIn_MelcoMC) の `MelcoMC.csv`、[オムロン FINS `Omron`](https://github.com/Monaca-App/TermAddIn_Omron) の `Omron_FINS.csv`、[キーエンス KV `Keyence`](https://github.com/Monaca-App/TermAddIn_Keyence) の `Keyence_KV.csv`）が **`C:\Program Files (x86)\Monaca_App_Store\Monaca Sample\`** 配下に配置され、デスクトップの `Monaca\Sample` ショートカットから参照できます。プロパティ画面から読み込ませることで、コマンド選択やシーケンス配置の動作イメージをすぐに確認できます。  
-> * 実機シリアル機器や PLC が手元にない場合は、公式無償ツール **[c2c（仮想ヌルモデム＆通信モニター）](https://github.com/Monaca-App/c2c)** や仮想デバイス・PLC スレーブエミュレータ **[TermEmulator](https://github.com/Monaca-App/TermEmulator)** を併用するだけで、ドライバ導入不要で PC 単体通信テストを行えます。
+> * 各通信プロトコル拡張のインストーラーを実行すると、全 13 通信プロトコル拡張の動作確認用サンプル一式（マクロスクリプト `.csv`・AIプロンプト `*_prompt.md`・実行用 Excel ワークブック `.xlsx`・仮想機器プロファイル `.temu.xml` 等。例: [COM シリアル通信 `Comm`](https://github.com/Monaca-App/TermAddIn_Comm) の `Comm.csv`、[Telnet 通信 `Telnet`](https://github.com/Monaca-App/TermAddIn_Telnet) の `Telnet.csv`、[Modbus 通信 `Modbus`](https://github.com/Monaca-App/TermAddIn_Modbus) の `Modbus_RTU.csv`・`Modbus_ASCII.csv`・`Modbus_TCP.csv`、[MELSEC 計算機リンク `Melco`](https://github.com/Monaca-App/TermAddIn_Melco) の `Melco_P1.csv`〜`Melco_P5.csv`、[MELSEC MC プロトコル `MelcoMC`](https://github.com/Monaca-App/TermAddIn_MelcoMC) の `MelcoMC.csv`、[オムロン FINS `Omron`](https://github.com/Monaca-App/TermAddIn_Omron) の `Omron_FINS.csv`、[キーエンス KV `Keyence`](https://github.com/Monaca-App/TermAddIn_Keyence) の `Keyence_KV.csv`、および LXI 6 拡張サンプル一式）が **`C:\Program Files (x86)\Monaca_App_Store\Monaca Sample\TermAddIn\<Ext>\`** 配下に配置され、デスクトップの `Monaca\Sample` ショートカットから参照できます。また、共通基盤コマンドの動作確認用サンプル（`Core_Param` / `Core_Array` / `Core_Sequence` / `Core_Excel` / `Core_File` / `Core_Work` の 6 ドメイン・計 12 ファイル：`.csv` ＆ `.xlsx`）も本リポジトリの **`Sample/Core/`** （MSI 導入時は `Monaca Sample\Core\`）に同梱されています。プロパティ画面から CSV を読み込ませるか、同梱の `.xlsx` ワークブックを開くことで、コマンド選択やシーケンス配置の動作イメージをすぐに確認できます。  
+> * 実機シリアル機器や PLC が手元にない場合は、公式無償ツール **[c2c（仮想ヌルモデム＆通信モニター）](https://github.com/Monaca-App/c2c)** や仮想デバイス・PLC スレーブエミュレータ **[TermEmulator](https://github.com/Monaca-App/TermEmulator)** （同梱の `.temu.xml` をインポート）を併用するだけで、ドライバ導入不要で PC 単体通信テストを行えます。
 
 ### ステップ 1: Termマクロスクリプトの登録と通信設定
 1. **メイン画面とプロパティ画面の起動**: Excel リボンメニューの **「ツール起動 (ToolOpen)」** をクリックし、操作対象のタスク番号（`P1`〜`P10`）を選択してメイン画面を開きます。続いてツールバーの **`[プロパティ]`** （またはメニュー）からプロパティ設定画面を開きます。
-2. **スクリプトの登録**: **`ファイル` タブ** （コマンド定義ファイル管理）にて、使用する機器の Term マクロスクリプト（CSV定義ファイル、例: `Sample\TermAddIn\Comm\Comm.csv`、`Telnet\Telnet.csv`、`Modbus\Modbus_RTU.csv`、`Melco\Melco_P4.csv`、`MelcoMC\MelcoMC.csv`、`Omron\Omron_FINS.csv`、`Keyence\Keyence_KV.csv` 等）を登録・選択します。
-3. **通信条件の設定**: 現在選択中の通信モード（全 7 モード）に応じて動的表示される専用設定タブ（ **`COM` タブ ／ `Telnet` タブ ／ `Modbus RTU`・`Modbus Socket` タブ ／ `MELSEC` タブ ／ `MELSEC MC` タブ ／ `OMRON FINS` タブ ／ `KEYENCE KV` タブ** ）を開き、COM ポート番号・ボーレートや接続先 IP アドレス・ポート番号を設定して **`[OK]`** をクリックします。
+2. **スクリプトの登録**: **`コマンド集` タブ** （コマンド定義ファイル管理）にて、使用する機器の Term マクロスクリプト（CSV 定義ファイル。MSI 導入先の例: `Monaca Sample\TermAddIn\Comm\Comm.csv`、`Monaca Sample\TermAddIn\Telnet\Telnet.csv`、`Monaca Sample\TermAddIn\Modbus\Modbus_RTU.csv`、`Monaca Sample\TermAddIn\Melco\Melco_P4.csv`、`Monaca Sample\TermAddIn\MelcoMC\MelcoMC.csv`、`Monaca Sample\TermAddIn\Omron\Omron_FINS.csv`、`Monaca Sample\TermAddIn\Keyence\Keyence_KV.csv` 等、各拡張の単独リポジトリ上では `Sample/Comm/Comm.csv` 等の形式。共通基盤サンプルは `Sample/Core/Core_*.csv`）を登録・選択します。
+3. **通信条件の設定**: 現在選択中の通信モード（全 13 モード）に応じて動的表示される専用設定タブ（ **`通信ポート` タブ ／ `TELNET` タブ ／ `Modbus RTU`・`Modbus TCP` タブ ／ `MELSEC` タブ ／ `MELSEC MC` タブ ／ `OMRON FINS` タブ ／ `KEYENCE KV` タブ ／ `LXI Raw`〜`LXI Multi` タブ** ）を開き、COM ポート番号・ボーレートや接続先 IP アドレス・ポート番号を設定して **`[OK]`** をクリックします。
 
 ### ステップ 2: シーケンス行の追加
 1. 新規または既存の Excel ワークシートを開きます。
@@ -320,11 +332,11 @@ TermAddIn で実行される制御コマンドや通信シーケンスは、独�
 | **`Text`** | 汎用テキスト入力。自由な文字列や送信電文を入力できます。 |
 | **`List`** | ドロップダウンリスト。定義された選択肢が Excel の「データの入力規則」としてセルへ自動適用されます。 |
 | **`Range`** | 結果展開用。取得したカンマ・改行区切りの配列データを、Excel セルへ縦横 2次元自動展開します。 |
-| **`Value` / `Number`** | 数値・16進文字列検証付きの入力スタイル。 |
+| **`Number`** | 数値・16進文字列検証付きの入力スタイル。 |
 | **`Label`** | 結果出力先またはジャンプ先ラベルを指定するスタイル。 |
 | **`Work`** | マクロ内部の一時メモリ・バッファとして利用される領域（Excel 上では入力セル非生成）。 |
 
-### 3. 全130コマンド体系（Term 固有 7 ドメイン 67 コマンド ＋ 共通基盤 7 ドメイン 63 コマンド）
+### 3. 全 180 コマンド体系（Term 固有 13 ドメイン 116 コマンド ＋ 共通基盤 7 ドメイン 64 コマンド）
 * **[COM ポート通信（6 コマンド）](https://github.com/Monaca-App/TermAddIn_Comm)**: `Com_Open`, `Com_Close`, `Com_Send`, `Com_SendFile`, `Com_WaitPrompt`, `Com_Mode`
 * **[Telnet 通信（6 コマンド）](https://github.com/Monaca-App/TermAddIn_Telnet)**: `Telnet_Open`, `Telnet_Close`, `Telnet_Send`, `Telnet_SendFile`, `Telnet_WaitPrompt`, `Telnet_Mode`
 * **[Modbus 通信（5 コマンド）](https://github.com/Monaca-App/TermAddIn_Modbus)**: `Modbus_Open`, `Modbus_Close`, `Modbus_Read`, `Modbus_Write`, `Modbus_Mode`
@@ -332,7 +344,13 @@ TermAddIn で実行される制御コマンドや通信シーケンスは、独�
 * **[MELSEC MCプロトコル通信（9 コマンド）](https://github.com/Monaca-App/TermAddIn_MelcoMC)**: `Mc_Open`, `Mc_Close`, `Mc_Mode`, `Mc_ReadWord`, `Mc_WriteWord`, `Mc_ReadBit`, `Mc_WriteBit`, `Mc_Send`, `Mc_Receive`
 * **[オムロン FINS / Sysmac 通信（9 コマンド）](https://github.com/Monaca-App/TermAddIn_Omron)**: `Fins_Open`, `Fins_Close`, `Fins_Mode`, `Fins_ReadWord`, `Fins_WriteWord`, `Fins_ReadBit`, `Fins_WriteBit`, `Fins_Send`, `Fins_Receive`
 * **[キーエンス KV 上位リンク通信（9 コマンド）](https://github.com/Monaca-App/TermAddIn_Keyence)**: `Kv_Open`, `Kv_Close`, `Kv_Mode`, `Kv_ReadWord`, `Kv_WriteWord`, `Kv_ReadBit`, `Kv_WriteBit`, `Kv_Send`, `Kv_Receive`
-* **共通基盤 Core（全 63 コマンド / 7 ドメイン）**: パラメータ・変数演算（`Param`：12 件）、配列操作（`Array`：7 件）、シーケンス・呼出・ループ・フロー・エラートラップ制御（`Sequence`：22 件）、Excel シート順序制御（`Excel`：8 件）、ファイル入出力（`File`：5 件）、受信ワークバッファ抽出・タイムスタンプ（`Work`：5 件）、透過ポート通信制御（`Port`：4 件）
+* **[LXI Raw Socket（8 コマンド）](https://github.com/Monaca-App/TermAddIn_LxiRaw)**: `LxiRaw_Open`, `LxiRaw_Close`, `LxiRaw_Mode`, `LxiRaw_Send`, `LxiRaw_Receive`, `LxiRaw_Query`, `LxiRaw_ReadBlock`, `LxiRaw_Clear`
+* **[LXI VXI-11（11 コマンド）](https://github.com/Monaca-App/TermAddIn_LxiVxi11)**: `LxiVxi11_Open`, `LxiVxi11_Close`, `LxiVxi11_Mode`, `LxiVxi11_Send`, `LxiVxi11_Receive`, `LxiVxi11_Query`, `LxiVxi11_ReadBlock`, `LxiVxi11_Clear`, `LxiVxi11_ReadStb`, `LxiVxi11_Trigger`, `LxiVxi11_Lock`
+* **[LXI HiSLIP（11 コマンド）](https://github.com/Monaca-App/TermAddIn_LxiHiSlip)**: `LxiHiSlip_Open`, `LxiHiSlip_Close`, `LxiHiSlip_Mode`, `LxiHiSlip_Send`, `LxiHiSlip_Receive`, `LxiHiSlip_Query`, `LxiHiSlip_ReadBlock`, `LxiHiSlip_Clear`, `LxiHiSlip_ReadStb`, `LxiHiSlip_Trigger`, `LxiHiSlip_Lock`
+* **[LXI Event（5 コマンド）](https://github.com/Monaca-App/TermAddIn_LxiEvent)**: `LxiEvent_Open`, `LxiEvent_Close`, `LxiEvent_Send`, `LxiEvent_Wait`, `LxiEvent_GetLog`
+* **[LXI Sync（6 コマンド）](https://github.com/Monaca-App/TermAddIn_LxiSync)**: `LxiSync_GetPtpStatus`, `LxiSync_WaitPtpLock`, `LxiSync_CalcFutureTime`, `LxiSync_AlignTimestamp`, `LxiSync_WtbConfig`, `LxiSync_WtbTrigger`
+* **[LXI Multi（8 コマンド）](https://github.com/Monaca-App/TermAddIn_LxiMulti)**: `LxiMulti_Add`, `LxiMulti_OpenAll`, `LxiMulti_CloseAll`, `LxiMulti_Send`, `LxiMulti_Query`, `LxiMulti_Broadcast`, `LxiMulti_ParallelQuery`, `LxiMulti_Remove`
+* **共通基盤 Core（全 64 コマンド / 7 ドメイン）**: パラメータ・変数演算（`Param`：17 件）、配列操作（`Array`：7 件）、シーケンス・呼出・ループ・フロー・エラートラップ制御（`Sequence`：17 件）、Excel シート順序制御（`Excel`：9 件）、ファイル入出力（`File`：5 件）、受信ワークバッファ抽出・タイムスタンプ（`Work`：5 件）、透過ポート通信制御（`Port`：4 件）
 
 各コマンドの詳細仕様は、[マクロスクリプト取扱説明書](./Manual/マクロスクリプト取扱説明書.Md) および [Excelアドイン取扱説明書](./Manual/Excelアドイン取扱説明書.Md) をご参照ください。
 
@@ -344,12 +362,12 @@ TermAddIn で実行される制御コマンドや通信シーケンスは、独�
 
 * **設定ファイルパス**: `%USERPROFILE%\Desktop\Monaca\Setting.xml`（`<USER_DIR>\Desktop\Monaca\Setting.xml`）
   * ※ デスクトップ上の `Monaca` フォルダがデフォルトの配置先となります。
-  * ※ 購入後にメール（送信元: `sales@monaca-app-store.com`）で届く各エクステンションのライセンスファイル（`TermAddIn_Comm.License` 等）も本設定ファイルと同じフォルダ（`%USERPROFILE%\Desktop\Monaca\`）に配置します。
+  * ※ 購入後にメール（送信元: `sales@monaca-app-store.com`）で届く各エクステンションのライセンスファイル（`TermAddIn_Comm.License` 等）は、推奨配置先である **`%USERPROFILE%\Desktop\Monaca\License\`** （従来の `%USERPROFILE%\Desktop\Monaca\` 直下でも互換認識）に配置します。
 * **主な設定項目**:
   * `Common` テーブル `Styles` セクション: 各セルの背景色、罫線スタイル、文字配置、列幅等の共通装飾テンプレート情報（全アドイン共通）
   * `Common` テーブル `System` (`Language`): UI 表示言語コード（`""` = 自動判別、`"ja-JP"` = 日本語、`"en-US"` = 英語）
   * `Properties` / `ModeSetting` / `Command`: 登録されたマクロスクリプト（CSV）と現在選択中の通信モード構成情報
-  * `Comm` / `Telnet` / `ModbusRTU` / `ModbusSocket` / `MELSEC` / `MELSEC_MC` / `OMRON_FINS` / `KEYENCE_KV`: 各プロトコル専用タブの COM ポート番号・ボーレート、接続先 IP アドレス・ポート番号、伝送モード・局番等の通信パラメータ
+  * `Comm` / `Telnet` / `ModbusRTU` / `ModbusSocket` / `MELSEC` / `MELSEC_MC` / `OMRON_FINS` / `KEYENCE_KV` / `LXI_RAW`〜`LXI_MULTI`: 各プロトコル専用タブの COM ポート番号・ボーレート、接続先 IP アドレス・ポート番号、伝送モード・局番等の通信パラメータ
   * `Log`: 通信ログ・監査ログの出力先ディレクトリおよびログレベル（`Save`, `Info`, `Error` 等）
 * **共通除外キャッシュファイル (`IgnoredWorkbooks.txt`)**:
   * `Setting.xml` と同じディレクトリに全アドイン共通で自動生成され、シーケンスボタンを持たない通常 Excel ファイルのパスを保持して起動オーバーヘッドを防止します（ファイルを削除することで手動キャッシュクリアが可能）。
@@ -380,17 +398,19 @@ TermAddIn で実行される制御コマンドや通信シーケンスは、独�
 | **[TermAddIn_Omron](https://github.com/Monaca-App/TermAddIn_Omron)** | オムロン PLC（SYSMAC）FINS / HostLink 通信 (UDP / TCP / Serial) | `TermAddIn_Omron.License` | **¥49,000** / ¥4,400 / ¥1,500 | [👉 購入手続きへ](https://stripe-license-generator.y-nakai-5a3.workers.dev/?target=omron) |
 | **[TermAddIn_Keyence](https://github.com/Monaca-App/TermAddIn_Keyence)** | キーエンス PLC（KV シリーズ）上位リンク通信 (Ethernet / Serial) | `TermAddIn_Keyence.License` | **¥49,000** / ¥4,400 / ¥1,500 | [👉 購入手続きへ](https://stripe-license-generator.y-nakai-5a3.workers.dev/?target=keyence) |
 
+* ※ **LXI 規格 6 拡張のライセンスについて**: [`TermAddIn_LxiRaw`](https://github.com/Monaca-App/TermAddIn_LxiRaw) / [`TermAddIn_LxiVxi11`](https://github.com/Monaca-App/TermAddIn_LxiVxi11) / [`TermAddIn_LxiHiSlip`](https://github.com/Monaca-App/TermAddIn_LxiHiSlip) / [`TermAddIn_LxiEvent`](https://github.com/Monaca-App/TermAddIn_LxiEvent) / [`TermAddIn_LxiSync`](https://github.com/Monaca-App/TermAddIn_LxiSync) / [`TermAddIn_LxiMulti`](https://github.com/Monaca-App/TermAddIn_LxiMulti) の各ライセンスファイル名および購入プランは、各エクステンションの専用ページをご参照ください。
+
 ### 📋 ご購入・ライセンス発行の流れ
 1. **メールアドレス確認**: 各エクステンションのリンクから、ライセンスファイルを受信するメールアドレスを入力して送信します。
 2. **決済案内メールの受信**: 入力したアドレス宛てに、送信用メールアドレス **「sales@monaca-app-store.com」** より決済リンクのご案内メールが即時届きます。
 3. **Stripe 決済**: 届いたメール内のご希望プランのボタンをクリックし、カード情報とともに、ご利用PCの **「PC名」** および **「ユーザー名」** を入力して決済を完了します。
 4. **ライセンス自動配信**: 決済完了後、暗号署名入りのエクステンション別ライセンスファイル（例: `TermAddIn_Comm.License` 等）が即時メール添付配信されます。
-5. **ライセンス配置**: 届いたライセンスファイルを設定ファイルと同じフォルダ（`%USERPROFILE%\Desktop\Monaca\`）に配置することで、該当エクステンションの制限が解除されます。
+5. **ライセンス配置**: 届いたライセンスファイルを `%USERPROFILE%\Desktop\Monaca\License\`（または `%USERPROFILE%\Desktop\Monaca\`）に配置することで、該当エクステンションの制限が解除されます。
 
 * ※ **【迷惑メールに関するご注意】**: 送信用メールアドレス（`sales@monaca-app-store.com`）からのご案内メールが届かない場合は、迷惑メールフォルダやゴミ箱をご確認いただくか、事前に受信許可（ホワイトリスト登録等）していただくようお願いいたします。
 * ※ サブスクリプションプランは自動更新しません。更新時は再度申し込んでください。
-* ※ **ライセンスの無いPC（評価版・ライセンス未適用環境）での制限事項**: Excelを開いた時点で、 **すでにシート上に記載されている既存シーケンスの動作確認（実行）は行えません** （動作確認できるのは、 **Excelをオープンした以降に追加したシーケンスのみ** となります）。
-* ※ **ライセンスの有るPCでの動作およびファイル互換性**: 正式ライセンスがあるPCでは、保存された既存シーケンスも含めて制限なく即座に全自動実行できます。また、ライセンスの無いPC（評価版環境やノートPC等）で作成したExcelファイルであっても、ライセンスの有るPC（本番運用PC）で開けば何ら問題なくそのまま自動通信・測定を実行できます。
+* ※ **ライセンスの無いPC（試用モード環境）での動作**: アドイン起動または `Term.exe` 起動から **10 分間の期間限定版** として動作し、10 分超過後は未保有エクステンションのコマンド実行のみスルー（結果セルへ `"NOP"` 転記・`Term.exe` は通信停止／操作ロック）されます。
+* ※ **ライセンスの有るPCでの動作およびファイル互換性**: 正式ライセンスがあるPCでは、時間制限なく即座に全自動実行できます。また、ライセンスの無いPC（評価版環境やノートPC等）で作成したExcelファイルであっても、ライセンスの有るPC（本番運用PC）で開けば何ら問題なくそのまま自動通信・測定を実行できます。
 
 ### ⚠️ ライセンス形態とご購入時（お支払い画面）の必須入力事項
 
@@ -432,10 +452,10 @@ TermAddIn で実行される制御コマンドや通信シーケンスは、独�
 > メールシステムやセキュリティ対策ソフトの判定により、ライセンス配信メールが「迷惑メール」として分類されたりブロックされたりするケースがございます。  
 > 決済完了後すぐにメールが届かない場合は、 **必ず「迷惑メールフォルダ」や「ごみ箱」をご確認ください** 。また、確実な受信のために、あらかじめ **`sales@monaca-app-store.com`** を受信許可アドレス（セーフリスト・ホワイトリスト）に追加いただくようお願いいたします。
 
-届いたライセンスファイルを、本アドインの **設定ファイルパス（`Setting.xml` と同じフォルダ）** に配置してください。
+届いたライセンスファイルを、本アドインの **ライセンス推奨配置先（`%USERPROFILE%\Desktop\Monaca\License\`）** に配置してください。
 
 1. **ライセンスファイルの配置先**:
-   * **配置パス**: `%USERPROFILE%\Desktop\Monaca\TermAddIn_<Ext>.License`  
+   * **推奨配置パス**: `%USERPROFILE%\Desktop\Monaca\License\TermAddIn_<Ext>.License`（従来の `%USERPROFILE%\Desktop\Monaca\TermAddIn_<Ext>.License` でも認識されます）  
      （例: `TermAddIn_Comm.License`, `TermAddIn_Telnet.License`, `TermAddIn_Modbus.License`, `TermAddIn_Melco.License`, `TermAddIn_MelcoMC.License`, `TermAddIn_Omron.License`, `TermAddIn_Keyence.License`）  
      （エクスプローラーのアドレスバーに `%USERPROFILE%\Desktop\Monaca` と入力して開くか、デスクトップ上の `Monaca` フォルダを開きます）
    * ※ インストール時に配置パスを変更した場合は、そちらに配置してください。

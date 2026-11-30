@@ -24,9 +24,9 @@
 | 引数位置 | 引数名 | 必須/任意 | 説明・制約 |
 | :--- | :--- | :---: | :--- |
 | 第 1 引数 | `PortName` | 任意 | オープンする COM ポート名（例: `"COM3"`、省略または空文字 `""` 指定時は UI `CommSettings.CommPort` または `UartTransportCore.Shared.PortName` の現在値を使用）。 |
-| 第 2 引数 | `BaudRate` | 任意 | 通信ボーレート［bps］（`300` 以上の整数。引数省略時は `9600` へリセットせず `UartTransportCore.Shared.BaudRate`／UI 設定の現在値を維持。第 2 引数を空文字 `""` で明示渡した場合のみ `9600`）。 |
+| 第 2 引数 | `BaudRate` | 任意 | 通信ボーレート［bps］（`300` 以上の整数。引数省略または空文字 `""` 指定時は `9600` へリセットせず `UartTransportCore.Shared.BaudRate`／UI 設定の現在値を維持。`ParameterSpec` 宣言既定値: `9600`）。 |
 | 第 3 引数 | `Parity` | 任意 | パリティ種別（`"None"` / `"Even"` / `"Odd"` / `"Mark"` / `"Space"` および 1 文字略記 `"N"` / `"E"` / `"O"` / `"M"` / `"S"`。引数省略または空文字 `""` 時は `UartTransportCore.Shared.Parity` の現在値を維持。`ParameterSpec` 宣言既定値: `"None"`）。 |
-| 第 4 引数 | `DataBits` | 任意 | データビット長（`5`〜`8`。引数省略時は `8` へリセットせず `UartTransportCore.Shared.DataBits`／UI 設定の現在値を維持。第 4 引数を空文字 `""` で明示渡した場合のみ `8`）。 |
+| 第 4 引数 | `DataBits` | 任意 | データビット長（`5`〜`8`。引数省略または空文字 `""` 指定時は `8` へリセットせず `UartTransportCore.Shared.DataBits`／UI 設定の現在値を維持。`ParameterSpec` 宣言既定値: `8`）。 |
 | 第 5 引数 | `StopBits` | 任意 | ストップビット長（`"1"` / `"1.5"` / `"2"`。引数省略または空文字 `""` 時は `UartTransportCore.Shared.StopBits` の現在値を維持。`ParameterSpec` 宣言既定値: `"1"`）。 |
 
 ---

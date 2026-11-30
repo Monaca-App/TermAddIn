@@ -14,7 +14,7 @@
 ### コマンド構文
 
 ```csv
-,SEQUENCE, [ステップキー], LxiRaw_Receive, "[DestKey(任意)]", "[TimeoutMs(任意)]"
+,SEQUENCE, [ステップキー], LxiRaw_Receive, "[DestKey(任意)]", "[TimeoutMs(任意)]", "[Alias(任意)]"
 ```
 
 ### パラメータ（引数）一覧
@@ -23,12 +23,13 @@
 | :--- | :--- | :---: | :--- |
 | 第 1 引数 | `DestKey` | 任意 | 受信文字列を格納する `PARAM` 変数キー名。省略時は結果セルおよび共通受信ワークバッファのみへ格納されます。 |
 | 第 2 引数 | `TimeoutMs` | 任意 | 今回の受信のみに適用するタイムアウト時間［ミリ秒］（`100`〜`300000`）。省略時は現在のモード設定値が適用されます。 |
+| 第 3 引数 | `Alias` | 任意 | 受信対象のセッションエイリアス名。省略時は現在のアクティブセッションを対象とします。 |
 
 ---
 
 ## 🔄 特殊置換規約・分岐規約の適用
 
-* **動的置換（`$`）**: 第 1・第 2 引数で `$PARAMキー$` による動的置換に対応します。
+* **動的置換（`$`）**: 全引数（第 1〜第 3 引数）で `$PARAMキー$` による動的置換に対応します。
 * **ジャンプ先指定（`#`）**: 非適用。
 * **共通コマンド指定（`@`）**: 非適用。
 * **エイリアス（別名）**: `Analysis_LxiRaw_Receive`, `Sqn_LxiRaw_Receive`
@@ -70,7 +71,7 @@ sequenceDiagram
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
-    Cmd->>Cmd: IsExtensionLicensed("LxiRaw") ＆ ValidateParamRange(0, 2)
+    Cmd->>Cmd: IsExtensionLicensed("LxiRaw") ＆ ValidateParamRange(0, 3)
     Cmd->>Trans: ReadStringAsync(timeoutMs) (改行終端まで TCP 受信)
     Dev-->>Trans: 応答メッセージ送信
     alt 受信成功 (または IsSimulationMode == true)
@@ -90,7 +91,7 @@ sequenceDiagram
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
 1. **ライセンス検証および引数範囲ガード**:
-   - `LxiRaw` 未認証時は `-100`、引数 3 個以上は `ValidateParamRange(0, 2)` 違反で停止します。
+   - `LxiRaw` 未認証時は `-100`、引数 4 個以上は `ValidateParamRange(0, 3)` 違反で停止します。
 2. **タイムアウト安全停止**:
    - 指定時間内に応答終端が得られない場合は `SetErrorAndHalt(-1, "Receive timeout")` で停止し、ハングアップを防止します。
 
@@ -111,4 +112,4 @@ sequenceDiagram
 | No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | 正常系 | `IsSimulationMode = true`（模擬応答 `"+1.2345E+00"`）下で `DestKey="MEAS_VAL"`, `TimeoutMs="3000"` を指定 | `!param.HasError`、`IsCommandGo == true`、変数 `MEAS_VAL == "+1.2345E+00"` となる | 単独受信および変数・ワークバッファ格納の検証 |
-| **2** | 異常系 | 余剰引数 3 個を指定して実行 | `ValidateParamRange(0, 2)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数上限超過の拒否検証 |
+| **2** | 異常系 | 余剰引数 4 個以上を指定して実行 | `ValidateParamRange(0, 3)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数上限超過の拒否検証 |

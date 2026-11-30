@@ -45,17 +45,17 @@
     <rect x="148" y="90" width="166" height="24" class="input-hi" />
     <text x="158" y="106" class="mono" font-size="11.5" font-weight="700" fill="#1E3A8A">FINS/UDP</text>
     <polygon points="300,100 308,100 304,106" fill="#1E40AF" />
-    <text x="328" y="106" class="ui" font-size="10.5" fill="#64748B">(FINS/UDP / FINS/TCP / Serial HostLink)</text>
+
+    <text x="334" y="106" class="ui" font-size="11" fill="#334155">ポート番号:</text>
+    <rect x="412" y="90" width="154" height="24" class="input-box" />
+    <text x="422" y="106" class="mono" font-size="11.5" fill="#0F172A">9600</text>
 
     <text x="42" y="144" class="ui" font-size="11" fill="#334155">ホスト / IPアドレス:</text>
     <rect x="148" y="128" width="166" height="24" class="input-box" />
     <text x="158" y="144" class="mono" font-size="11.5" fill="#0F172A">192.168.250.1</text>
 
-    <text x="326" y="144" class="ui" font-size="11" fill="#334155">ポート番号:</text>
-    <rect x="392" y="128" width="76" height="24" class="input-box" />
-    <text x="402" y="144" class="mono" font-size="11.5" fill="#0F172A">9600</text>
-    <rect x="476" y="128" width="90" height="24" class="btn-box" />
-    <text x="521" y="144" class="ui" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle">標準 (9600)</text>
+    <rect x="412" y="128" width="154" height="24" class="btn-box" />
+    <text x="489" y="144" class="ui" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle">標準 (9600)</text>
 
     <!-- GroupBox 2: シリアル (HostLink) 接続設定 -->
     <rect x="28" y="176" width="552" height="58" class="grp-box" />
@@ -64,7 +64,7 @@
 
     <text x="42" y="212" class="ui" font-size="11" fill="#334155">COMポート:</text>
     <rect x="116" y="196" width="136" height="24" class="input-box" />
-    <text x="126" y="212" class="mono" font-size="11.5" fill="#475569">COM10</text>
+    <text x="126" y="212" class="mono" font-size="11.5" fill="#475569">COM1</text>
     <rect x="258" y="196" width="56" height="24" class="btn-box" />
     <text x="286" y="212" class="ui" font-size="10.5" fill="#1E293B" text-anchor="middle">更新</text>
 
@@ -78,28 +78,28 @@
     <text x="42" y="248" class="grp-lbl">FINS ルーティング・HostLink 局番設定</text>
 
     <text x="42" y="276" class="ui" font-size="11" fill="#334155">宛先ネット (DNA):</text>
-    <rect x="148" y="260" width="56" height="24" class="input-box" />
+    <rect x="148" y="260" width="66" height="24" class="input-box" />
     <text x="158" y="276" class="mono" font-size="11.5" fill="#0F172A">0</text>
-    <text x="218" y="276" class="ui" font-size="11" fill="#334155">宛先ノード (DA1):</text>
-    <rect x="322" y="260" width="56" height="24" class="input-box" />
-    <text x="332" y="276" class="mono" font-size="11.5" fill="#0F172A">1</text>
-    <text x="394" y="276" class="ui" font-size="11" fill="#334155">自局ノード (SA1):</text>
-    <rect x="500" y="260" width="66" height="24" class="input-box" />
-    <text x="510" y="276" class="mono" font-size="11.5" fill="#0F172A">1</text>
+    <text x="230" y="276" class="ui" font-size="11" fill="#334155">宛先ノード (DA1):</text>
+    <rect x="336" y="260" width="66" height="24" class="input-box" />
+    <text x="346" y="276" class="mono" font-size="11.5" fill="#0F172A">0</text>
+    <text x="426" y="276" class="ui" font-size="11" fill="#334155">タイムアウト (ms):</text>
 
-    <text x="42" y="310" class="ui" font-size="11" fill="#334155">ユニット / 局番:</text>
-    <rect x="148" y="294" width="56" height="24" class="input-box" />
-    <text x="158" y="310" class="mono" font-size="11.5" fill="#0F172A">0</text>
-    <text x="218" y="310" class="ui" font-size="11" fill="#334155">タイムアウト (ms):</text>
-    <rect x="322" y="294" width="84" height="24" class="input-box" />
-    <text x="332" y="310" class="mono" font-size="11.5" fill="#0F172A">3000</text>
+    <text x="42" y="310" class="ui" font-size="11" fill="#334155">自局ノード (SA1):</text>
+    <rect x="148" y="294" width="66" height="24" class="input-box" />
+    <text x="158" y="310" class="mono" font-size="11.5" fill="#0F172A">1</text>
+    <text x="230" y="310" class="ui" font-size="11" fill="#334155">ユニット / 局番:</text>
+    <rect x="336" y="294" width="66" height="24" class="input-box" />
+    <text x="346" y="310" class="mono" font-size="11.5" fill="#0F172A">0</text>
+    <rect x="426" y="294" width="100" height="24" class="input-box" />
+    <text x="436" y="310" class="mono" font-size="11.5" fill="#0F172A">3000</text>
 
     <!-- GroupBox 4: 設定概要 -->
     <rect x="28" y="336" width="552" height="44" class="grp-box" />
     <rect x="38" y="328" width="60" height="16" fill="#FFFFFF" />
     <text x="42" y="340" class="grp-lbl">設定概要</text>
-    <text x="42" y="366" class="ui" font-size="11" fill="#475569">通信パラメータ:</text>
-    <text x="138" y="366" class="mono" font-size="11.5" font-weight="700" fill="#1E3A8A">FINS/UDP 192.168.250.1:9600 [DNA:0, DA1:1, SA1:1]</text>
+    <text x="42" y="366" class="ui" font-size="10.5" fill="#475569">通信パラメータ:</text>
+    <text x="128" y="366" class="mono" font-size="10.4" font-weight="700" fill="#1E3A8A">192.168.250.1:9600 [FINS/UDP, DNA:0, DA1:0, SA1:1, Unit:0, 3000ms]</text>
 
     <rect x="200" y="398" width="96" height="30" class="btn-pri" />
     <text x="248" y="417" class="ui" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">OK</text>

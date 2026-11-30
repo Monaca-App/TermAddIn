@@ -14,22 +14,22 @@
 ### コマンド構文
 
 ```csv
-,SEQUENCE, [ステップキー], LxiRaw_Close
+,SEQUENCE, [ステップキー], LxiRaw_Close, "[Alias: カレントセッション / ALL]"
 ```
 
 ### パラメータ（引数）一覧
 
-本コマンドは引数を必要としません（`ValidateParamRange(0, 0)`）。
+引数は任意です（`ValidateParamRange(0, 1)`）。
 
 | 引数位置 | 引数名 | 必須/任意 | 説明・制約 |
 | :--- | :--- | :---: | :--- |
-| － | （なし） | － | 引数を指定すると引数超過エラーとして拒否されます。 |
+| 第 1 引数 | `Alias` | 任意 | 切断対象のセッションエイリアス名（例: `"PSU1"`）。省略時は現在のアクティブセッションを切断し、`"ALL"` を指定すると本拡張の全セッションを一括切断します。 |
 
 ---
 
 ## 🔄 特殊置換規約・分岐規約の適用
 
-* **動的置換（`$`）**: 引数を持たないため非適用。
+* **動的置換（`$`）**: 第 1 引数（`Alias`）で `$PARAMキー$` による動的置換に対応します。
 * **ジャンプ先指定（`#`）**: 非適用。
 * **共通コマンド指定（`@`）**: 非適用。
 * **エイリアス（別名）**: `Analysis_LxiRaw_Close`, `Sqn_LxiRaw_Close`
@@ -70,7 +70,7 @@ sequenceDiagram
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
-    Cmd->>Cmd: IsExtensionLicensed("LxiRaw") ＆ ValidateParamRange(0, 0)
+    Cmd->>Cmd: IsExtensionLicensed("LxiRaw") ＆ ValidateParamRange(0, 1)
     Cmd->>Trans: Disconnect() (TCP FIN / ソケット破棄)
     Trans->>Dev: 切断通知 / クローズ処理
     Trans-->>Cmd: 切断完了
@@ -83,7 +83,7 @@ sequenceDiagram
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
 1. **ライセンス検証および引数ガード**:
-   - `LxiRaw` ライセンス未認証時は `-100`、引数指定時は `ValidateParamRange(0, 0)` 違反で安全停止します。
+   - `LxiRaw` ライセンス未認証時は `-100`、引数が 2 個以上指定された場合は `ValidateParamRange(0, 1)` 違反で安全停止します。
 2. **冪等なリソース解放**:
    - すでに切断済みの状態やエラー分岐（`#NG_PROC#`）からの呼び出しでも二重解放エラーを起こさず安全に終了します。
 
@@ -104,4 +104,4 @@ sequenceDiagram
 | No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | 正常系 | `IsSimulationMode = true` でオープン後に引数なしで実行 | `!param.HasError`、`IsCommandGo == true`、`IsConnected == false` となる | 正常切断および接続状態フラグ更新の検証 |
-| **2** | 異常系 | 不要な引数 `"EXTRA"` を 1 個指定して実行 | `ValidateParamRange(0, 0)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 余剰引数拒否の検証 |
+| **2** | 異常系 | 余剰引数（`"PSU1"`, `"EXTRA"`）を 2 個指定して実行 | `ValidateParamRange(0, 1)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 余剰引数拒否の検証 |

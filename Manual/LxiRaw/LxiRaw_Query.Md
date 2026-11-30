@@ -14,7 +14,7 @@
 ### コマンド構文
 
 ```csv
-,SEQUENCE, [ステップキー], LxiRaw_Query, "[CommandText]", "[DestKey(任意)]", "[TimeoutMs(任意)]"
+,SEQUENCE, [ステップキー], LxiRaw_Query, "[CommandText]", "[DestKey(任意)]", "[TimeoutMs(任意)]", "[Alias(任意)]"
 ```
 
 ### パラメータ（引数）一覧
@@ -24,6 +24,7 @@
 | 第 1 引数 | `CommandText` | 必須 | 計測器へ送信するクエリ文字列（例: `"*IDN?"`, `"MEAS:VOLT:DC?"`）。変数展開（`$KEY$`）対応。 |
 | 第 2 引数 | `DestKey` | 任意 | 応答文字列を格納する `PARAM` 変数キー名。省略時は結果セルおよび共通受信ワークバッファのみへ格納。 |
 | 第 3 引数 | `TimeoutMs` | 任意 | 応答待機タイムアウト時間［ミリ秒］（`100`〜`300000`）。省略時は現在のモード設定値を使用。 |
+| 第 4 引数 | `Alias` | 任意 | 問い合わせ対象のセッションエイリアス名。省略時は現在のアクティブセッションを対象とします。 |
 
 ---
 
@@ -75,7 +76,7 @@ sequenceDiagram
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
-    Cmd->>Cmd: IsExtensionLicensed("LxiRaw") ＆ ValidateParamRange(1, 3) ＆ 変数展開
+    Cmd->>Cmd: IsExtensionLicensed("LxiRaw") ＆ ValidateParamRange(1, 4) ＆ 変数展開
     Cmd->>Trans: QueryAsync(command, timeoutMs) (TCP 送信 ➔ 応答受信)
     Trans->>Dev: クエリ文字列送信
     Dev-->>Trans: 応答メッセージ返却
@@ -96,7 +97,7 @@ sequenceDiagram
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
 1. **ライセンス検証および引数範囲ガード**:
-   - `LxiRaw` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(1, 3)` 違反）時は `SetErrorAndHalt` で停止します。
+   - `LxiRaw` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(1, 4)` 違反）時は `SetErrorAndHalt` で停止します。
 2. **アトミックな送受信排他制御**:
    - 送信から応答取得までをクライアント内部ロックで保護し、並行呼び出しによる応答混信を防止します。タイムアウト時は `SetErrorAndHalt(-1, failMsg)` で安全停止します。
 
@@ -117,4 +118,4 @@ sequenceDiagram
 | No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | 正常系 | `IsSimulationMode = true` 下で `"*IDN?"`, `"IDN_RES"`, `"5000"` を指定して実行 | `!param.HasError`、`IsCommandGo == true`、変数 `IDN_RES` に模擬識別文字列が格納される | クエリ送受信および変数格納の検証 |
-| **2** | 異常系 | 引数 0 個または 4 個以上を指定して実行 | `ValidateParamRange(1, 3)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数範囲チェックの検証 |
+| **2** | 異常系 | 引数 0 個または 5 個以上を指定して実行 | `ValidateParamRange(1, 4)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数範囲チェックの検証 |

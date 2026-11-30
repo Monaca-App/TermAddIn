@@ -4,7 +4,7 @@
 
 ## 概要
 
-**LxiEvent_Send** は、LXI Event Messaging 規格のバイナリパケット（マジック `"LXI"` 3B ＋ Domain 1B ＋ EventID 16B ＋ SequenceNumber 4B ＋ TimestampSeconds 4B ＋ TimestampNanoseconds 4B ＋ Flags ＋ 任意データ）を構築し、LAN 上の計測器群へ一斉送出するイベント送信コマンドです。`LxiEventClient.Shared.SendEventAsync()` を実行します。
+**LxiEvent_Send** は、LXI Event Messaging 規格のバイナリパケット（マジック `"LXI"` 3B ＋ Domain 1B ＋ EventID 16B ＋ SequenceNumber 4B ＋ TimestampSeconds 4B ＋ TimestampNanoseconds 4B ＋ Flags 2B ＋ DataLength 2B ＋ 任意データ）を構築し、オープン済みの UDP ソケット経由で送出するイベント送信コマンドです。`LxiEventClient.Shared.SendEvent(evId, data, flags)` を実行します。
 
 ---
 
@@ -13,24 +13,24 @@
 ### コマンド構文
 
 ```csv
-,SEQUENCE, [ステップキー], LxiEvent_Send, "[EventID]", "[Timestamp(任意)]", "[Data(任意)]"
+,SEQUENCE, [ステップキー], LxiEvent_Send, "[EventID]", "[Data(任意)]", "[Flags(任意)]"
 ```
 
-※ `Timestamp` を省略または `"0"` / `"NOW"` とした場合は即時発火イベントとして送出されます。`LxiSync_CalcFutureTime` で算出した未来タイムスタンプを渡すことで時刻指定一斉トリガが可能です。
+※ タイムスタンプ（秒・ナノ秒）は送信時の UTC 現在時刻が自動付与されます（タイムスタンプ指定引数はありません）。
 
 ### パラメータ（引数）一覧
 
 | 引数位置 | 引数名 | 必須/任意 | 説明・制約 |
 | :--- | :--- | :---: | :--- |
-| 第 1 引数 | `EventID` | 必須 | 送出する LXI イベント識別子（最大 16 バイト ASCII。例: `"LAN0"`〜`"LAN7"`、`"TRIG_START"`）。 |
-| 第 2 引数 | `Timestamp` | 任意 | 発火予定タイムスタンプ（`"<Seconds>.<Nanoseconds>"` 形式、例: `"1735689600.500000000"`）。省略時は即時発火（`0.0`）。 |
-| 第 3 引数 | `Data` | 任意 | イベントパケットのデータフィールドへ添付する任意文字列または HEX データ。省略時はデータ部なし。 |
+| 第 1 引数 | `EventID` | 必須 | 送出する LXI イベント識別子（最大 16 バイト ASCII。例: `"LAN0"`〜`"LAN7"`、`"TRIG_START"`。16 バイト超過時は先頭 16 バイトを切り出し）。 |
+| 第 2 引数 | `Data` | 任意 | イベントパケットのデータフィールドへ添付する任意 UTF-8 文字列。省略時は空文字（データ長 0）。 |
+| 第 3 引数 | `Flags` | 任意 | 16 ビット符号なし整数（`ushort`: `0`〜`65535`）のイベントフラグ値。省略時または非数値時は `0`。 |
 
 ---
 
 ## 🔄 特殊置換規約・分岐規約の適用
 
-* **動的置換（`$`）**: 全引数で `$PARAMキー$` による動的置換に対応します（例: `$FUTURE_TS$`）。
+* **動的置換（`$`）**: 全引数で `$PARAMキー$` による動的置換に対応します。
 * **ジャンプ先指定（`#`）**: 非適用。
 * **共通コマンド指定（`@`）**: 非適用。
 * **エイリアス（別名）**: `Analysis_LxiEvent_Send`, `Sqn_LxiEvent_Send`
@@ -45,19 +45,19 @@
 
 ```csv
 COMMAND, "SAMPLE_LXIEVENT_SEND", "RES"
-,PARAM, "FUTURE_TS", Work, "未来タイムスタンプ", "1735689600.500000000"
+,PARAM, "PAYLOAD", Work, "付加データ", "CH1_START"
 ,PARAM, "RES", Work, "結果", "OK"
 ,SEQUENCE, 010, LxiEvent_Open, "224.0.23.159", 5044, 0
-; 指定未来時刻で LAN0 イベントを一斉送出
-,SEQUENCE, 020, LxiEvent_Send, "LAN0", "$FUTURE_TS$", "CH1_START"
+; LAN0 イベントを付加データおよびフラグ 1 付きで送出
+,SEQUENCE, 020, LxiEvent_Send, "LAN0", "$PAYLOAD$", 1
 ,SEQUENCE, 030, LxiEvent_Close
 ,SEQUENCE, 040, Exit, "$RES$", 0
 ```
 
 ### 実行時の挙動・変数変化
 
-* **実行前の状態**: イベントリスナーが開始され、送信先ドメインが設定されている状態。
-* **実行後の状態**: シーケンス番号が自動インクリメントされた LXI Event パケットが LAN へ送出され、送出完了後に次ステップへ進みます。
+* **実行前の状態**: `LxiEvent_Open` で UDP ソケットが開設され、送信先アドレス・ポート・ドメインが設定されている状態。
+* **実行後の状態**: シーケンス番号と送信時の UTC タイムスタンプが自動設定された LXI Event パケットが UDP で送出され、ターミナルログへ `S:<EventID> <Data>` が記録されます。
 
 ---
 
@@ -69,21 +69,21 @@ sequenceDiagram
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiEvent_SendCommand"
     participant Client as "LxiEventClient.Shared"
-    participant Net as "LAN LXI 計測器群"
+    participant Net as "LAN LXI 計測器群 (UDP)"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
-    Cmd->>Cmd: IsExtensionLicensed("LxiEvent") ＆ ValidateParamRange(1, 3)
-    Cmd->>Client: SendEventAsync(eventId, timestamp, data)
-    Client->>Client: LXI バイナリパケット構築 (Magic="LXI", Domain, EventID, SeqNo, TS)
-    Client->>Net: UDP マルチキャスト / TCP パケット送出
-    alt 送出成功 (または IsSimulationMode == true)
-        Client-->>Cmd: 送出完了
+    Cmd->>Cmd: EnsureLicensed("LxiEvent") ＆ ValidateParamRange(1, 3)
+    Cmd->>Client: SendEvent(evId, data, flags)
+    alt UDP ソケットがオープン済み
+        Client->>Client: LXI バイナリパケット構築 (Magic="LXI", Domain, EventID, Seq, UtcNow, Flags, Data)
+        Client->>Net: UDP パケット送出
+        Client-->>Cmd: true
         Cmd-->>Driver: 正常完了 (IsCommandGo = true)
-    else 未オープン・EventID 不正・送信エラー
-        Client-->>Cmd: 例外
-        Cmd->>Cmd: SetErrorAndHalt(-1, failMsg)
+    else ソケット未オープン
+        Client-->>Cmd: false
+        Cmd->>Cmd: SetErrorAndHalt(-1, "LXI Event socket is not open.")
         Cmd-->>Driver: 異常停止 (IsCommandGo = false)
     end
     deactivate Cmd
@@ -93,24 +93,24 @@ sequenceDiagram
 
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
-1. **EventID 制約チェック**: `EventID` が空文字または 16 バイト超過（非 ASCII 含む）の場合は `SetErrorAndHalt(-1, failMsg)` で停止します。
-2. **タイムスタンプ形式検証**: 第 2 引数指定時は `"<uint32>.<uint32>"` 形式（ナノ秒 `0`〜`999999999`）を厳密検証し、不正書式を拒否します。
+1. **ライセンス・引数範囲ガード**: `LxiEvent` 未認証時は `-100`、引数不足・超過時は `ValidateParamRange(1, 3)` で停止します。
+2. **未オープン検知**: `LxiEvent_Open` 実行前に呼び出した場合は `SetErrorAndHalt(-1, "LXI Event socket is not open.")` で停止します。
 
 ---
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiEvent_SendCommand.cs`）に実装されている `RunUnitTest()` メソッドの検証仕様です。
+本コマンドクラス（`LxiEventCommands.cs` 内 `LxiEvent_SendCommand`）に実装されている `RunUnitTest()` メソッドの検証仕様です。
 
 ### テスト実行前提条件
 
 * **実行トリガー**: `RunUnitTest()` メソッドの呼び出し
 * **有効化条件**: `ErrorLogger.MinimumLevel == LogLevel.Test` であること（それ以外は早期リターン）
-* **検証結果出力**: `_log.LogTest` へ出力。`finally` で `IsSimulationMode` を復元。
+* **検証結果出力**: `_log.LogTest` へ出力。
 
 ### テストケース一覧
 
 | No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
 | :---: | :--- | :--- | :--- | :--- |
-| **1** | 正常系 | `IsSimulationMode = true` 下で `"LAN0"`, `"1735689600.500000000"`, `"TEST"` を送出 | `!HasError`、`IsCommandGo == true`、構築パケット先頭が `"LXI"` かつ `EventID == "LAN0"` | パケット構築・送出の検証 |
-| **2** | 異常系 | 17 文字以上の `EventID`（`"12345678901234567"`）を指定 | `HasError == true` かつ `!IsCommandGo` となる | EventID 16 バイト上限超過の拒否検証 |
+| **1** | 正常系 | インスタンス生成後に `cmd.Name` を参照 | `!string.IsNullOrEmpty(cmd.Name)`（`"LxiEvent_Send"`）となる | コマンド名の正常解決検証 |
+| **2** | 防御系 | `cmd.Func(null, null)` を呼び出し | 例外を送出せず安全にリターンする | `null` 引数に対する防御挙動検証 |

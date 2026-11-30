@@ -96,7 +96,7 @@
       <polygon points="444,10 452,10 448,15" fill="#475569" />
     </g>
 
-    <!-- スロット2: Value型 -->
+    <!-- スロット2: Number型 -->
     <g transform="translate(26, 130)">
       <rect x="0" y="0" width="154" height="24" class="lbl-3d" />
       <text x="8" y="16" class="ui" font-size="11.5" fill="#0F172A">先頭アドレス</text>
@@ -105,7 +105,7 @@
       <polygon points="444,10 452,10 448,15" fill="#475569" />
     </g>
 
-    <!-- スロット3: Value型 -->
+    <!-- スロット3: Number型 -->
     <g transform="translate(26, 160)">
       <rect x="0" y="0" width="154" height="24" class="lbl-3d" />
       <text x="8" y="16" class="ui" font-size="11.5" fill="#0F172A">読出点数</text>
@@ -152,30 +152,31 @@
 
   <!-- 右側解説ボックス -->
   <rect x="598" y="28" width="320" height="452" class="callout-box" />
-  <text x="614" y="54" class="callout-title">① 上部ツールバー（全7要素）</text>
-  <text x="614" y="74" class="callout-txt">・終了（扉）：編集値を保持して画面を閉じる</text>
-  <text x="614" y="92" class="callout-txt">・新規／追加：パラメータ値を新規保存・末尾追記</text>
-  <text x="614" y="110" class="callout-txt">・実行▶／▼：単発テスト実行・メニューから選択</text>
-  <text x="614" y="128" class="callout-txt">・停止■：待機・ウェイト処理の強制中断</text>
-  <text x="614" y="146" class="callout-txt">・鍵アイコン：Hide（非公開）コマンドの表示切替</text>
+  <text x="614" y="52" class="callout-title">① 上部ツールバー（全7要素）</text>
+  <text x="614" y="70" class="callout-txt">・終了（扉）：編集値を保持して画面を閉じる</text>
+  <text x="614" y="88" class="callout-txt">・新規／追加：結果表示枠の内容（空欄時は最終</text>
+  <text x="614" y="104" class="callout-txt">  パラメータ値）を新規保存・末尾追記</text>
+  <text x="614" y="122" class="callout-txt">・実行▶／▼：単発テスト実行・メニューから選択</text>
+  <text x="614" y="140" class="callout-txt">・停止■：待機・ウェイト処理の強制中断</text>
+  <text x="614" y="158" class="callout-txt">・鍵アイコン：Hide（非公開）コマンドの表示切替</text>
 
-  <text x="614" y="176" class="callout-title">② コマンド選択コンボボックス</text>
-  <text x="614" y="196" class="callout-txt">・切り替えると中段の入力枠が対象コマンド専用の</text>
-  <text x="614" y="214" class="callout-txt">  パラメータ構成へ自動的に再構築されます。</text>
+  <text x="614" y="186" class="callout-title">② コマンド選択コンボボックス</text>
+  <text x="614" y="204" class="callout-txt">・切り替えると中段の入力枠が対象コマンド専用の</text>
+  <text x="614" y="220" class="callout-txt">  パラメータ構成へ自動的に再構築されます。</text>
 
-  <text x="614" y="244" class="callout-title">③ パラメータ入力枠（5段スロット）</text>
-  <text x="614" y="264" class="callout-txt">・左枠に CSV の［表示名］、右枠に直接入力と</text>
+  <text x="614" y="248" class="callout-title">③ パラメータ入力枠（5段スロット）</text>
+  <text x="614" y="266" class="callout-txt">・左枠に CSV の［表示名］、右枠に直接入力と</text>
   <text x="614" y="282" class="callout-txt">  リスト選択の両対応コンボボックスを表示。</text>
   <text x="614" y="300" class="callout-txt">・先頭「-」付きの省略可能型（-Text 等）は中央に</text>
-  <text x="614" y="318" class="callout-txt">  有効／省略切替チェックボックスが表示されます。</text>
+  <text x="614" y="316" class="callout-txt">  有効／省略切替チェックボックスが表示されます。</text>
 
-  <text x="614" y="348" class="callout-title">④ パラメータスクロールバー</text>
-  <text x="614" y="368" class="callout-txt">・引数が6個以上のとき右端に自動表示されます。</text>
-  <text x="614" y="386" class="callout-txt">  スクロール中も入力途中の値は自動保持されます。</text>
+  <text x="614" y="344" class="callout-title">④ パラメータスクロールバー</text>
+  <text x="614" y="362" class="callout-txt">・引数が6個以上のとき右端に自動表示されます。</text>
+  <text x="614" y="378" class="callout-txt">  スクロール中も入力途中の値は自動保持されます。</text>
 
-  <text x="614" y="416" class="callout-title">⑤ 単発実行 結果プレビュー枠</text>
-  <text x="614" y="436" class="callout-txt">・結果格納先キーの表示名と取得データを確認可能。</text>
-  <text x="614" y="454" class="callout-txt">※誤操作防止のため右上「×」ボタンは非表示です。</text>
+  <text x="614" y="408" class="callout-title">⑤ 単発実行 結果プレビュー枠</text>
+  <text x="614" y="426" class="callout-txt">・結果格納先キーの表示名と取得データを確認可能。</text>
+  <text x="614" y="444" class="callout-txt">※誤操作防止のため右上「×」ボタンは非表示です。</text>
 
   <!-- 番号バッジ -->
   <g>

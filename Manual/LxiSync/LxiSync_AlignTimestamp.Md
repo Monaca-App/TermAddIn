@@ -4,7 +4,7 @@
 
 ## 概要
 
-**LxiSync_AlignTimestamp** は、複数台の LXI 計測器から収集したタイムスタンプ付き測定データ（LXI Timestamped Data：`"<Timestamp>,<Value>"` 形式の複数行または CSV 列群）を共通の PTP 時刻軸で昇順整列・結合し、Excel シート出力用の整形結果を変数および結果セルへ格納するデータ整合コマンドです。
+**LxiSync_AlignTimestamp** は、単一のタイムスタンプ文字列（`<Seconds>.<Nanoseconds>` 形式、整数秒、または ISO-8601 形式）に対して指定されたナノ秒オフセット（正数・負数）を加算補正し、秒の繰り上がり・繰り下がりを正確に反映した `<Seconds>.<9桁ナノ秒>` 形式のタイムスタンプ文字列へ整列するコマンドです。`LxiSyncService.AlignTimestamp(tsSpec, offsetNs)` を実行します。
 
 ---
 
@@ -13,23 +13,24 @@
 ### コマンド構文
 
 ```csv
-,SEQUENCE, [ステップキー], LxiSync_AlignTimestamp, "[InputDataSources]", "[DestKey]"
+,SEQUENCE, [ステップキー], LxiSync_AlignTimestamp, "[TimestampSpec]", "[OffsetNs]", "[DestKey(任意)]"
 ```
 
-※ `InputDataSources` には複数変数またはファイルパスをセミコロン区切り（例: `"$DMM1_TS_DATA$;$DMM2_TS_DATA$"`）で指定します。
+※ 引数は 2〜3 個です。第 2 引数 `OffsetNs` は数値（必須）を指定します。
 
 ### パラメータ（引数）一覧
 
 | 引数位置 | 引数名 | 必須/任意 | 説明・制約 |
 | :--- | :--- | :---: | :--- |
-| 第 1 引数 | `InputDataSources` | 必須 | 整列対象となる複数機器のタイムスタンプ付きデータ群（セミコロン区切りのデータ文字列または CSV ファイルパス群）。 |
-| 第 2 引数 | `DestKey` | 必須 | 時刻軸昇順に整列・結合された結果（`"<Timestamp>,<DeviceIndex>,<Value>"` の改行区切り文字列）を格納する `PARAM` 変数キー名。 |
+| 第 1 引数 | `TimestampSpec` | 必須 | 補正対象のタイムスタンプ文字列（`<sec>.<nsec>` 形式、整数 Unix 秒、または ISO-8601 文字列、例: `"1735689600.900000000"`, `"2026-01-01T00:00:00Z"`）。 |
+| 第 2 引数 | `OffsetNs` | 必須 | 加算する時刻補正オフセット［ナノ秒］（浮動小数点数値、正負可。例: `250000000`＝+250 ms、`-250000000`＝-250 ms）。 |
+| 第 3 引数 | `DestKey` | 任意 | 補正後のタイムスタンプ文字列（`"<sec>.<nnnnnnnnn>"` 形式）を格納する `PARAM` 変数キー名。省略時はワークバッファ（`RecData`）のみへ格納。 |
 
 ---
 
 ## 🔄 特殊置換規約・分岐規約の適用
 
-* **動的置換（`$`）**: 第 1 引数に複数の `$PARAMキー$` を組み合わせて渡すことができます。
+* **動的置換（`$`）**: 第 1・第 2 引数で `$PARAMキー$` による動的置換に対応します（第 3 引数は格納先キー名として解釈されます）。
 * **ジャンプ先指定（`#`）**: 非適用。
 * **共通コマンド指定（`@`）**: 非適用。
 * **エイリアス（別名）**: `Analysis_LxiSync_AlignTimestamp`, `Sqn_LxiSync_AlignTimestamp`
@@ -44,18 +45,17 @@
 
 ```csv
 COMMAND, "SAMPLE_LXISYNC_ALIGN", "ALIGNED"
-,PARAM, "DATA_A", Input, "機器Aデータ", "1735689600.200000000,5.01"
-,PARAM, "DATA_B", Input, "機器Bデータ", "1735689600.100000000,4.99"
-,PARAM, "ALIGNED", Work, "整列後データ", ""
-; 複数機器のタイムスタンプ付きデータを時刻軸で昇順整列・結合
-,SEQUENCE, 010, LxiSync_AlignTimestamp, "$DATA_A$;$DATA_B$", "ALIGNED"
+,PARAM, "RAW_TS", Input, "元タイムスタンプ", "1735689600.900000000"
+,PARAM, "ALIGNED", Work, "補正後タイムスタンプ", ""
+; タイムスタンプへ +250,000,000 ns (+250 ms) を加算して整列（結果: 1735689601.150000000）
+,SEQUENCE, 010, LxiSync_AlignTimestamp, "$RAW_TS$", 250000000, "ALIGNED"
 ,SEQUENCE, 020, Exit, "$ALIGNED$", 0
 ```
 
 ### 実行時の挙動・変数変化
 
-* **実行前の状態**: 機器 A・機器 B の測定データが個別変数に分散している状態。
-* **実行後の状態**: 秒・ナノ秒を厳密な精度（`long` 秒部＋`int` ナノ秒部比較）で昇順ソートし、結合した時系列テーブル文字列が `"ALIGNED"` および結果セルへ格納されます。
+* **実行前の状態**: `"RAW_TS"` に `"1735689600.900000000"` が入っている状態。
+* **実行後の状態**: `+250,000,000 ns` 加算に伴う秒の繰り上がり処理が行われ、`"1735689601.150000000"` が `"ALIGNED"` およびワークバッファへ格納されます。
 
 ---
 
@@ -66,20 +66,20 @@ sequenceDiagram
     autonumber
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiSync_AlignTimestampCommand"
-    participant Client as "LxiSyncClient.Shared"
+    participant Svc as "LxiSyncService"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
-    Cmd->>Cmd: IsExtensionLicensed("LxiSync") ＆ ValidateParamRange(2, 2)
-    Cmd->>Client: AlignTimestampedData(inputSources)
-    Client->>Client: 各データ群のパース ＆ (Seconds, Nanoseconds) 昇順ソート・結合
-    alt 解析・整列成功
-        Client-->>Cmd: 整列済み時系列文字列
-        Cmd->>Cmd: DestKey ＆ 結果セルへ格納
+    Cmd->>Cmd: EnsureLicensed("LxiSync") ＆ ValidateParamRange(2, 3)
+    Cmd->>Cmd: offsetNs 数値パース
+    Cmd->>Svc: AlignTimestamp(tsSpec, offsetNs)
+    Svc->>Svc: sec.nsec / ISO-8601 解析 ＆ ナノ秒加減算（桁上げ・桁下げ処理）
+    alt 解析・補正成功
+        Svc-->>Cmd: "<sec>.<nnnnnnnnn>"
+        Cmd->>Cmd: StoreResult(destKey, aligned)
         Cmd-->>Driver: 正常完了 (IsCommandGo = true)
-    else データ書式不正・空入力
-        Client-->>Cmd: FormatException
+    else 書式不正・数値不正
         Cmd->>Cmd: SetErrorAndHalt(-1, failMsg)
         Cmd-->>Driver: 異常停止 (IsCommandGo = false)
     end
@@ -90,14 +90,15 @@ sequenceDiagram
 
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
-1. **ライセンス・引数検証**: `LxiSync` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(2, 2)` 違反）時は停止します。
-2. **ナノ秒精度保持**: 浮動小数点（`double`）による丸め誤差を避け、秒部（`long`）とナノ秒部（`int`）の厳密比較で時刻順を保証します。
+1. **ライセンス・引数検証**: `LxiSync` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(2, 3)` 違反）時は停止します。
+2. **書式・数値エラー停止**: `OffsetNs` が数値として解析できない場合、または `TimestampSpec` が `sec.nsec` / ISO-8601 のいずれでも解析できない場合は `SetErrorAndHalt(-1, ...)` で停止します。
+3. **ナノ秒精度保持**: 秒部（`long`）とナノ秒部（`long`）を分離した整数演算により桁上げ・桁下げを正確に計算します。
 
 ---
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiSync_AlignTimestampCommand.cs`）に実装されている `RunUnitTest()` メソッドの検証仕様です。
+本コマンドクラス（`LxiSyncCommands.cs` 内 `LxiSync_AlignTimestampCommand`）に実装されている `RunUnitTest()` メソッドの検証仕様です。
 
 ### テスト実行前提条件
 
@@ -109,5 +110,7 @@ sequenceDiagram
 
 | No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
 | :---: | :--- | :--- | :--- | :--- |
-| **1** | 正常系 | `"1735689600.200000000,5.01;1735689600.100000000,4.99"`, `"ALIGNED"` を実行 | `!HasError`、`IsCommandGo == true`、`.100000000` の行が `.200000000` より前に整列される | ナノ秒精度の時刻軸整列検証 |
-| **2** | 異常系 | 不正タイムスタンプ文字列 `"INVALID_TS,1.0"`, `"ALIGNED"` を実行 | `HasError == true` かつ `!IsCommandGo` となる | 不正レコード拒否の検証 |
+| **1** | 正常系 | インスタンス生成後に `cmd.Name` を参照 | `!string.IsNullOrEmpty(cmd.Name)`（`"LxiSync_AlignTimestamp"`）となる | コマンド名の正常解決検証 |
+| **2** | 防御系 | `cmd.Func(null, null)` を呼び出し | 例外を送出せず安全にリターンする | `null` 引数に対する防御挙動検証 |
+
+※ `LxiSyncService.RunUnitTest()` 側で、`AlignTimestamp("1000.900000000", 250000000)` → `"1001.150000000"`、`AlignTimestamp("1000.100000000", -250000000)` → `"999.850000000"`、空文字入力時の `null` 返却を検証しています。

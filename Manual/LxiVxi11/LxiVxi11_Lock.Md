@@ -14,15 +14,16 @@
 ### コマンド構文
 
 ```csv
-,SEQUENCE, [ステップキー], LxiVxi11_Lock, "[Action: LOCK/UNLOCK]", "[TimeoutMs: 5000]"
+,SEQUENCE, [ステップキー], LxiVxi11_Lock, "[Action(任意): LOCK/SHARED/UNLOCK]", "[TimeoutMs(任意): 5000]", "[Alias(任意)]"
 ```
 
 ### パラメータ（引数）一覧
 
 | 引数位置 | 引数名 | 必須/任意 | 説明・制約 |
 | :--- | :--- | :---: | :--- |
-| 第 1 引数 | `Action` | 必須 | ロック操作種別（`"LOCK"` で排他ロック取得、`"UNLOCK"` でロック解放。大文字小文字不問）。 |
-| 第 2 引数 | `TimeoutMs` | 任意 | ロック取得待機タイムアウト時間［ミリ秒］（`0`〜`300000`）。`UNLOCK` 時は無視され、省略時は現在の設定値を使用します。 |
+| 第 1 引数 | `Action` | 任意 | ロック操作種別（`"UNLOCK"` でロック解放、`"SHARED"` で共有ロック取得、それ以外または省略時は既定 `"LOCK"` として排他ロック取得。大文字小文字不問）。 |
+| 第 2 引数 | `TimeoutMs` | 任意 | ロック取得待機タイムアウト時間［ミリ秒］（`100` 以上の整数、省略時または `100` 未満時は既定 `5000` ms）。`UNLOCK` 時は無視されます。 |
+| 第 3 引数 | `Alias` | 任意 | ロック制御対象のセッションエイリアス名。省略時は現在のアクティブセッションを対象とします。 |
 
 ---
 
@@ -72,14 +73,14 @@ sequenceDiagram
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
-    Cmd->>Cmd: IsExtensionLicensed("LxiVxi11") ＆ ValidateParamRange(1, 2)
+    Cmd->>Cmd: IsExtensionLicensed("LxiVxi11") ＆ ValidateParamRange(0, 3)
     Cmd->>Trans: LockAsync / UnlockAsync (RPC device_lock / device_unlock)
     Trans->>Dev: ロック制御要求送出
     Dev-->>Trans: 結果ステータス応答
     alt 成功 (または IsSimulationMode == true)
         Trans-->>Cmd: true
         Cmd-->>Driver: 正常完了 (IsCommandGo = true)
-    else ロック競合タイムアウト・不正アクション
+    else 未接続・ロック競合タイムアウト
         Trans-->>Cmd: false / 例外
         Cmd->>Cmd: SetErrorAndHalt(-1, failMsg)
         Cmd-->>Driver: 異常停止 (IsCommandGo = false)
@@ -92,7 +93,7 @@ sequenceDiagram
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
 1. **ライセンス検証および引数ガード**:
-   - `LxiVxi11` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(1, 2)` 違反）または規定外アクション文字列指定時は `SetErrorAndHalt(-1, failMsg)` で停止します。
+   - `LxiVxi11` 未認証時は `-100`、引数 4 個以上指定時は `ValidateParamRange(0, 3)` 違反で停止します。
 2. **ロック競合タイムアウト制御**:
    - 他クライアントがロック保持中のまま `TimeoutMs` を超過した場合は `SetErrorAndHalt(-1, "Lock timeout")` で安全停止します。
 
@@ -113,4 +114,4 @@ sequenceDiagram
 | No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | 正常系 | `IsSimulationMode = true` 下で引数 `"LOCK"`, `"3000"` を実行後、`"UNLOCK"` を実行 | 双方とも `!param.HasError` かつ `IsCommandGo == true` となる | ロック取得および解放シーケンスの検証 |
-| **2** | 異常系 | 不正なアクション文字列 `"INVALID_MODE"` を指定して実行 | `HasError == true` かつ `!IsCommandGo` となる | 規定外アクション指定の拒否検証 |
+| **2** | 異常系 | 余剰引数 4 個以上を指定して実行 | `ValidateParamRange(0, 3)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数上限超過の拒否検証 |

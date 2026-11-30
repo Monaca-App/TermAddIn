@@ -4,8 +4,8 @@
 
 ## 概要
 
-**LxiRaw_Mode** は、**SCPI Raw Socket 通信** における動作パラメータをシーケンス実行中に動的に切り替える設定変更コマンドです。
-`RawScpiTransportClient.Shared` に対し、SCPI Raw Socket 通信の送信ターミネータ（`LF` / `CRLF`）および送受信タイムアウト時間を動的に変更します。
+**LxiRaw_Mode** は、 **SCPI Raw Socket 通信** における動作パラメータをシーケンス実行中に動的に切り替える設定変更コマンドです。
+`RawScpiTransportClient.Shared` に対し、SCPI Raw Socket 通信の送信ターミネータ（`LF` / `CRLF` 等）、送受信タイムアウト時間、および TLS 通信の有効／無効を動的に変更します。
 
 ---
 
@@ -14,15 +14,16 @@
 ### コマンド構文
 
 ```csv
-,SEQUENCE, [ステップキー], LxiRaw_Mode, "[Terminator: LF/CRLF]", "[TimeoutMs: 5000]"
+,SEQUENCE, [ステップキー], LxiRaw_Mode, "[TerminatorOrTimeoutMs(任意)]", "[TimeoutMs(任意)]", "[UseTls(任意)]"
 ```
 
 ### パラメータ（引数）一覧
 
 | 引数位置 | 引数名 | 必須/任意 | 説明・制約 |
 | :--- | :--- | :---: | :--- |
-| 第 1 引数 | `Terminator` | 必須 | 送信コマンド末尾へ自動付与する改行コード（`"LF"` または `"CRLF"`、大文字小文字不問、既定: `"LF"`）。 |
-| 第 2 引数 | `TimeoutMs` | 任意 | 送受信タイムアウト時間［ミリ秒］（`100`〜`300000`、省略時は現在値を維持）。 |
+| 第 1 引数 | `TerminatorOrTimeoutMs` | 任意 | 送信コマンド末尾へ自動付与する改行コード（`"LF"`, `"CRLF"`, `"CR"`, `"NONE"` 等、大文字小文字不問）。`100` 以上の整数を指定した場合は送受信タイムアウト時間［ミリ秒］として適用します。省略時は現在値を維持。 |
+| 第 2 引数 | `TimeoutMs` | 任意 | 送受信タイムアウト時間［ミリ秒］（`100` 以上の整数、省略時は現在値を維持）。 |
+| 第 3 引数 | `UseTls` | 任意 | TLS 通信の使用可否（`"TLS"` / `"ON"` / `"TRUE"` で有効化、それ以外の非空文字列で無効化。大文字小文字不問、省略時は現在値を維持）。 |
 
 ---
 
@@ -70,13 +71,13 @@ sequenceDiagram
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
-    Cmd->>Cmd: IsExtensionLicensed("LxiRaw") ＆ ValidateParamRange(1, 2)
+    Cmd->>Cmd: IsExtensionLicensed("LxiRaw") ＆ ValidateParamRange(0, 3)
     Cmd->>Cmd: 引数構文・数値範囲バリデーション
     alt 引数が妥当な場合
-        Cmd->>Trans: 動作パラメータプロパティ更新
+        Cmd->>Trans: 動作パラメータプロパティ更新 (Terminator / TimeoutMs / UseTls)
         Trans-->>Cmd: 更新完了
         Cmd-->>Driver: 正常完了 (IsCommandGo = true)
-    else 不正な設定値または範囲外
+    else 引数超過
         Cmd->>Cmd: SetErrorAndHalt(-1, failMsg)
         Cmd-->>Driver: 異常停止 (IsCommandGo = false)
     end
@@ -88,9 +89,9 @@ sequenceDiagram
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
 1. **ライセンス検証および引数範囲ガード**:
-   - `LxiRaw` 未認証時は `-100`、引数不足・超過時は `ValidateParamRange(1, 2)` で停止します。
-2. **設定値妥当性検証**:
-   - 規定外のキーワードやタイムアウト範囲外（`100`〜`300000` ms 以外）の値が渡された場合は現在値を破壊せず `SetErrorAndHalt(-1, failMsg)` で停止します。
+   - `LxiRaw` 未認証時は `-100`、引数 4 個以上指定時は `ValidateParamRange(0, 3)` 違反で停止します。
+2. **任意引数の安全適用**:
+   - 各引数はすべて任意であり、省略・空文字や `100` ms 未満の数値（`TimeoutMs` 指定時）は無視して現在値を維持します。
 
 ---
 
@@ -109,4 +110,4 @@ sequenceDiagram
 | No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | 正常系 | 引数 `"CRLF"`, `"8000"` を指定して実行 | `!param.HasError` かつ `IsCommandGo == true`、`Terminator == "\r\n"`、`TimeoutMs == 8000` となる | 動作モードパラメータの正常反映検証 |
-| **2** | 異常系 | 余剰引数（`"CRLF"`, `"8000"`, `"EXTRA"`）または不正値を指定して実行 | `HasError == true` かつ `!IsCommandGo` となる | 不正引数・範囲外入力の拒否検証 |
+| **2** | 異常系 | 余剰引数 4 個以上（例: `"CRLF"`, `"8000"`, `"TLS"`, `"EXTRA"`）を指定して実行 | `ValidateParamRange(0, 3)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数上限超過の拒否検証 |

@@ -14,7 +14,7 @@
 ### コマンド構文
 
 ```csv
-,SEQUENCE, [ステップキー], Modbus_Open, "[Mode]", "[PortOrIp]", "[BaudOrPort: 0]", "[SlaveId: 1]"
+,SEQUENCE, [ステップキー], Modbus_Open, "[Mode]", "[PortOrIp]", "[BaudOrPort: 0]", "[SlaveId: 1]", "[Channel]"
 ```
 
 ※ 全引数を省略した場合は、`ModbusCore.CurrentMode` に応じて RTU / ASCII 時は UI「Modbus RTU」タブの `PortName` と `UartTransportCore.Shared` の現在値、TCP 時は `SocketTransportCore.Shared` の現在設定値（初期値 `"127.0.0.1:502"`）を使用してオープンします。
@@ -24,9 +24,10 @@
 | 引数位置 | 引数名 | 必須/任意 | 説明・制約 |
 | :--- | :--- | :---: | :--- |
 | 第 1 引数 | `Mode` | 任意 | 伝送モード指定（`"RTU"` / `"ASCII"` / `"TCP"`、省略または空文字時は `ModbusCore.CurrentMode` の現在値を維持）。 |
-| 第 2 引数 | `PortOrIp` | 任意 | シリアル COM ポート名（例: `"COM3"`）または接続先 IP アドレス（例: `"192.168.1.50"`）。省略時、RTU / ASCII モードでは UI「Modbus RTU」タブの `PortName`（未取得時は `UartTransportCore.Shared.PortName` の現在値）、TCP モードでは `SocketTransportCore.Shared.Host` の現在値（初期値 `"127.0.0.1"`）を使用します。 |
+| 第 2 引数 | `PortOrIp` | 任意 | シリアル COM ポート名（例: `"COM3"`）、または接続先ホスト名／IPv4・IPv6 アドレス（例: `"192.168.1.50"`, `"::1"`, `"[::1]"`, `"fe80::1%12"`）。省略時、RTU / ASCII モードでは UI「Modbus RTU」タブの `PortName`（未取得時は `UartTransportCore.Shared.PortName` の現在値）、TCP モードでは `SocketTransportCore.Shared.Host` の現在値（初期値 `"127.0.0.1"`）を使用します。TCP モードは IPv4 / IPv6 デュアルスタック透過対応です。 |
 | 第 3 引数 | `BaudOrPort` | 任意 | シリアル時のボーレート［bps］（`300` 以上）または TCP 時のポート番号（`1`〜`65535`）。省略時または数値変換不能・範囲外の値が渡された場合は無視して現在値を維持します（TCP モードで現在ポートが Telnet 初期値 `23` のままである場合は自動的に `502` へ切り替わります）。 |
 | 第 4 引数 | `SlaveId` | 任意 | 既定ターゲットのスレーブ局番／ユニット ID（`0`〜`255`）。省略時または `0`〜`255` 外／非数値文字列が渡された場合は無視して `ModbusCore.DefaultSlaveAddress` の現在値（初期値 `1`）を維持します。 |
+| 第 5 引数 | `Channel` | 任意 | UI「Modbus RTU」／「Modbus TCP」タブに登録されたチャネル設定を参照するためのチャネル指定（`"CH1"`〜`"CH32"` または `"1"`〜`"32"`、省略時は既定動作）。※第 2 引数に `"CH1"`〜`"CH32"` 形式を渡した場合もチャネル指定として解決されます（優先順位: 第 5 引数 ＞ 第 2 引数 ＞ 直前の `Modbus_Mode` 指定）。 |
 
 ---
 
@@ -78,8 +79,8 @@ sequenceDiagram
     participant Trans as "UartTransportCore / SocketTransportCore"
 
     Script->>Cmd: Func(parent, param)
-    Cmd->>Cmd: ライセンス検証および ValidateParamRange(0, 4) 検証
-    alt ライセンス未認証 (-100) または引数個数超過 (5個以上: -10)
+    Cmd->>Cmd: ライセンス検証および ValidateParamRange(0, 5) 検証
+    alt ライセンス未認証 (-100) または引数個数超過 (6個以上: -10)
         Cmd->>Cmd: エラーログ出力 (_log.LogError)
         Cmd-->>Script: OpenExclusiveSession 前に早期停止 (SetErrorAndHalt(-100 / -10, errMsg))
     else 引数個数・ライセンス正常
@@ -111,7 +112,7 @@ sequenceDiagram
 1. **既存セッションからの安全な自動切替（`OpenExclusiveSession`）と不正数値引数の現在値維持** :
    - すでに Modbus 回線または他ドメイン（`Com_Open` / `Telnet_Open` 等）のセッションが稼働している場合は、既存接続を安全に自動クローズしてから新しい Modbus セッションへ排他切り替えします。また `BaudOrPort` や `SlaveId` に数値変換不能または許容範囲外の文字列が渡された場合は例外停止せず無視し、現在設定されている値をそのまま維持します。
 2. **引数個数超過（`-10`）・接続失敗（`-1`）・ライセンス未認証（`-100`）時の安全停止** :
-   - `Modbus` エクステンションライセンス未認証時はエラーコード **`-100`** 、引数が 5 個以上指定された場合（`ValidateParamRange(0, 4)` 違反）はエラーコード **`-10`** を設定して早期安全停止します。対象 COM ポートの不在・使用中、または Modbus TCP 接続タイムアウト時にはエラーログを記録し、`SetErrorAndHalt(-1, errMsg)` によりシーケンスを安全に停止します。
+   - `Modbus` エクステンションライセンス未認証時はエラーコード **`-100`** 、引数が 6 個以上指定された場合（`ValidateParamRange(0, 5)` 違反）はエラーコード **`-10`** を設定して早期安全停止します。対象 COM ポートの不在・使用中、または Modbus TCP 接続タイムアウト時にはエラーログを記録し、`SetErrorAndHalt(-1, errMsg)` によりシーケンスを安全に停止します。
 
 ---
 
@@ -130,4 +131,4 @@ sequenceDiagram
 | No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | 正常系 | UART／Socket 両方の `IsSimulationMode = true` 環境下で引数 `"TCP"`, `"192.168.0.100"`, `"502"`, `"2"` を指定して実行 | `!param.HasError` かつ `ActiveDomain == TermTransportDomain.Modbus`、`CurrentMode == ModbusProtocolMode.TCP`、`Master.ProtocolMode == ModbusProtocolMode.Tcp`、`SocketTransportCore` と `ModbusCore.SocketDriver` の `Host == "192.168.0.100"`・`Port == 502`、`DefaultSlaveAddress == 2` となる | Modbus TCP 伝送モード・ホスト IP・ポート番号・既定スレーブ局番の同期反映と排他接続確立の検証 |
-| **2** | 異常系 | 余剰引数 5 個（`"TCP"`, `"192.168.0.100"`, `"502"`, `"2"`, `"EXTRA_INVALID"`）を指定して `Func(null, invalidParam)` を実行（`ValidateParamRange(0, 4)` 違反） | `invalidParam.HasError == true` かつ `!invalidParam.IsCommandGo` で安全に実行拒否・停止する | 引数上限（最大 4 個）の境界ガード検証 |
+| **2** | 異常系 | 余剰引数 6 個（`"TCP"`, `"192.168.0.100"`, `"502"`, `"2"`, `"CH1"`, `"EXTRA_INVALID"`）を指定して `Func(null, invalidParam)` を実行（`ValidateParamRange(0, 5)` 違反） | `invalidParam.HasError == true` かつ `!invalidParam.IsCommandGo` で安全に実行拒否・停止する | 引数上限（最大 5 個）の境界ガード検証 |
