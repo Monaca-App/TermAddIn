@@ -259,48 +259,48 @@ Excel の上部メニュー（ **「アドイン」** タブ）に追加され�
 
 #### 1. COM ポート通信制御（`Comm`：全 6 コマンド）
 RS-232C / UART シリアルインターフェースを介した機器制御コマンド群です（[Comm エクステンション専用マニュアル](https://github.com/Monaca-App/TermAddIn_Comm)）。
-*   [`Com_Open`](./Comm/Com_Open.Md) / [`Com_Close`](./Comm/Com_Close.Md) / [`Com_Send`](./Comm/Com_Send.Md) / [`Com_SendFile`](./Comm/Com_SendFile.Md) / [`Com_WaitPrompt`](./Comm/Com_WaitPrompt.Md) / [`Com_Mode`](./Comm/Com_Mode.Md)
+*   [`Com_Open`](./General/Comm/Com_Open.Md) / [`Com_Close`](./General/Comm/Com_Close.Md) / [`Com_Send`](./General/Comm/Com_Send.Md) / [`Com_SendFile`](./General/Comm/Com_SendFile.Md) / [`Com_WaitPrompt`](./General/Comm/Com_WaitPrompt.Md) / [`Com_Mode`](./General/Comm/Com_Mode.Md)
 
 #### 2. Telnet 通信制御（`Telnet`：全 6 コマンド）
 TCP/IP ネットワーク（Telnet / 生ソケット）を介した機器制御コマンド群です（[Telnet エクステンション専用マニュアル](https://github.com/Monaca-App/TermAddIn_Telnet)）。
-*   [`Telnet_Open`](./Telnet/Telnet_Open.Md) / [`Telnet_Close`](./Telnet/Telnet_Close.Md) / [`Telnet_Send`](./Telnet/Telnet_Send.Md) / [`Telnet_SendFile`](./Telnet/Telnet_SendFile.Md) / [`Telnet_WaitPrompt`](./Telnet/Telnet_WaitPrompt.Md) / [`Telnet_Mode`](./Telnet/Telnet_Mode.Md)
+*   [`Telnet_Open`](./General/Telnet/Telnet_Open.Md) / [`Telnet_Close`](./General/Telnet/Telnet_Close.Md) / [`Telnet_Send`](./General/Telnet/Telnet_Send.Md) / [`Telnet_SendFile`](./General/Telnet/Telnet_SendFile.Md) / [`Telnet_WaitPrompt`](./General/Telnet/Telnet_WaitPrompt.Md) / [`Telnet_Mode`](./General/Telnet/Telnet_Mode.Md)
 
 #### 3. Modbus 通信制御（`Modbus`：全 5 コマンド）
 Modbus RTU / ASCII / TCP プロトコルによる産業機器・PLC レジスタ制御コマンド群です（[Modbus エクステンション専用マニュアル](https://github.com/Monaca-App/TermAddIn_Modbus)）。
-*   [`Modbus_Open`](./Modbus/Modbus_Open.Md) / [`Modbus_Close`](./Modbus/Modbus_Close.Md) / [`Modbus_Read`](./Modbus/Modbus_Read.Md) / [`Modbus_Write`](./Modbus/Modbus_Write.Md) / [`Modbus_Mode`](./Modbus/Modbus_Mode.Md)
+*   [`Modbus_Open`](./PLC/Modbus/Modbus_Open.Md) / [`Modbus_Close`](./PLC/Modbus/Modbus_Close.Md) / [`Modbus_Read`](./PLC/Modbus/Modbus_Read.Md) / [`Modbus_Write`](./PLC/Modbus/Modbus_Write.Md) / [`Modbus_Mode`](./PLC/Modbus/Modbus_Mode.Md)
 
 #### 4. 三菱電機 MELSEC 計算機リンク通信制御（`Melco`：全 23 コマンド）
 MELSEC 計算機リンク（形式 1〜5 送受信および高水準デバイス操作）によるシーケンサ通信コマンド群です（[Melco エクステンション専用マニュアル](https://github.com/Monaca-App/TermAddIn_Melco)）。
-*   **回線制御・通信条件（3コマンド）** : [`Melsec_Open`](./Melco/Melsec_Open.Md) / [`Melsec_Close`](./Melco/Melsec_Close.Md) / [`Melsec_Mode`](./Melco/Melsec_Mode.Md)
-*   **高水準デバイス操作・診断（5コマンド）** : [`Melsec_ReadWord`](./Melco/Melsec_ReadWord.Md) / [`Melsec_WriteWord`](./Melco/Melsec_WriteWord.Md) / [`Melsec_ReadBit`](./Melco/Melsec_ReadBit.Md) / [`Melsec_WriteBit`](./Melco/Melsec_WriteBit.Md) / [`Melsec_Loopback`](./Melco/Melsec_Loopback.Md)
-*   **形式 1〜5（15コマンド）** : [`Melsec_P1s_S`](./Melco/Melsec_P1s_S.Md) / [`Melsec_P1s_R`](./Melco/Melsec_P1s_R.Md) / [`Melsec_Res_P1s_R`](./Melco/Melsec_Res_P1s_R.Md) / [`Melsec_P2s_S`](./Melco/Melsec_P2s_S.Md) / [`Melsec_P2s_R`](./Melco/Melsec_P2s_R.Md) / [`Melsec_Res_P2s_R`](./Melco/Melsec_Res_P2s_R.Md) / [`Melsec_P3s_S`](./Melco/Melsec_P3s_S.Md) / [`Melsec_P3s_R`](./Melco/Melsec_P3s_R.Md) / [`Melsec_Res_P3s_R`](./Melco/Melsec_Res_P3s_R.Md) / [`Melsec_P4s_S`](./Melco/Melsec_P4s_S.Md) / [`Melsec_P4s_R`](./Melco/Melsec_P4s_R.Md) / [`Melsec_Res_P4s_R`](./Melco/Melsec_Res_P4s_R.Md) / [`Melsec_P5s_S`](./Melco/Melsec_P5s_S.Md) / [`Melsec_P5s_R`](./Melco/Melsec_P5s_R.Md) / [`Melsec_Res_P5s_R`](./Melco/Melsec_Res_P5s_R.Md)
+*   **回線制御・通信条件（3コマンド）** : [`Melsec_Open`](./PLC/Melco/Melsec_Open.Md) / [`Melsec_Close`](./PLC/Melco/Melsec_Close.Md) / [`Melsec_Mode`](./PLC/Melco/Melsec_Mode.Md)
+*   **高水準デバイス操作・診断（5コマンド）** : [`Melsec_ReadWord`](./PLC/Melco/Melsec_ReadWord.Md) / [`Melsec_WriteWord`](./PLC/Melco/Melsec_WriteWord.Md) / [`Melsec_ReadBit`](./PLC/Melco/Melsec_ReadBit.Md) / [`Melsec_WriteBit`](./PLC/Melco/Melsec_WriteBit.Md) / [`Melsec_Loopback`](./PLC/Melco/Melsec_Loopback.Md)
+*   **形式 1〜5（15コマンド）** : [`Melsec_P1s_S`](./PLC/Melco/Melsec_P1s_S.Md) / [`Melsec_P1s_R`](./PLC/Melco/Melsec_P1s_R.Md) / [`Melsec_Res_P1s_R`](./PLC/Melco/Melsec_Res_P1s_R.Md) / [`Melsec_P2s_S`](./PLC/Melco/Melsec_P2s_S.Md) / [`Melsec_P2s_R`](./PLC/Melco/Melsec_P2s_R.Md) / [`Melsec_Res_P2s_R`](./PLC/Melco/Melsec_Res_P2s_R.Md) / [`Melsec_P3s_S`](./PLC/Melco/Melsec_P3s_S.Md) / [`Melsec_P3s_R`](./PLC/Melco/Melsec_P3s_R.Md) / [`Melsec_Res_P3s_R`](./PLC/Melco/Melsec_Res_P3s_R.Md) / [`Melsec_P4s_S`](./PLC/Melco/Melsec_P4s_S.Md) / [`Melsec_P4s_R`](./PLC/Melco/Melsec_P4s_R.Md) / [`Melsec_Res_P4s_R`](./PLC/Melco/Melsec_Res_P4s_R.Md) / [`Melsec_P5s_S`](./PLC/Melco/Melsec_P5s_S.Md) / [`Melsec_P5s_R`](./PLC/Melco/Melsec_P5s_R.Md) / [`Melsec_Res_P5s_R`](./PLC/Melco/Melsec_Res_P5s_R.Md)
 
 #### 5. 三菱電機 MELSEC MCプロトコル通信制御（`MelcoMC`：全 9 コマンド）
 Ethernet（TCP）経由の QnA 互換 3E フレーム（バイナリ形式）によるシーケンサ通信コマンド群です（[MelcoMC エクステンション専用マニュアル](https://github.com/Monaca-App/TermAddIn_MelcoMC)）。
-*   **回線制御・通信条件（3コマンド）** : [`Mc_Open`](./MelcoMC/Mc_Open.Md) / [`Mc_Close`](./MelcoMC/Mc_Close.Md) / [`Mc_Mode`](./MelcoMC/Mc_Mode.Md)
-*   **高水準デバイス操作（4コマンド）** : [`Mc_ReadWord`](./MelcoMC/Mc_ReadWord.Md) / [`Mc_WriteWord`](./MelcoMC/Mc_WriteWord.Md) / [`Mc_ReadBit`](./MelcoMC/Mc_ReadBit.Md) / [`Mc_WriteBit`](./MelcoMC/Mc_WriteBit.Md)
-*   **汎用電文送受信（2コマンド）** : [`Mc_Send`](./MelcoMC/Mc_Send.Md) / [`Mc_Receive`](./MelcoMC/Mc_Receive.Md)
+*   **回線制御・通信条件（3コマンド）** : [`Mc_Open`](./PLC/MelcoMC/Mc_Open.Md) / [`Mc_Close`](./PLC/MelcoMC/Mc_Close.Md) / [`Mc_Mode`](./PLC/MelcoMC/Mc_Mode.Md)
+*   **高水準デバイス操作（4コマンド）** : [`Mc_ReadWord`](./PLC/MelcoMC/Mc_ReadWord.Md) / [`Mc_WriteWord`](./PLC/MelcoMC/Mc_WriteWord.Md) / [`Mc_ReadBit`](./PLC/MelcoMC/Mc_ReadBit.Md) / [`Mc_WriteBit`](./PLC/MelcoMC/Mc_WriteBit.Md)
+*   **汎用電文送受信（2コマンド）** : [`Mc_Send`](./PLC/MelcoMC/Mc_Send.Md) / [`Mc_Receive`](./PLC/MelcoMC/Mc_Receive.Md)
 
 #### 6. オムロン FINS / Sysmac 通信制御（`Omron`：全 9 コマンド）
 FINS/UDP・FINS/TCP およびシリアル HostLink による SYSMAC シーケンサ通信コマンド群です（[Omron エクステンション専用マニュアル](https://github.com/Monaca-App/TermAddIn_Omron)）。
-*   **回線制御・経路設定（3コマンド）** : [`Fins_Open`](./Omron/Fins_Open.Md) / [`Fins_Close`](./Omron/Fins_Close.Md) / [`Fins_Mode`](./Omron/Fins_Mode.Md)
-*   **高水準デバイス操作（4コマンド）** : [`Fins_ReadWord`](./Omron/Fins_ReadWord.Md) / [`Fins_WriteWord`](./Omron/Fins_WriteWord.Md) / [`Fins_ReadBit`](./Omron/Fins_ReadBit.Md) / [`Fins_WriteBit`](./Omron/Fins_WriteBit.Md)
-*   **汎用電文送受信（2コマンド）** : [`Fins_Send`](./Omron/Fins_Send.Md) / [`Fins_Receive`](./Omron/Fins_Receive.Md)
+*   **回線制御・経路設定（3コマンド）** : [`Fins_Open`](./PLC/Omron/Fins_Open.Md) / [`Fins_Close`](./PLC/Omron/Fins_Close.Md) / [`Fins_Mode`](./PLC/Omron/Fins_Mode.Md)
+*   **高水準デバイス操作（4コマンド）** : [`Fins_ReadWord`](./PLC/Omron/Fins_ReadWord.Md) / [`Fins_WriteWord`](./PLC/Omron/Fins_WriteWord.Md) / [`Fins_ReadBit`](./PLC/Omron/Fins_ReadBit.Md) / [`Fins_WriteBit`](./PLC/Omron/Fins_WriteBit.Md)
+*   **汎用電文送受信（2コマンド）** : [`Fins_Send`](./PLC/Omron/Fins_Send.Md) / [`Fins_Receive`](./PLC/Omron/Fins_Receive.Md)
 
 #### 7. キーエンス KV 上位リンク通信制御（`Keyence`：全 9 コマンド）
 Ethernet TCP/UDP（Port 8501）および RS-232C シリアル経由の KV 上位リンク通信コマンド群です（[Keyence エクステンション専用マニュアル](https://github.com/Monaca-App/TermAddIn_Keyence)）。
-*   **回線制御・条件設定（3コマンド）** : [`Kv_Open`](./Keyence/Kv_Open.Md) / [`Kv_Close`](./Keyence/Kv_Close.Md) / [`Kv_Mode`](./Keyence/Kv_Mode.Md)
-*   **高水準デバイス操作（4コマンド）** : [`Kv_ReadWord`](./Keyence/Kv_ReadWord.Md) / [`Kv_WriteWord`](./Keyence/Kv_WriteWord.Md) / [`Kv_ReadBit`](./Keyence/Kv_ReadBit.Md) / [`Kv_WriteBit`](./Keyence/Kv_WriteBit.Md)
-*   **汎用電文送受信（2コマンド）** : [`Kv_Send`](./Keyence/Kv_Send.Md) / [`Kv_Receive`](./Keyence/Kv_Receive.Md)
+*   **回線制御・条件設定（3コマンド）** : [`Kv_Open`](./PLC/Keyence/Kv_Open.Md) / [`Kv_Close`](./PLC/Keyence/Kv_Close.Md) / [`Kv_Mode`](./PLC/Keyence/Kv_Mode.Md)
+*   **高水準デバイス操作（4コマンド）** : [`Kv_ReadWord`](./PLC/Keyence/Kv_ReadWord.Md) / [`Kv_WriteWord`](./PLC/Keyence/Kv_WriteWord.Md) / [`Kv_ReadBit`](./PLC/Keyence/Kv_ReadBit.Md) / [`Kv_WriteBit`](./PLC/Keyence/Kv_WriteBit.Md)
+*   **汎用電文送受信（2コマンド）** : [`Kv_Send`](./PLC/Keyence/Kv_Send.Md) / [`Kv_Receive`](./PLC/Keyence/Kv_Receive.Md)
 
 #### 8. LAN（LXI 規格）基本通信・拡張機能 6 拡張（`LxiRaw`〜`LxiMulti`：全 49 コマンド・IPv4 / IPv6 対応）
 NI-VISA 不要の Pure C# で LAN 計測器を制御する LXI 独立 6 拡張コマンド群です。
-*   **`LxiRaw`（SCPI Raw Socket・8 コマンド）** : [LxiRaw 取扱説明書](./LxiRaw/LxiRaw取扱説明書.Md) ／ [専用 README](https://github.com/Monaca-App/TermAddIn_LxiRaw)
-*   **`LxiVxi11`（VXI-11 ONC RPC・11 コマンド）** : [LxiVxi11 取扱説明書](./LxiVxi11/LxiVxi11取扱説明書.Md) ／ [専用 README](https://github.com/Monaca-App/TermAddIn_LxiVxi11)
-*   **`LxiHiSlip`（HiSLIP 2ch / TLS 2.0・11 コマンド）** : [LxiHiSlip 取扱説明書](./LxiHiSlip/LxiHiSlip取扱説明書.Md) ／ [専用 README](https://github.com/Monaca-App/TermAddIn_LxiHiSlip)
-*   **`LxiEvent`（LAN Event / Event Logs・5 コマンド）** : [LxiEvent 取扱説明書](./LxiEvent/LxiEvent取扱説明書.Md) ／ [専用 README](https://github.com/Monaca-App/TermAddIn_LxiEvent)
-*   **`LxiSync`（IEEE 1588 PTPv2 / WTB・6 コマンド）** : [LxiSync 取扱説明書](./LxiSync/LxiSync取扱説明書.Md) ／ [専用 README](https://github.com/Monaca-App/TermAddIn_LxiSync)
-*   **`LxiMulti`（マルチ LXI 並列セッション・8 コマンド）** : [LxiMulti 取扱説明書](./LxiMulti/LxiMulti取扱説明書.Md) ／ [専用 README](https://github.com/Monaca-App/TermAddIn_LxiMulti)
+*   **`LxiRaw`（SCPI Raw Socket・8 コマンド）** : [LxiRaw 取扱説明書](./LXI/LxiRaw/LxiRaw取扱説明書.Md) ／ [専用 README](https://github.com/Monaca-App/TermAddIn_LxiRaw)
+*   **`LxiVxi11`（VXI-11 ONC RPC・11 コマンド）** : [LxiVxi11 取扱説明書](./LXI/LxiVxi11/LxiVxi11取扱説明書.Md) ／ [専用 README](https://github.com/Monaca-App/TermAddIn_LxiVxi11)
+*   **`LxiHiSlip`（HiSLIP 2ch / TLS 2.0・11 コマンド）** : [LxiHiSlip 取扱説明書](./LXI/LxiHiSlip/LxiHiSlip取扱説明書.Md) ／ [専用 README](https://github.com/Monaca-App/TermAddIn_LxiHiSlip)
+*   **`LxiEvent`（LAN Event / Event Logs・5 コマンド）** : [LxiEvent 取扱説明書](./LXI/LxiEvent/LxiEvent取扱説明書.Md) ／ [専用 README](https://github.com/Monaca-App/TermAddIn_LxiEvent)
+*   **`LxiSync`（IEEE 1588 PTPv2 / WTB・6 コマンド）** : [LxiSync 取扱説明書](./LXI/LxiSync/LxiSync取扱説明書.Md) ／ [専用 README](https://github.com/Monaca-App/TermAddIn_LxiSync)
+*   **`LxiMulti`（マルチ LXI 並列セッション・8 コマンド）** : [LxiMulti 取扱説明書](./LXI/LxiMulti/LxiMulti取扱説明書.Md) ／ [専用 README](https://github.com/Monaca-App/TermAddIn_LxiMulti)
 
 ### ③ 共通基盤マクロコマンド（全 7 ドメイン・64 コマンド：[共通基盤マニュアル総合目次](../README.md)）
 通信プロトコルやハードウェアの種類に依存しない、全製品共通の Excel シート順序制御・シーケンス内部制御・パラメータ演算・配列操作・ワーク・ファイル・透過ポート通信コマンド群です。

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="510" viewBox="0 0 880 510">
+  <defs>
+    <filter id="cardShadow" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.14" />
+    </filter>
+    <style>
+      .ui { font-family: 'Yu Gothic UI', 'Meiryo UI', 'Segoe UI', sans-serif; }
+      .mono { font-family: 'Consolas', 'BIZ UDGothic', 'MS Gothic', monospace; }
+      .lbl { font-family: 'Yu Gothic UI', 'Meiryo UI', sans-serif; font-size: 11px; font-weight: 700; fill: #1E293B; }
+      .sub { font-family: 'Yu Gothic UI', 'Meiryo UI', sans-serif; font-size: 10.5px; fill: #475569; }
+      .inp { fill: #FFFFFF; stroke: #94A3B8; stroke-width: 1.2; rx: 3; }
+      .grp { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.1; rx: 5; }
+      .grp-hdr { font-family: 'Yu Gothic UI', 'Meiryo UI', sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E3A8A; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="880" height="510" fill="#F8FAFC" rx="10" />
+  <text x="24" y="25" class="ui" font-size="13.5" font-weight="700" fill="#0F172A">図 4-6 : [KEYENCE] KEYENCE KV 上位リンク 仮想 PLC タブ画面（TermAnalysis.Keyence.dll 内蔵 : UcSlaveKeyence）</text>
+
+  <!-- ライセンスバッジ -->
+  <rect x="632" y="9" width="224" height="22" rx="11" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1" />
+  <text x="744" y="24" class="ui" font-size="10.2" font-weight="700" fill="#1D4ED8" text-anchor="middle">✓ TermAddIn_Keyence.License 有効</text>
+
+  <!-- タブストリップ (基本4タブ + 選択中の KEYENCE タブのみ表示) -->
+  <path d="M 28 66 L 28 44 Q 28 40 32 40 L 130 40 Q 134 40 134 44 L 134 66 Z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1" />
+  <text x="81" y="57" class="ui" font-size="10.5" font-weight="600" fill="#475569" text-anchor="middle">接続・フレーミング</text>
+
+  <path d="M 138 66 L 138 44 Q 138 40 142 40 L 232 40 Q 236 40 236 44 L 236 66 Z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1" />
+  <text x="187" y="57" class="ui" font-size="10.5" font-weight="600" fill="#475569" text-anchor="middle">自動応答ルール</text>
+
+  <path d="M 240 66 L 240 44 Q 240 40 244 40 L 302 40 Q 306 40 306 44 L 306 66 Z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1" />
+  <text x="273" y="57" class="ui" font-size="10.2" font-weight="600" fill="#475569" text-anchor="middle">異常注入</text>
+
+  <path d="M 310 66 L 310 44 Q 310 40 314 40 L 366 40 Q 370 40 370 44 L 370 66 Z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1" />
+  <text x="340" y="57" class="ui" font-size="10.2" font-weight="600" fill="#475569" text-anchor="middle">定周期</text>
+
+  <!-- アクティブタブ: [KEYENCE] -->
+  <path d="M 374 67 L 374 39 Q 374 35 378 35 L 474 35 Q 478 35 478 39 L 478 67 Z" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" />
+  <text x="426" y="56" class="ui" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">KEYENCE</text>
+  <text x="490" y="56" class="sub" font-size="9.8">※ ヘッダ「プロトコル: KEYENCE」選択時のみ表示</text>
+
+  <!-- ucSlaveKeyence 本体コンテナ -->
+  <g filter="url(#cardShadow)">
+    <rect x="24" y="66" width="832" height="420" rx="5" fill="#F8FAFC" stroke="#2563EB" stroke-width="1.5" />
+  </g>
+  <line x1="375" y1="66" x2="477" y2="66" stroke="#F8FAFC" stroke-width="2.5" />
+
+  <!-- 上部タイトルバー -->
+  <rect x="38" y="80" width="804" height="38" rx="5" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2" />
+  <text x="54" y="104" class="ui" font-size="11.5" font-weight="700" fill="#1E3A8A">キーエンス KEYENCE KV 上位リンク</text>
+
+  <rect x="594" y="85" width="236" height="28" rx="4" fill="#1D4ED8" />
+  <text x="712" y="103" class="ui" font-size="10.3" font-weight="700" fill="#FFFFFF" text-anchor="middle">仮想メモリ監視を開く (DM/EM/W/MR/R)</text>
+
+  <!-- ① 上位リンク セッション・応答改行・機種設定 -->
+  <rect x="38" y="128" width="804" height="124" class="grp" />
+  <text x="52" y="149" class="grp-hdr">① 上位リンク通信セッション（CR/CQ）・応答デリミタ・模擬 CPU 機種設定</text>
+
+  <text x="52" y="177" class="lbl">セッション:</text>
+  <circle cx="144" cy="173" r="6.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6" />
+  <circle cx="144" cy="173" r="3.5" fill="#2563EB" />
+  <text x="156" y="177" class="ui" font-size="10.8" font-weight="700" fill="#1D4ED8">Ethernet 直接受理 (CR省略可)</text>
+
+  <circle cx="436" cy="173" r="6.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4" />
+  <text x="448" y="177" class="ui" font-size="10.8" fill="#334155">シリアル厳格モード (CR受信まで拒否)</text>
+
+  <text x="52" y="210" class="lbl">応答改行:</text>
+  <rect x="136" y="193" width="128" height="24" class="inp" />
+  <text x="200" y="209" class="mono" font-size="11.2" font-weight="700" fill="#0F172A" text-anchor="middle">CRLF (\r\n) ▼</text>
+
+  <text x="286" y="210" class="lbl">既定形式:</text>
+  <rect x="358" y="193" width="144" height="24" class="inp" />
+  <text x="430" y="209" class="mono" font-size="11.2" font-weight="700" fill="#0F172A" text-anchor="middle">.U ▼</text>
+
+  <text x="524" y="210" class="lbl">機種(?K):</text>
+  <rect x="596" y="193" width="96" height="24" class="inp" />
+  <text x="644" y="209" class="mono" font-size="11.2" font-weight="700" fill="#0F172A" text-anchor="middle">57</text>
+
+  <text x="52" y="241" class="lbl">運転状態(?M):</text>
+  <rect x="148" y="224" width="146" height="24" class="inp" />
+  <text x="221" y="240" class="mono" font-size="11" fill="#0F172A" text-anchor="middle">1: RUN ▼</text>
+
+  <!-- ② 対応 KV 上位リンクコマンド設定 -->
+  <rect x="38" y="262" width="804" height="90" class="grp" />
+  <text x="52" y="283" class="grp-hdr">② 対応 KV 上位リンクコマンド許可設定</text>
+
+  <g transform="translate(52, 296)">
+    <rect x="0" y="0" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 3 7 L 6 10 L 11 3" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
+    <text x="20" y="12" class="mono" font-size="10.8" fill="#0F172A">RD / RDS: Read Device</text>
+
+    <rect x="272" y="0" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 275 7 L 278 10 L 283 3" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
+    <text x="292" y="12" class="mono" font-size="10.8" fill="#0F172A">WR / WRS: Write Device</text>
+
+    <rect x="544" y="0" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 547 7 L 550 10 L 555 3" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
+    <text x="564" y="12" class="mono" font-size="10.8" fill="#0F172A">?K / ?M / ?E: Status Query</text>
+
+    <rect x="0" y="28" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 3 35 L 6 38 L 11 31" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
+    <text x="20" y="40" class="mono" font-size="10.8" fill="#0F172A">ST / RS / STS / RSS: Bit Force</text>
+
+    <rect x="272" y="28" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 275 35 L 278 38 L 283 31" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
+    <text x="292" y="40" class="mono" font-size="10.8" fill="#0F172A">M0 / M1: Mode Switch</text>
+  </g>
+
+  <!-- ③ 上位リンク エラーコード (E0〜E6) 異常模擬 -->
+  <rect x="38" y="362" width="804" height="110" rx="5" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2" />
+  <text x="52" y="383" class="ui" font-size="11.5" font-weight="700" fill="#92400E">③ KV 上位リンク エラー応答コード（E0〜E6）異常模擬設定</text>
+
+  <text x="52" y="413" class="lbl">エラー指定:</text>
+  <rect x="132" y="396" width="388" height="25" fill="#FFFFFF" stroke="#D97706" stroke-width="1.2" rx="3" />
+  <text x="142" y="413" class="ui" font-size="11" font-weight="700" fill="#0F172A">正常応答（データ読出値 / OK / CC / CF 返却） ▼</text>
+
+  <text x="536" y="413" class="lbl">発動条件:</text>
+  <rect x="600" y="396" width="224" height="25" class="inp" />
+  <text x="610" y="413" class="ui" font-size="10.8" fill="#334155">5回に1回発動 (EveryN=5) ▼</text>
+
+  <text x="52" y="445" class="sub">選択可能なエラー応答 :  E0 (デバイス番号異常) / E1 (コマンド異常) / E2 (プログラム未登録) / E4 (書込禁止) / E5 (本体エラー) / E6 (コメント無)</text>
+  <text x="52" y="463" class="mono" font-size="10" fill="#64748B">実装配置: Apr/Term/ExtAnalysis/TermAnalysis.Keyence/Simulation/UcSlaveKeyence.cs (KeyenceKvSlaveTab : IProtocolSlaveTab)</text>
+</svg>
+
