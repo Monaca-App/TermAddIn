@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="470" viewBox="0 0 660 470">
+  <defs>
+    <filter id="winShadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#0F172A" flood-opacity="0.16" />
+    </filter>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1E3A8A" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+    <style>
+      .ui { font-family: 'Yu Gothic UI', 'Meiryo UI', 'Segoe UI', sans-serif; }
+      .mono { font-family: 'Consolas', 'BIZ UDGothic', 'MS Gothic', monospace; }
+      .grp-box { fill: #F8FAFC; stroke: #CBD5E1; stroke-width: 1.2; rx: 4; }
+      .grp-lbl { font-family: 'Yu Gothic UI', 'Meiryo UI', sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .input-box { fill: #FFFFFF; stroke: #94A3B8; stroke-width: 1; rx: 3; }
+      .input-hi { fill: #EFF6FF; stroke: #2563EB; stroke-width: 1.3; rx: 3; }
+      .btn-box { fill: #FFFFFF; stroke: #94A3B8; stroke-width: 1; rx: 4; }
+      .btn-pri { fill: #2563EB; stroke: #1D4ED8; stroke-width: 1; rx: 4; }
+      .callout-box { fill: #FFFBEB; stroke: #F59E0B; stroke-width: 1.3; rx: 6; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="660" height="470" fill="#F8FAFC" rx="10" />
+
+  <g transform="translate(26, 20)" filter="url(#winShadow)">
+    <rect x="0" y="0" width="608" height="378" rx="6" fill="#F3F4F6" stroke="#94A3B8" stroke-width="1.4" />
+    <path d="M 0 6 Q 0 0 6 0 L 602 0 Q 608 0 608 6 L 608 30 L 0 30 Z" fill="url(#titleGrad)" />
+    <text x="14" y="20" class="ui" font-size="12.5" font-weight="700" fill="#FFFFFF">通信ポートのプロパティ — [通信ポート] タブ</text>
+    <line x1="584" y1="10" x2="594" y2="20" stroke="#FFFFFF" stroke-width="1.6" />
+    <line x1="594" y1="10" x2="584" y2="20" stroke="#FFFFFF" stroke-width="1.6" />
+
+    <!-- タブヘッダ -->
+    <path d="M 14 62 L 14 42 Q 14 38 18 38 L 108 38 Q 112 38 112 42 L 112 62 Z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1" />
+    <text x="63" y="53" class="ui" font-size="11.5" fill="#475569" text-anchor="middle">コマンド集</text>
+    <path d="M 114 62 L 114 40 Q 114 36 118 36 L 210 36 Q 214 36 214 40 L 214 62 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" />
+    <text x="164" y="53" class="ui" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">通信ポート</text>
+
+    <!-- タブ本体 (UcPropertiesCom 実UI: 2列 × 3グループ構成) -->
+    <rect x="14" y="61" width="580" height="268" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" />
+    <line x1="115" y1="61" x2="213" y2="61" stroke="#FFFFFF" stroke-width="2" />
+
+    <!-- 左列1: GroupBox1 (ポート) -->
+    <rect x="28" y="74" width="268" height="52" class="grp-box" />
+    <rect x="38" y="66" width="44" height="15" fill="#FFFFFF" />
+    <text x="42" y="78" class="grp-lbl">ポート</text>
+    <rect x="42" y="88" width="240" height="26" class="input-hi" />
+    <text x="52" y="105" class="mono" font-size="12" font-weight="700" fill="#1E3A8A">COM10</text>
+    <polygon points="268,98 276,98 272,104" fill="#1E40AF" />
+
+    <!-- 左列2: GroupBox2 (通信速度) -->
+    <rect x="28" y="134" width="268" height="52" class="grp-box" />
+    <rect x="38" y="126" width="58" height="15" fill="#FFFFFF" />
+    <text x="42" y="138" class="grp-lbl">通信速度</text>
+    <rect x="42" y="148" width="240" height="26" class="input-box" />
+    <text x="52" y="165" class="mono" font-size="12" fill="#0F172A">9600</text>
+    <polygon points="268,158 276,158 272,164" fill="#475569" />
+
+    <!-- 左列3: GroupBox3 (接続設定) -->
+    <rect x="28" y="194" width="268" height="124" class="grp-box" />
+    <rect x="38" y="186" width="58" height="15" fill="#FFFFFF" />
+    <text x="42" y="198" class="grp-lbl">接続設定</text>
+
+    <text x="44" y="227" class="ui" font-size="11.5" fill="#334155">データビット</text>
+    <rect x="148" y="211" width="134" height="24" class="input-box" />
+    <text x="158" y="227" class="mono" font-size="11.5" fill="#0F172A">8</text>
+    <polygon points="268,220 276,220 272,226" fill="#475569" />
+
+    <text x="44" y="261" class="ui" font-size="11.5" fill="#334155">パリティ</text>
+    <rect x="148" y="245" width="134" height="24" class="input-box" />
+    <text x="158" y="261" class="mono" font-size="11.5" fill="#0F172A">None</text>
+    <polygon points="268,254 276,254 272,260" fill="#475569" />
+
+    <text x="44" y="295" class="ui" font-size="11.5" fill="#334155">ストップビット</text>
+    <rect x="148" y="279" width="134" height="24" class="input-box" />
+    <text x="158" y="295" class="mono" font-size="11.5" fill="#0F172A">One</text>
+    <polygon points="268,288 276,288 272,294" fill="#475569" />
+
+    <!-- 右列1: GroupBox4 (応答待ち時間) -->
+    <rect x="312" y="74" width="268" height="72" class="grp-box" />
+    <rect x="322" y="66" width="84" height="15" fill="#FFFFFF" />
+    <text x="326" y="78" class="grp-lbl">応答待ち時間</text>
+    <line x1="330" y1="98" x2="520" y2="98" stroke="#94A3B8" stroke-width="3" stroke-linecap="round" />
+    <rect x="355" y="89" width="10" height="18" rx="2" fill="#2563EB" />
+    <text x="546" y="103" class="mono" font-size="12.5" font-weight="700" fill="#1E293B" text-anchor="middle">3</text>
+    <rect x="330" y="120" width="14" height="14" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3" />
+    <text x="352" y="131" class="ui" font-size="11.5" fill="#1E293B">自動調整</text>
+
+    <!-- 右列2: GroupBox5 (エコー) -->
+    <rect x="312" y="154" width="268" height="48" class="grp-box" />
+    <rect x="322" y="146" width="44" height="15" fill="#FFFFFF" />
+    <text x="326" y="158" class="grp-lbl">エコー</text>
+    <circle cx="348" cy="180" r="6.5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+    <text x="362" y="184" class="ui" font-size="11.5" fill="#0F172A">なし</text>
+    <circle cx="448" cy="180" r="6.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" />
+    <circle cx="448" cy="180" r="3.2" fill="#2563EB" />
+    <text x="462" y="184" class="ui" font-size="11.5" fill="#0F172A">あり</text>
+
+    <!-- 右列3: GroupBox6 (フロー制御: 縦1列4段配置) -->
+    <rect x="312" y="210" width="268" height="108" class="grp-box" />
+    <rect x="322" y="202" width="66" height="15" fill="#FFFFFF" />
+    <text x="326" y="214" class="grp-lbl">フロー制御</text>
+
+    <circle cx="344" cy="233" r="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" />
+    <circle cx="344" cy="233" r="3" fill="#2563EB" />
+    <text x="358" y="237" class="ui" font-size="11.5" fill="#0F172A">なし</text>
+
+    <circle cx="344" cy="256" r="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+    <text x="358" y="260" class="mono" font-size="11.5" fill="#0F172A">Xon/Xoff</text>
+
+    <circle cx="344" cy="279" r="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+    <text x="358" y="283" class="mono" font-size="11.5" fill="#0F172A">RTS</text>
+
+    <circle cx="344" cy="302" r="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+    <text x="358" y="306" class="mono" font-size="11.5" fill="#0F172A">Xon/RTS</text>
+
+    <!-- OK / キャンセル -->
+    <rect x="200" y="338" width="96" height="30" class="btn-pri" />
+    <text x="248" y="357" class="ui" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">OK</text>
+    <rect x="312" y="338" width="96" height="30" class="btn-box" />
+    <text x="360" y="357" class="ui" font-size="12" font-weight="600" fill="#1E293B" text-anchor="middle">キャンセル</text>
+  </g>
+
+  <rect x="26" y="410" width="608" height="44" class="callout-box" />
+  <text x="42" y="429" class="ui" font-size="11" font-weight="700" fill="#92400E">メイン画面の［通信モード(M)］で「RS-232C」選択時に自動表示</text>
+  <text x="42" y="446" class="ui" font-size="10.5" fill="#451A03">・物理 COM のほか、稼働中の c2c / TermEmulator 仮想 COM（例: COM10・COM20）がポート候補へ自動列挙されます。</text>
+</svg>

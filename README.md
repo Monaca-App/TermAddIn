@@ -160,6 +160,8 @@ Excel 上部に表示される専用リボンタブ（「アドイン」タブ�
 
 Excel リボンメニューの **「ツール起動 (`ToolOpen`)」** ボタンから呼び出せるメイン画面から、対話的な通信テストやログ記録、動作モード切り替えを直接操作できます。
 
+![Monaca Term メイン画面](./Manual/images/term_main_gui.svg)
+
 ### 1. 通信モード切替（全 13 通信モード動的連携）
 * メイン画面メニューの **`[通信モード]`** から、有効ライセンスに応じた **全 13 モード（`RS-232C` / `TELNET` / `MODBUS` / `MELSEC` / `MELSEC MC` / `OMRON FINS / Sysmac` / `KEYENCE KV 上位リンク` / `LXI Raw` / `LXI VXI-11` / `LXI HiSLIP` / `LXI Event` / `LXI Sync` / `LXI Multi`）** をワンクリックで切り替えられます。
 * マクロスクリプト実行時は、スクリプト内のオープンコマンド（`Com_Open`, `Telnet_Open`, `Modbus_Open`, `Melsec_Open`, `Mc_Open`, `Fins_Open`, `Kv_Open`, `LxiRaw_Open`, `LxiVxi11_Open`, `LxiHiSlip_Open`, `LxiEvent_Open`, `LxiMulti_OpenAll` 等）によって該当プロトコルでの通信セッションが開始されます。
