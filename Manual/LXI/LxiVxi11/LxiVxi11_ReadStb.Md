@@ -5,7 +5,7 @@
 ## 概要
 
 **LxiVxi11_ReadStb** は、GPIB のシリアルポールに相当する **帯域外ステータスバイト（STB）読取** を実行する制御系コマンドです。
-`Vxi11TransportClient.Shared` を介して 帯域外 RPC `device_readstb` を実行し、測定処理中でもブロックせずに計測器の 8 ビットステータスバイト（STB：`0`〜`255`）を取得します（GPIB シリアルポール相当）。
+`LxiSessionRegistry.Shared` を介して帯域外 RPC `device_readstb` を実行し、測定処理中でもブロックせずに計測器の 8 ビットステータスバイト（STB：`0`〜`255`）を取得します（GPIB シリアルポール相当）。
 
 ---
 
@@ -64,14 +64,14 @@ sequenceDiagram
     autonumber
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiVxi11_ReadStbCommand"
-    participant Trans as "Vxi11TransportClient.Shared"
+    participant Trans as "LxiSessionRegistry.Shared"
     participant Dev as "LXI 計測器 / LAN-GPIB GW (VXI-11)"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
     Cmd->>Cmd: IsExtensionLicensed("LxiVxi11") ＆ ValidateParamRange(0, 2)
-    Cmd->>Trans: ReadStatusByteAsync() (RPC device_readstb)
+    Cmd->>Trans: TryReadStatusByte() (RPC device_readstb)
     Trans->>Dev: 帯域外 STB 要求送出
     Dev-->>Trans: 8 ビット STB 応答 (0〜255)
     alt 取得成功 (または IsSimulationMode == true)
@@ -99,17 +99,9 @@ sequenceDiagram
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiVxi11_ReadStbCommand.cs`）の `RunUnitTest()` 検証仕様です。
+コマンド実装クラス（`LxiVxi11Commands.cs` 内の `LxiVxi11_ReadStbCommand`）に定義された `RunUnitTest()` により、以下の自己診断テストを実施します。
 
-### テスト実行前提条件
-
-* **実行トリガー**: `RunUnitTest()` メソッドの呼び出し
-* **有効化条件**: `ErrorLogger.MinimumLevel == LogLevel.Test`
-* **検証結果出力**: `_log.LogTest` へ出力。`finally` で `IsSimulationMode` を復元。
-
-### テストケース一覧
-
-| No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | 正常系 | `IsSimulationMode = true`（模擬 STB=`16`）下で `DestKey="STB_VAL"` を指定して実行 | `!param.HasError`、`IsCommandGo == true`、変数 `STB_VAL == "16"` となる | 帯域外 STB 読取および変数格納の検証 |
-| **2** | 異常系 | 余剰引数 3 個以上を指定して実行 | `ValidateParamRange(0, 2)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数上限超過の拒否検証 |
+| テスト項目 | 検証内容 | 期待結果 |
+| :--- | :--- | :--- |
+| **コマンド名定義検証** | `!string.IsNullOrEmpty(cmd.Name)` を検証 | 正規コマンド名 `"LxiVxi11_ReadStb"` が非空であること |
+| **null 防御呼び出し検証** | `cmd.Func(null, null)` を実行 | 例外を送出せず安全にリターンすること |

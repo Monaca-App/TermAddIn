@@ -62,7 +62,7 @@ COMMAND, "SAMPLE_LXIRAW_OPEN", "IDN_STR"
 ### 実行時の挙動・変数変化
 
 * **実行前の状態**: Term 通信エンジンが初期化され、変数プール（`PARAM`）に `"IDN_STR"` が定義されている状態。
-* **実行後の状態**: `LxiRaw_Open` により `RawScpiTransportClient.Shared` の接続が確立され、続く `LxiRaw_Query` で取得された計測器識別応答が `"IDN_STR"` に格納されます。
+* **実行後の状態**: `LxiRaw_Open` により `LxiSessionRegistry.Shared` の接続が確立され、続く `LxiRaw_Query` で取得された計測器識別応答が `"IDN_STR"` に格納されます。
 
 ---
 
@@ -73,14 +73,14 @@ sequenceDiagram
     autonumber
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiRaw_OpenCommand"
-    participant Trans as "RawScpiTransportClient.Shared"
+    participant Trans as "LxiSessionRegistry.Shared"
     participant Dev as "LXI 計測器 (SCPI Raw Socket)"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
     Cmd->>Cmd: IsExtensionLicensed("LxiRaw") ＆ ValidateParamRange(0, 4) ＆ 引数解析
-    Cmd->>Trans: ConnectAsync(ip, port, null, timeoutMs) (TCP 3-Way Handshake)
+    Cmd->>Trans: Connect(ip, port, null, timeoutMs) (TCP 3-Way Handshake)
     Trans->>Dev: 接続ハンドシェイク送出
     Dev-->>Trans: 接続確立応答
     alt オープン成功 (または IsSimulationMode == true)
@@ -107,17 +107,9 @@ sequenceDiagram
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiRaw_OpenCommand.cs`）に実装されている `RunUnitTest()` メソッドが検証するユニットテストの仕様です。
+コマンド実装クラス（`LxiRawCommands.cs` 内の `LxiRaw_OpenCommand`）に定義された `RunUnitTest()` により、以下の自己診断テストを実施します。
 
-### テスト実行前提条件
-
-* **実行トリガー**: `RunUnitTest()` メソッドの呼び出し
-* **有効化条件**: `ErrorLogger.MinimumLevel == LogLevel.Test` であること（それ以外は早期リターン）
-* **検証結果出力**: `_log.LogTest` へ出力。`finally` ブロックで `RawScpiTransportClient.Shared.IsSimulationMode` を開始前の状態へ復元します。
-
-### テストケース一覧
-
-| No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | 正常系 | `IsSimulationMode = true` 下で引数 `"192.168.0.20"`, `"5025"`, `"3000"` を指定して実行 | `!param.HasError` かつ `param.IsCommandGo == true`、`Host == "192.168.0.20"`、`Port == 5025`、`TimeoutMs == 3000` となる | 接続先パラメータ反映およびセッションオープンの検証 |
-| **2** | 異常系 | 余剰引数（`"192.168.0.20"`, `"5025"`, `"3000"`, `"PSU1"`, `"EXTRA"`）を指定して実行 | `ValidateParamRange(0, 4)` により拒否され、`HasError == true` かつ `!IsCommandGo` となる | 引数上限超過時のバリデーション拒否検証 |
+| テスト項目 | 検証内容 | 期待結果 |
+| :--- | :--- | :--- |
+| **コマンド名定義検証** | `!string.IsNullOrEmpty(cmd.Name)` を検証 | 正規コマンド名 `"LxiRaw_Open"` が非空であること |
+| **null 防御呼び出し検証** | `cmd.Func(null, null)` を実行 | 例外を送出せず安全にリターンすること |

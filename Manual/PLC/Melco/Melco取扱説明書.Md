@@ -111,10 +111,10 @@ PLC ➔ PC : 読出時は [STX] [局番] [PC番号] [読出データ] [ETX] [サ
   * **[Melsec_ReadWord](./Melsec_ReadWord.Md)** / **[Melsec_WriteWord](./Melsec_WriteWord.Md)**: 計算機リンク対応ワードデバイス（`D`, `W`, `R`, `TN`, `CN`；※`ZR` は `MelcoMC` 専用）の一括読出・一括書込を形式 1〜4（`P1`〜`P4`）で実行します。  
     *書式*: `,SEQUENCE, [ステップキー], Melsec_ReadWord, "[デバイス]", [点数], "[格納先キー]", "[書式(HEX/DEC, 既定HEX)]", "[局番(既定00)]"`
   * **[Melsec_ReadBit](./Melsec_ReadBit.Md)** / **[Melsec_WriteBit](./Melsec_WriteBit.Md)**: ビットデバイス（`X`, `Y`, `M`, `L`, `F`, `V`, `B`, `TS`, `CS`）の一括読出・一括書込を形式 1〜4 で実行します。
-  * **[Melsec_Loopback](./Melsec_Loopback.Md)**: 計算機リンクユニットに対する折り返しテスト（ループバック診断 `BT`、形式 1〜4 対応）を実行し、回線健全性を検証します。
+  * **[Melsec_Loopback](./Melsec_Loopback.Md)**: 計算機リンクユニットに対する折り返しテスト（ループバック診断 `TT`、形式 1〜4 対応）を実行し、回線健全性を検証します。
 * **プロトコル形式別フレーム送受信（形式 1〜形式 5：計 15 コマンド）**:
   * **形式 1**: **[Melsec_P1s_S](./Melsec_P1s_S.Md)** / **[Melsec_P1s_R](./Melsec_P1s_R.Md)** / **[Melsec_Res_P1s_R](./Melsec_Res_P1s_R.Md)** （ENQ/STX/ETX・サムチェック付き・CRLF なし）
   * **形式 2**: **[Melsec_P2s_S](./Melsec_P2s_S.Md)** / **[Melsec_P2s_R](./Melsec_P2s_R.Md)** / **[Melsec_Res_P2s_R](./Melsec_Res_P2s_R.Md)** （ENQ/STX/ETX・サムチェックなし・CRLF なし）
-  * **形式 3**: **[Melsec_P3s_S](./Melsec_P3s_S.Md)** / **[Melsec_P3s_R](./Melsec_P3s_R.Md)** / **[Melsec_Res_P3s_R](./Melsec_Res_P3s_R.Md)** （STX/ETX・サムチェックなし・CR+LF 付き）
+  * **形式 3**: **[Melsec_P3s_S](./Melsec_P3s_S.Md)** / **[Melsec_P3s_R](./Melsec_P3s_R.Md)** / **[Melsec_Res_P3s_R](./Melsec_Res_P3s_R.Md)** （ENQ/STX/ETX・サムチェックなし・CR+LF 付き）
   * **形式 4**: **[Melsec_P4s_S](./Melsec_P4s_S.Md)** / **[Melsec_P4s_R](./Melsec_P4s_R.Md)** / **[Melsec_Res_P4s_R](./Melsec_Res_P4s_R.Md)** （ENQ/STX/ETX・サムチェック付き・CR+LF 付き）
   * **形式 5**: **[Melsec_P5s_S](./Melsec_P5s_S.Md)** / **[Melsec_P5s_R](./Melsec_P5s_R.Md)** / **[Melsec_Res_P5s_R](./Melsec_Res_P5s_R.Md)** （バイナリ高速伝送 形式 5 専用）

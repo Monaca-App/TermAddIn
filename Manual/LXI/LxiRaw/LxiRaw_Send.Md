@@ -4,8 +4,8 @@
 
 ## 概要
 
-**LxiRaw_Send** は、接続中の LXI 計測器に対して SCPI コマンドまたは機器固有コマンド文字列を非同期送信（応答待機なし）する送信系コマンドです。
-共通基底クラス `LxiSendCommandBase`（`TermAnalysis.Lxi.Core`）を継承し、`RawScpiTransportClient.Shared` を介して 指定されたコマンド文字列の末尾に設定済みのターミネータ（`LF` または `CRLF`）を付与し、TCP ストリームへ非同期送信します（応答待機なし）。
+**LxiRaw_Send** は、接続中の LXI 計測器に対して SCPI コマンドまたは機器固有コマンド文字列を送信（応答待機なし）する送信系コマンドです。
+共通基底クラス `LxiSendCommandBase`（`TermAnalysis.Lxi.Core`）を継承し、`LxiSessionRegistry.Shared` を介して指定されたコマンド文字列の末尾に設定済みのターミネータ（`LF` または `CRLF`）を付与し、TCP ストリームへ送信します（応答待機なし）。
 
 ---
 
@@ -21,7 +21,7 @@
 
 | 引数位置 | 引数名 | 必須/任意 | 説明・制約 |
 | :--- | :--- | :---: | :--- |
-| 第 1 引数 | `CommandText` | 必須 | 計測器へ送信するコマンド文字列（例: `"OUTP ON"`, `"VOLT 5.0"`, `"*TRG"`）。文文字は不可。変数展開（`$KEY$`）に対応します。 |
+| 第 1 引数 | `CommandText` | 必須 | 計測器へ送信するコマンド文字列（例: `"OUTP ON"`, `"VOLT 5.0"`, `"*TRG"`）。接続済みで空文字を指定した場合は終端記号のみを送信（未接続時はエラー停止）。変数展開（`$KEY$`）に対応します。 |
 | 第 2 引数 | `Alias` | 任意 | 送信対象のセッションエイリアス名。省略時は現在のアクティブセッションを対象とします。 |
 
 ---
@@ -66,19 +66,19 @@ sequenceDiagram
     autonumber
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiRaw_SendCommand"
-    participant Trans as "RawScpiTransportClient.Shared"
+    participant Trans as "LxiSessionRegistry.Shared"
     participant Dev as "LXI 計測器 (SCPI Raw Socket)"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
     Cmd->>Cmd: IsExtensionLicensed("LxiRaw") ＆ ValidateParamRange(1, 2) ＆ 変数展開
-    Cmd->>Trans: WriteAsync(command) (TCP 送信 + ターミネータ)
+    Cmd->>Trans: Write(command) (TCP 送信 + ターミネータ)
     Trans->>Dev: コマンド文字列送信
     alt 送信成功 (または IsSimulationMode == true)
         Trans-->>Cmd: 送信完了
         Cmd-->>Driver: 正常完了 (IsCommandGo = true)
-    else 未接続・文文字・送信エラー
+    else 未接続・送信エラー
         Trans-->>Cmd: 例外 / false
         Cmd->>Cmd: SetErrorAndHalt(-1, failMsg)
         Cmd-->>Driver: 異常停止 (IsCommandGo = false)
@@ -91,7 +91,7 @@ sequenceDiagram
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
 1. **ライセンス検証・引数検証**:
-   - `LxiRaw` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(1, 2)` 違反）または文文字送信指定時は `SetErrorAndHalt(-1, failMsg)` で停止します。
+   - `LxiRaw` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(1, 2)` 違反）時はエラー停止します。なお、接続済み状態で第 1 引数に空文字を指定した場合は終端記号のみを送信して正常完了します。
 2. **未接続ガード**:
    - セッション未接続（`!IsConnected` かつ `!IsSimulationMode`）のまま呼び出された場合は通信エラーとして安全停止します。
 
@@ -99,17 +99,9 @@ sequenceDiagram
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiRaw_SendCommand.cs`）の `RunUnitTest()` 検証仕様です。
+コマンド実装クラス（`LxiRawCommands.cs` 内の `LxiRaw_SendCommand`）に定義された `RunUnitTest()` により、以下の自己診断テストを実施します。
 
-### テスト実行前提条件
-
-* **実行トリガー**: `RunUnitTest()` メソッドの呼び出し
-* **有効化条件**: `ErrorLogger.MinimumLevel == LogLevel.Test`
-* **検証結果出力**: `_log.LogTest` へ出力。`finally` で `IsSimulationMode` を復元。
-
-### テストケース一覧
-
-| No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | 正常系 | `IsSimulationMode = true` 下で `"OUTP ON"` を送信 | `!param.HasError` かつ `IsCommandGo == true`、`LastSentCommand == "OUTP ON"` となる | コマンド送信および履歴記録の検証 |
-| **2** | 異常系 | 引数 0 個または 3 個以上（`ValidateParamRange(1, 2)` 違反）、あるいは文文字列 `""` を指定して実行 | `HasError == true` かつ `!IsCommandGo` となる | 引数範囲違反・文送信拒否の検証 |
+| テスト項目 | 検証内容 | 期待結果 |
+| :--- | :--- | :--- |
+| **コマンド名定義検証** | `!string.IsNullOrEmpty(cmd.Name)` を検証 | 正規コマンド名 `"LxiRaw_Send"` が非空であること |
+| **null 防御呼び出し検証** | `cmd.Func(null, null)` を実行 | 例外を送出せず安全にリターンすること |

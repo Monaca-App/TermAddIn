@@ -17,7 +17,7 @@
 ,SEQUENCE, [ステップキー], LxiVxi11_Mode, "[Terminator または TimeoutMs(任意)]", "[TimeoutMs(任意)]", "[UseTls(任意)]"
 ```
 
-※ 引数は 0〜3 個（すべて任意）です。セッション未接続時は設定更新をスキップして正常完了します。
+※ 引数は 0〜3 個（すべて任意）です。セッション未接続時も設定値を拡張単位で事前保持し、後続の `Open` 接続時に自動適用して正常完了します。
 
 ### パラメータ（引数）一覧
 
@@ -79,9 +79,8 @@ sequenceDiagram
     activate Cmd
     Cmd->>Cmd: EnsureLicensed("LxiVxi11") ＆ ValidateParamRange(0, 3)
     Cmd->>Reg: GetCurrent("LxiVxi11")
-    alt セッションが存在する場合
-        Cmd->>Reg: arg1 / arg2 / arg3 に応じて Terminator / TimeoutMs / UseTls 更新
-    end
+    Note over Cmd,Reg: 事前設定へ保持し、接続済みセッションがあれば即時反映
+    Cmd->>Reg: arg1 / arg2 / arg3 に応じて Terminator / TimeoutMs / UseTls 更新
     Cmd-->>Driver: 正常完了 (IsCommandGo = true)
     deactivate Cmd
 ```
@@ -93,7 +92,7 @@ sequenceDiagram
 1. **ライセンス検証および引数範囲ガード**:
    - `LxiVxi11` 未認証時は `-100`、引数超過（4 個以上）時は `ValidateParamRange(0, 3)` で停止します。
 2. **未接続・空引数の安全スキップ**:
-   - セッション未接続時や空文字が渡された引数は例外を発生させずスキップし、既存設定を維持したまま正常終了します。
+   - 空文字引数や `100` 未満の `TimeoutMs` はスキップし、有効な引数はセッション未接続時でも事前保持（接続済み時は即時更新）して正常終了します。
 
 ---
 

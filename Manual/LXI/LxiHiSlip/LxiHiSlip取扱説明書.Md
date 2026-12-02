@@ -71,7 +71,7 @@ HiSLIP は、同じ TCP `4880` 番ポートへ「同期（データ用）」と�
 
 ![図1: 「LXI HiSLIP」タブの構成イメージ](./images/term_properties_lxihislip.svg)
 
-メイン画面で **`LXI_HISLIP`** モードを選択しているときに表示されます。LXI 6 拡張共通の `UcLxiProperties` に加え、LXI HiSLIP のみ TLS チェックボックスが表示されます。
+メイン画面で **`LXI HiSLIP`** モードを選択しているときに表示されます。LXI 6 拡張共通の `UcLxiProperties` に加え、LXI HiSLIP のみ TLS チェックボックスが表示されます。
 
 | 項目名 | 設定値・範囲（既定値） | 詳しい意味と設定のポイント |
 | :--- | :--- | :--- |

@@ -77,7 +77,7 @@ SCPI Raw Socket は、TCP ソケット（既定 `5025`）上で直接テキス�
 
 ![図1: 「LXI Raw」タブの構成イメージ](./images/term_properties_lxiraw.svg)
 
-メイン画面で **`LXI_RAW`** モードを選択しているときに表示されます。LXI 6 拡張共通の `UcLxiProperties` により構成されています。
+メイン画面で **`LXI Raw`** モードを選択しているときに表示されます。LXI 6 拡張共通の `UcLxiProperties` により構成されています。
 
 | 項目名 | 設定値・範囲（既定値） | 詳しい意味と設定のポイント |
 | :--- | :--- | :--- |

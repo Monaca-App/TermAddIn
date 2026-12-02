@@ -5,7 +5,7 @@
 ## 概要
 
 **LxiHiSlip_Lock** は、複数の PC やテストシステムから同一 LXI 計測器へ同時アクセスされる環境において、シーケンス実行中の割り込みを防ぐ **ロック取得・解放** を制御するコマンドです。
-`HiSlipTransportClient.Shared` を介して 非同期チャネル経由で `AsyncLock` を送出し、排他ロック（`EXCLUSIVE`）、共有ロック（`SHARED`）、またはロック解放（`UNLOCK`）を制御します。
+`LxiSessionRegistry.Shared` を介して非同期チャネル経由で `AsyncLock` を送出し、排他ロック（`EXCLUSIVE`）、共有ロック（`SHARED`）、またはロック解放（`UNLOCK`）を制御します。
 
 ---
 
@@ -67,14 +67,14 @@ sequenceDiagram
     autonumber
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiHiSlip_LockCommand"
-    participant Trans as "HiSlipTransportClient.Shared"
+    participant Trans as "LxiSessionRegistry.Shared"
     participant Dev as "LXI 計測器 (HiSLIP 1.1 / 2.0)"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
     Cmd->>Cmd: IsExtensionLicensed("LxiHiSlip") ＆ ValidateParamRange(0, 3)
-    Cmd->>Trans: LockAsync / UnlockAsync (Async チャネル AsyncLock)
+    Cmd->>Trans: Lock / Unlock (Async チャネル AsyncLock)
     Trans->>Dev: ロック制御要求送出
     Dev-->>Trans: 結果ステータス応答
     alt 成功 (または IsSimulationMode == true)
@@ -95,23 +95,15 @@ sequenceDiagram
 1. **ライセンス検証および引数ガード**:
    - `LxiHiSlip` 未認証時は `-100`、引数 4 個以上指定時は `ValidateParamRange(0, 3)` 違反で停止します。
 2. **ロック競合タイムアウト制御**:
-   - 他クライアントがロック保持中のまま `TimeoutMs` を超過した場合は `SetErrorAndHalt(-1, "Lock timeout")` で安全停止します。
+   - 他クライアントがロック保持中のまま `TimeoutMs` を超過した場合は `SetErrorAndHalt(-1, client.LastErrorMessage ?? Resources.Err_LockFailed)` で安全停止します。
 
 ---
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiHiSlip_LockCommand.cs`）の `RunUnitTest()` 検証仕様です。
+コマンド実装クラス（`LxiHiSlipCommands.cs` 内の `LxiHiSlip_LockCommand`）に定義された `RunUnitTest()` により、以下の自己診断テストを実施します。
 
-### テスト実行前提条件
-
-* **実行トリガー**: `RunUnitTest()` メソッドの呼び出し
-* **有効化条件**: `ErrorLogger.MinimumLevel == LogLevel.Test`
-* **検証結果出力**: `_log.LogTest` へ出力。`finally` で `IsSimulationMode` を復元。
-
-### テストケース一覧
-
-| No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | 正常系 | `IsSimulationMode = true` 下で引数 `"EXCLUSIVE"`, `"3000"` を実行後、`"UNLOCK"` を実行 | 双方とも `!param.HasError` かつ `IsCommandGo == true` となる | ロック取得および解放シーケンスの検証 |
-| **2** | 異常系 | 余剰引数 4 個以上を指定して実行 | `ValidateParamRange(0, 3)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数上限超過の拒否検証 |
+| テスト項目 | 検証内容 | 期待結果 |
+| :--- | :--- | :--- |
+| **コマンド名定義検証** | `!string.IsNullOrEmpty(cmd.Name)` を検証 | 正規コマンド名 `"LxiHiSlip_Lock"` が非空であること |
+| **null 防御呼び出し検証** | `cmd.Func(null, null)` を実行 | 例外を送出せず安全にリターンすること |

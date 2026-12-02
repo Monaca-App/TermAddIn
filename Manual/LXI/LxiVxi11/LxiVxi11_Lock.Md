@@ -5,7 +5,7 @@
 ## 概要
 
 **LxiVxi11_Lock** は、複数の PC やテストシステムから同一 LXI 計測器へ同時アクセスされる環境において、シーケンス実行中の割り込みを防ぐ **ロック取得・解放** を制御するコマンドです。
-`Vxi11TransportClient.Shared` を介して 帯域外 RPC `device_lock` または `device_unlock` を送出し、他クライアントからの割り込みを防ぐ排他ロックの取得・解放を行います。
+`LxiSessionRegistry.Shared` を介して帯域外 RPC `device_lock` または `device_unlock` を送出し、他クライアントからの割り込みを防ぐ排他ロックの取得・解放を行います。
 
 ---
 
@@ -67,14 +67,14 @@ sequenceDiagram
     autonumber
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiVxi11_LockCommand"
-    participant Trans as "Vxi11TransportClient.Shared"
+    participant Trans as "LxiSessionRegistry.Shared"
     participant Dev as "LXI 計測器 / LAN-GPIB GW (VXI-11)"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
     Cmd->>Cmd: IsExtensionLicensed("LxiVxi11") ＆ ValidateParamRange(0, 3)
-    Cmd->>Trans: LockAsync / UnlockAsync (RPC device_lock / device_unlock)
+    Cmd->>Trans: Lock / Unlock (RPC device_lock / device_unlock)
     Trans->>Dev: ロック制御要求送出
     Dev-->>Trans: 結果ステータス応答
     alt 成功 (または IsSimulationMode == true)
@@ -95,23 +95,15 @@ sequenceDiagram
 1. **ライセンス検証および引数ガード**:
    - `LxiVxi11` 未認証時は `-100`、引数 4 個以上指定時は `ValidateParamRange(0, 3)` 違反で停止します。
 2. **ロック競合タイムアウト制御**:
-   - 他クライアントがロック保持中のまま `TimeoutMs` を超過した場合は `SetErrorAndHalt(-1, "Lock timeout")` で安全停止します。
+   - 他クライアントがロック保持中のまま `TimeoutMs` を超過した場合は `SetErrorAndHalt(-1, client.LastErrorMessage ?? Resources.Err_LockFailed)` で安全停止します。
 
 ---
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiVxi11_LockCommand.cs`）の `RunUnitTest()` 検証仕様です。
+コマンド実装クラス（`LxiVxi11Commands.cs` 内の `LxiVxi11_LockCommand`）に定義された `RunUnitTest()` により、以下の自己診断テストを実施します。
 
-### テスト実行前提条件
-
-* **実行トリガー**: `RunUnitTest()` メソッドの呼び出し
-* **有効化条件**: `ErrorLogger.MinimumLevel == LogLevel.Test`
-* **検証結果出力**: `_log.LogTest` へ出力。`finally` で `IsSimulationMode` を復元。
-
-### テストケース一覧
-
-| No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | 正常系 | `IsSimulationMode = true` 下で引数 `"LOCK"`, `"3000"` を実行後、`"UNLOCK"` を実行 | 双方とも `!param.HasError` かつ `IsCommandGo == true` となる | ロック取得および解放シーケンスの検証 |
-| **2** | 異常系 | 余剰引数 4 個以上を指定して実行 | `ValidateParamRange(0, 3)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数上限超過の拒否検証 |
+| テスト項目 | 検証内容 | 期待結果 |
+| :--- | :--- | :--- |
+| **コマンド名定義検証** | `!string.IsNullOrEmpty(cmd.Name)` を検証 | 正規コマンド名 `"LxiVxi11_Lock"` が非空であること |
+| **null 防御呼び出し検証** | `cmd.Func(null, null)` を実行 | 例外を送出せず安全にリターンすること |

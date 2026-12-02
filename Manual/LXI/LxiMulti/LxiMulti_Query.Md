@@ -4,7 +4,7 @@
 
 ## 概要
 
-**LxiMulti_Query** は、指定した単一エイリアスの LXI 計測器へ問い合わせコマンドを送信し、応答文字列を取得して結果セル・共通受信ワークバッファ・指定変数へ格納する個別送受信コマンドです。`LxiMultiSessionManager.Shared.QueryAsync(alias, command)` を実行します。
+**LxiMulti_Query** は、指定した単一エイリアスの LXI 計測器へ問い合わせコマンドを送信し、応答文字列を取得して結果セル・共通受信ワークバッファ・指定変数へ格納する個別送受信コマンドです。`LxiMultiManager.Shared.Query(alias, command, timeoutMs)` を実行します。
 
 ---
 
@@ -67,7 +67,7 @@ sequenceDiagram
     autonumber
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiMulti_QueryCommand"
-    participant Mgr as "LxiMultiSessionManager.Shared"
+    participant Mgr as "LxiMultiManager.Shared"
     participant Dev as "対象エイリアス機器 (例: DMM1)"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
@@ -83,7 +83,7 @@ sequenceDiagram
         Cmd-->>Driver: 正常完了 (IsCommandGo = true)
     else 未登録・タイムアウト・通信失敗
         Mgr-->>Cmd: null / 例外
-        Cmd->>Cmd: ERROR_TIMEOUT 格納 / SetErrorAndHalt
+        Cmd->>Cmd: StoreResult(destKey, "ERROR_TIMEOUT") ＆ IsCommandGo = false
         Cmd-->>Driver: 異常停止 (IsCommandGo = false)
     end
     deactivate Cmd
@@ -100,17 +100,9 @@ sequenceDiagram
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiMulti_QueryCommand.cs`）に実装されている `RunUnitTest()` メソッドの検証仕様です。
+コマンド実装クラス（`LxiMultiCommands.cs` 内の `LxiMulti_QueryCommand`）に定義された `RunUnitTest()` により、以下の自己診断テストを実施します。
 
-### テスト実行前提条件
-
-* **実行トリガー**: `RunUnitTest()` メソッドの呼び出し
-* **有効化条件**: `ErrorLogger.MinimumLevel == LogLevel.Test` であること（それ以外は早期リターン）
-* **検証結果出力**: `_log.LogTest` へ出力。`finally` で `IsSimulationMode` 復元および登録クリア。
-
-### テストケース一覧
-
-| No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | 正常系 | `IsSimulationMode = true` 下で `"DMM1"`, `"*IDN?"`, `"V_OUT"` を実行 | `!HasError`、`IsCommandGo == true`、`V_OUT` に模擬応答が格納される | エイリアス指定個別クエリの検証 |
-| **2** | 異常系 | 引数 1 個以下・5 個以上（`ValidateParamRange(2, 4)` 違反）、または未登録エイリアス `"NONE"` を指定して実行 | `HasError == true` かつ `!IsCommandGo` となる | 引数範囲違反・未登録エイリアス拒否の検証 |
+| テスト項目 | 検証内容 | 期待結果 |
+| :--- | :--- | :--- |
+| **コマンド名定義検証** | `!string.IsNullOrEmpty(cmd.Name)` を検証 | 正規コマンド名 `"LxiMulti_Query"` が非空であること |
+| **null 防御呼び出し検証** | `cmd.Func(null, null)` を実行 | 例外を送出せず安全にリターンすること |

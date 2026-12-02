@@ -88,7 +88,7 @@ sequenceDiagram
         Cmd->>Cmd: BuildFrameBody (全引数を順次連結)
         Cmd->>Port: 送信 (ENQ[0x05] + Body、サムチェックなし)
         Cmd-->>Driver: 正常完了 (IsCommandGo = true)
-    else 引数範囲外 (0個 または 9個以上) または 送信時例外発生
+    else 引数範囲外 (0個 または 13個以上) または 送信時例外発生
         Cmd->>Cmd: _log.LogError / _log.LogCritical ＆ SetErrorAndHalt
         Cmd-->>Driver: 異常停止 (IsCommandGo = false)
     end

@@ -4,7 +4,7 @@
 
 ## 概要
 
-**LxiMulti_Send** は、マルチ管理中の計測器群から指定した単一エイリアスのセッションを選択し、コマンド文字列を個別非同期送信（応答待機なし）する送信系コマンドです。`LxiMultiSessionManager.Shared.SendAsync(alias, command)` を実行します。
+**LxiMulti_Send** は、マルチ管理中の計測器群から指定した単一エイリアスのセッションを選択し、コマンド文字列を個別非同期送信（応答待機なし）する送信系コマンドです。`LxiMultiManager.Shared.Send(alias, command)` を実行します。
 
 ---
 
@@ -56,7 +56,7 @@ COMMAND, "SAMPLE_LXIMULTI_SEND", "RES"
 ### 実行時の挙動・変数変化
 
 * **実行前の状態**: `"PSU1"` がオープン済みセッションとして保持されている状態。
-* **実行後の状態**: `"PSU1"` にバインドされた `ILxiTransportClient.WriteAsync` が実行され、他機器へ影響を与えずにコマンドが送信されます。
+* **実行後の状態**: `"PSU1"` にバインドされた `ILxiTransportClient.Write` が実行され、他機器へ影響を与えずにコマンドが送信されます。
 
 ---
 
@@ -67,15 +67,15 @@ sequenceDiagram
     autonumber
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiMulti_SendCommand"
-    participant Mgr as "LxiMultiSessionManager.Shared"
+    participant Mgr as "LxiMultiManager.Shared"
     participant Dev as "対象エイリアス機器 (例: PSU1)"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
     Cmd->>Cmd: IsExtensionLicensed("LxiMulti") ＆ ValidateParamRange(2, 2)
-    Cmd->>Mgr: SendAsync(alias, command)
-    Mgr->>Dev: ILxiTransportClient.WriteAsync(command)
+    Cmd->>Mgr: Send(alias, command)
+    Mgr->>Dev: ILxiTransportClient.Write(command)
     alt 送信成功 (または IsSimulationMode == true)
         Mgr-->>Cmd: 送信完了
         Cmd-->>Driver: 正常完了 (IsCommandGo = true)
@@ -98,17 +98,9 @@ sequenceDiagram
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiMulti_SendCommand.cs`）に実装されている `RunUnitTest()` メソッドの検証仕様です。
+コマンド実装クラス（`LxiMultiCommands.cs` 内の `LxiMulti_SendCommand`）に定義された `RunUnitTest()` により、以下の自己診断テストを実施します。
 
-### テスト実行前提条件
-
-* **実行トリガー**: `RunUnitTest()` メソッドの呼び出し
-* **有効化条件**: `ErrorLogger.MinimumLevel == LogLevel.Test` であること（それ以外は早期リターン）
-* **検証結果出力**: `_log.LogTest` へ出力。`finally` で `IsSimulationMode` 復元および登録クリア。
-
-### テストケース一覧
-
-| No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | 正常系 | `IsSimulationMode = true` で `"PSU1"` をオープン後、`"PSU1"`, `"OUTP ON"` を実行 | `!HasError` かつ `IsCommandGo == true` となる | エイリアス指定個別送信の検証 |
-| **2** | 異常系 | 未登録エイリアス `"UNKNOWN"` を指定して実行 | `HasError == true` かつ `!IsCommandGo` となる | 未登録エイリアス拒否の検証 |
+| テスト項目 | 検証内容 | 期待結果 |
+| :--- | :--- | :--- |
+| **コマンド名定義検証** | `!string.IsNullOrEmpty(cmd.Name)` を検証 | 正規コマンド名 `"LxiMulti_Send"` が非空であること |
+| **null 防御呼び出し検証** | `cmd.Func(null, null)` を実行 | 例外を送出せず安全にリターンすること |

@@ -4,7 +4,7 @@
 
 ## 概要
 
-**LxiMulti_ParallelQuery** は、指定された複数台の LXI 計測器に対して `Task.WhenAll` による **同時並列クエリ** を発行し、全台の応答を一括回収して指定順序通りに結合・変数格納（および Excel 隣接セル範囲への展開対応）を行う高速並列測定コマンドです。`LxiMultiSessionManager.Shared.ParallelQueryAsync()` を実行します。
+**LxiMulti_ParallelQuery** は、指定された複数台の LXI 計測器に対して `Task.WhenAll` による **同時並列クエリ** を発行し、全台の応答を一括回収して指定順序通りの `;` 区切り単一文字列として結合・変数格納を行う高速並列測定コマンドです。`LxiMultiManager.Shared.ParallelQuery()` を実行します。
 
 ---
 
@@ -24,7 +24,7 @@
 | :--- | :--- | :---: | :--- |
 | 第 1 引数 | `AliasList` | 必須 | 並列クエリ対象のエイリアス一覧（セミコロン区切り、例: `"DMM1;DMM2;OSC1"`）または `"ALL"`。 |
 | 第 2 引数 | `QueryText` | 必須 | 各機器へ同時送信するクエリ文字列（例: `"FETC?"`, `"MEAS:VOLT?"`）。変数展開対応。 |
-| 第 3 引数 | `DestKey` | 任意 | 全台の応答を指定順に結合した文字列を格納する `PARAM` 変数キー名（省略時は結果セルおよび共通受信ワークバッファのみへ格納。`TermAddIn` 実行時は結果セル範囲へ横展開可能）。 |
+| 第 3 引数 | `DestKey` | 任意 | 全台の応答を指定順に結合した `;` 区切り単一文字列を格納する `PARAM` 変数キー名（省略時は結果セルおよび共通受信ワークバッファのみへ格納）。 |
 | 第 4 引数 | `TimeoutMs` | 任意 | 応答待機タイムアウト時間［ミリ秒］（省略時は `0` として各クライアント既定値を使用）。 |
 
 ---
@@ -71,7 +71,7 @@ sequenceDiagram
     autonumber
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiMulti_ParallelQueryCommand"
-    participant Mgr as "LxiMultiSessionManager.Shared"
+    participant Mgr as "LxiMultiManager.Shared"
     participant Devs as "対象複数 LXI 計測器"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
@@ -105,17 +105,9 @@ sequenceDiagram
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiMulti_ParallelQueryCommand.cs`）に実装されている `RunUnitTest()` メソッドの検証仕様です。
+コマンド実装クラス（`LxiMultiCommands.cs` 内の `LxiMulti_ParallelQueryCommand`）に定義された `RunUnitTest()` により、以下の自己診断テストを実施します。
 
-### テスト実行前提条件
-
-* **実行トリガー**: `RunUnitTest()` メソッドの呼び出し
-* **有効化条件**: `ErrorLogger.MinimumLevel == LogLevel.Test` であること（それ以外は早期リターン）
-* **検証結果出力**: `_log.LogTest` へ出力。`finally` で `IsSimulationMode` 復元および登録クリア。
-
-### テストケース一覧
-
-| No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | 正常系 | `IsSimulationMode = true` で 2 台オープン後、`"DMM1;DMM2"`, `"FETC?"`, `"ALL_VOLTS"` を実行 | `!HasError`、`IsCommandGo == true`、`ALL_VOLTS` に 2 台分の応答が指定順で格納される | 同時並列クエリおよび順序保証の検証 |
-| **2** | 異常系 | 引数 1 個以下または 5 個以上を指定して実行 | `ValidateParamRange(2, 4)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数範囲違反の拒否検証 |
+| テスト項目 | 検証内容 | 期待結果 |
+| :--- | :--- | :--- |
+| **コマンド名定義検証** | `!string.IsNullOrEmpty(cmd.Name)` を検証 | 正規コマンド名 `"LxiMulti_ParallelQuery"` が非空であること |
+| **null 防御呼び出し検証** | `cmd.Func(null, null)` を実行 | 例外を送出せず安全にリターンすること |

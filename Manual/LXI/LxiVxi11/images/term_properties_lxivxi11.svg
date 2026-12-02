@@ -84,6 +84,6 @@
   </g>
 
   <rect x="24" y="364" width="572" height="48" class="callout-box" />
-  <text x="38" y="384" class="ui" font-size="11" font-weight="700" fill="#92400E">メイン画面の［通信モード(M)］で「LXI_VXI11」選択時に自動表示</text>
+  <text x="38" y="384" class="ui" font-size="11" font-weight="700" fill="#92400E">メイン画面の［モード(M)］で「LXI VXI-11 (ONC RPC / 111)」選択時に自動表示</text>
   <text x="38" y="402" class="ui" font-size="10.2" fill="#451A03">・LXI 6 拡張共通の UcLxiProperties 構成です（既定ポート: 111、既定サブアドレス: inst0）。</text>
 </svg>

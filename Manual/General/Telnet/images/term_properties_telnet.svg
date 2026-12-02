@@ -88,6 +88,6 @@
   </g>
 
   <rect x="26" y="410" width="608" height="44" class="callout-box" />
-  <text x="42" y="429" class="ui" font-size="11" font-weight="700" fill="#92400E">メイン画面の［通信モード(M)］で「TELNET」選択時に自動表示</text>
+  <text x="42" y="429" class="ui" font-size="11" font-weight="700" fill="#92400E">メイン画面の［モード(M)］で「TELNET」選択時に自動表示</text>
   <text x="42" y="446" class="ui" font-size="10.5" fill="#451A03">・TermEmulator の仮想 Telnet / SCPI サーバー接続時はホストへ 127.0.0.1、相手ポート番号を指定します。</text>
 </svg>

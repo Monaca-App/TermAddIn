@@ -68,7 +68,7 @@ LXI Event Messaging では、以下の固定バイナリ形式のパケットが
 
 ![図1: 「LXI Event」タブの構成イメージ](./images/term_properties_lxievent.svg)
 
-メイン画面で **`LXI_EVENT`** モードを選択しているときに表示されます。LXI 6 拡張共通の `UcLxiProperties` により構成されています。
+メイン画面で **`LXI Event`** モードを選択しているときに表示されます。LXI 6 拡張共通の `UcLxiProperties` により構成されています。
 
 | 項目名 | 設定値・範囲（既定値） | 詳しい意味と設定のポイント |
 | :--- | :--- | :--- |

@@ -14,18 +14,28 @@
 
 ```csv
 ,SEQUENCE, [ステップキー], Melsec_Res_P1s_R, [StationNoOrHead], "[TargetOrPoints]", "[LegacyDest]", "[LegacyFormat]"
+; 7〜8 引数 機能別分離ヘッダ照合形式:
+,SEQUENCE, [ステップキー], Melsec_Res_P1s_R, [SubHdr], [StationNo], [NetNo], [PcNo], [UnitIo], [Points], "[Dest]", "[Format]"
 ```
 
-※ `ParameterSpec` は `EnableVariableLength(true)` で定義されていますが、実行時（`Func`）は `ValidateParamRange(1, 4)` により **1〜4 個** の引数を受け付けます（5 個以上指定した場合はエラー停止します）。
+※ `ParameterSpec` は `EnableVariableLength(true)` で定義されていますが、実行時（`Func`）は `ValidateParamRange(1, 8)` により **1〜8 個** の引数を受け付けます（9 個以上指定した場合はエラー停止します）。
 
 ### パラメータ（引数）一覧
 
 | 引数位置 | 引数名 | 必須/任意 | 説明・制約 |
 | :--- | :--- | :---: | :--- |
-| 第 1 引数 | `StationNoOrHead` | **必須** | 2 引数以上の構文時は期待するシーケンサ局番または応答ヘッダ文字列（例: `"00"` または `"00FF"`。2 引数標準構文で 2 文字局番 `"00"` を指定した場合は自動的に `"00FF"` として照合されます）。1 引数構文時は格納先パラメータキー名として扱われます（ヘッダ照合省略）。 |
+| 第 1 引数 | `StationNoOrHead` | **必須** | 2 引数以上の構文時は期待するシーケンサ局番または応答ヘッダ文字列（例: `"00"` または `"00FF"`。2 引数標準構文で 2 文字局番 `"00"` を指定した場合は、設定 `DefaultPcNo`（既定 `"FF"`）が補完され `"00FF"` として照合されます）。1 引数構文時は格納先パラメータキー名として扱われます（ヘッダ照合省略）。 |
 | 第 2 引数 | `TargetOrPoints` | 任意 | 2 引数標準構文時は抽出データ格納先のパラメータキー名（`"@"` や `"$"` を付けない素のキー名、例: `"D100_HEX"`。データ部は 4 文字ごとの `"0xXXXX,0xYYYY,..."` 形式で格納）、旧 3〜4 引数構文時は 16 進読出点数（非 16 進文字時は `0`＝全ワード自動算出、省略時既定値: `""`）。 |
 | 第 3 引数 | `LegacyDest` | 任意 | 旧 3〜4 引数互換構文における格納先レジスタ／パラメータキー名（省略時既定値: `""`）。 |
 | 第 4 引数 | `LegacyFormat` | 任意 | 旧 4 引数互換構文（格納先が数値キーで連番格納する場合）における `TermStringUtility.Sscanf` 変換フォーマット（省略時既定値: `""`）。 |
+#### 7〜8 引数形式（機能別分離ヘッダ照合形式）
+
+| 引数位置 | 引数名 | 必須/任意 | 説明・制約 |
+| :--- | :--- | :---: | :--- |
+| 第 1〜5 引数 | `SubHdr`, `StationNo`, `NetNo`, `PcNo`, `UnitIo` | 必須 | 連結して期待応答ヘッダとして照合します（第 1 引数は `STX` / `ACK` / `NAK` 等の制御ヘッダ指定にも対応）。 |
+| 第 6 引数 | `Points` | 必須 | 16 進読出点数（非 16 進文字時は全ワード自動算出）。 |
+| 第 7 引数 | `Dest` | 必須 | 抽出データの格納先パラメータキー名。 |
+| 第 8 引数 | `Format` | 任意 | 格納先が数値キー連番格納時の `TermStringUtility.Sscanf` 変換フォーマット。 |
 
 ---
 
@@ -84,7 +94,7 @@ sequenceDiagram
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
-    Cmd->>Cmd: ValidateParamRange(1, 4) ＆ ResolveResponseArgs
+    Cmd->>Cmd: ValidateParamRange(1, 8) ＆ ResolveResponseArgs
     Cmd->>Buf: ReadResponseFromHostOrBuffer (requireSumCheck: true)
     Buf-->>Cmd: 受信応答文字列
     alt STX (0x02) データ応答 かつ サムチェック・期待ヘッダ一致
@@ -105,7 +115,7 @@ sequenceDiagram
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
 1. **引数個数境界および NAK 否定応答の検出**:
-   - 引数が 0 個または 5 個以上指定された場合（`ValidateParamRange(1, 4)` 違反）は `_log.LogError` に記録し `SetErrorAndHalt` で停止します。シーケンサから `NAK`（`0x15` または `0x0F`）が返された場合は、格納先キーへ `"NAK"` を記録し `param.IsCommandGo = false` として異常状態で後続ステップへ進行することを防止します。
+   - 引数が 0 個または 9 個以上指定された場合（`ValidateParamRange(1, 8)` 違反）は `_log.LogError` に記録し `SetErrorAndHalt` で停止します。シーケンサから `NAK`（`0x15` または `0x0F`）が返された場合は、格納先キーへ `"NAK"` を記録し `param.IsCommandGo = false` として異常状態で後続ステップへ進行することを防止します。
 2. **サムチェック・フレーム構造・タイムアウト検証**:
    - `STX`〜`ETX` 応答フレームのサムチェック不一致時は `"ERROR_SUMCHECK"`、期待ヘッダ不一致時は `"ERROR_HEADER"`、制御文字位置や長さ異常時は `"ERROR_FRAME"`、無応答時は `"ERROR_TIMEOUT"` を格納先に記録して `param.IsCommandGo = false` で停止します（例外発生時は `_log.LogCritical` と `SetErrorAndHalt(-1, ex.Message)`）。
 

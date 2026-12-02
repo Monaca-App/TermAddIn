@@ -5,7 +5,7 @@
 ## 概要
 
 **LxiRaw_Receive** は、コマンド送信を伴わず計測器から 1 メッセージを単独受信し、結果セル・共通受信ワークバッファ（`Set_Data` 連携対象）・指定変数へ格納する受信系コマンドです。
-共通基底クラス `LxiReceiveCommandBase`（`TermAnalysis.Lxi.Core`）を継承し、`RawScpiTransportClient.Shared` を介して コマンド送信を伴わず、TCP ストリームから終端改行（`LF`）までを 1 メッセージとして受信し、結果セルおよび共通受信ワークバッファ（`Set_Data` 連携対象）へ格納します。
+共通基底クラス `LxiReceiveCommandBase`（`TermAnalysis.Lxi.Core`）を継承し、`LxiSessionRegistry.Shared` を介してコマンド送信を伴わず、TCP ストリームから終端改行（`LF`）までを 1 メッセージとして受信し、結果セルおよび共通受信ワークバッファ（`Set_Data` 連携対象）へ格納します。
 
 ---
 
@@ -65,22 +65,25 @@ sequenceDiagram
     autonumber
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiRaw_ReceiveCommand"
-    participant Trans as "RawScpiTransportClient.Shared"
+    participant Trans as "LxiSessionRegistry.Shared"
     participant Dev as "LXI 計測器 (SCPI Raw Socket)"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
     Cmd->>Cmd: IsExtensionLicensed("LxiRaw") ＆ ValidateParamRange(0, 3)
-    Cmd->>Trans: ReadStringAsync(timeoutMs) (改行終端まで TCP 受信)
+    Cmd->>Trans: ReadString(timeoutMs) (改行終端まで TCP 受信)
     Dev-->>Trans: 応答メッセージ送信
     alt 受信成功 (または IsSimulationMode == true)
         Trans-->>Cmd: 受信文字列
         Cmd->>Cmd: 結果セル ＆ 共通ワークバッファ ＆ DestKey へ格納
         Cmd-->>Driver: 正常完了 (IsCommandGo = true)
-    else タイムアウト・未接続・受信エラー
-        Trans-->>Cmd: TimeoutException / IOException
+    else 未接続 (セッション未確立)
         Cmd->>Cmd: SetErrorAndHalt(-1, failMsg)
+        Cmd-->>Driver: 異常停止 (IsCommandGo = false)
+    else タイムアウト・受信エラー
+        Trans-->>Cmd: null / TimeoutException / IOException
+        Cmd->>Cmd: StoreResult(destKey, "ERROR_TIMEOUT") & IsCommandGo = false
         Cmd-->>Driver: 異常停止 (IsCommandGo = false)
     end
     deactivate Cmd
@@ -99,17 +102,9 @@ sequenceDiagram
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiRaw_ReceiveCommand.cs`）の `RunUnitTest()` 検証仕様です。
+コマンド実装クラス（`LxiRawCommands.cs` 内の `LxiRaw_ReceiveCommand`）に定義された `RunUnitTest()` により、以下の自己診断テストを実施します。
 
-### テスト実行前提条件
-
-* **実行トリガー**: `RunUnitTest()` メソッドの呼び出し
-* **有効化条件**: `ErrorLogger.MinimumLevel == LogLevel.Test`
-* **検証結果出力**: `_log.LogTest` へ出力。`finally` で `IsSimulationMode` を復元。
-
-### テストケース一覧
-
-| No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | 正常系 | `IsSimulationMode = true`（模擬応答 `"+1.2345E+00"`）下で `DestKey="MEAS_VAL"`, `TimeoutMs="3000"` を指定 | `!param.HasError`、`IsCommandGo == true`、変数 `MEAS_VAL == "+1.2345E+00"` となる | 単独受信および変数・ワークバッファ格納の検証 |
-| **2** | 異常系 | 余剰引数 4 個以上を指定して実行 | `ValidateParamRange(0, 3)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数上限超過の拒否検証 |
+| テスト項目 | 検証内容 | 期待結果 |
+| :--- | :--- | :--- |
+| **コマンド名定義検証** | `!string.IsNullOrEmpty(cmd.Name)` を検証 | 正規コマンド名 `"LxiRaw_Receive"` が非空であること |
+| **null 防御呼び出し検証** | `cmd.Func(null, null)` を実行 | 例外を送出せず安全にリターンすること |

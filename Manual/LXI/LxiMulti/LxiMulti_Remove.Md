@@ -4,7 +4,7 @@
 
 ## 概要
 
-**LxiMulti_Remove** は、`LxiMultiSessionManager.Shared` に登録されている指定エイリアスの計測器を管理テーブルから解除する構成管理コマンドです。対象エイリアスが接続中の場合は先に安全切断（`Disconnect()`）を行ってから破棄します。
+**LxiMulti_Remove** は、`LxiMultiManager.Shared` に登録されている指定エイリアスの計測器を管理テーブルから解除する構成管理コマンドです。対象エイリアスが接続中の場合は先に安全切断（`Disconnect()`）を行ってから破棄します。
 
 ---
 
@@ -50,7 +50,7 @@ COMMAND, "SAMPLE_LXIMULTI_REMOVE", "RES"
 
 ### 実行時の挙動・変数変化
 
-* **実行前の状態**: `"TMP_DMM"` が `LxiMultiSessionManager.Shared` に登録されている状態。
+* **実行前の状態**: `"TMP_DMM"` が `LxiMultiManager.Shared` に登録されている状態。
 * **実行後の状態**: 接続中セッションが切断され、`"TMP_DMM"` が管理テーブルから削除されます。
 
 ---
@@ -62,13 +62,13 @@ sequenceDiagram
     autonumber
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiMulti_RemoveCommand"
-    participant Mgr as "LxiMultiSessionManager.Shared"
+    participant Mgr as "LxiMultiManager.Shared"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
     Cmd->>Cmd: IsExtensionLicensed("LxiMulti") ＆ ValidateParamRange(1, 1)
-    Cmd->>Mgr: RemoveDevice(alias)
+    Cmd->>Mgr: Remove(alias)
     Mgr->>Mgr: 接続中なら Disconnect() 実行後にテーブルから削除
     Mgr-->>Cmd: 解除完了
     Cmd-->>Driver: 正常完了 (IsCommandGo = true)
@@ -80,23 +80,15 @@ sequenceDiagram
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
 1. **ライセンス・引数検証**: `LxiMulti` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(1, 1)` 違反）時は停止します。
-2. **未登録エイリアスの安全処理**: 既に削除済み・未登録のエイリアスを指定しても例外クラッシュさせず警告ログ記録の上で安全に終了します。
+2. **未登録エイリアスの安全処理**: 既に削除済み・未登録のエイリアスを指定しても例外クラッシュさせず安全に終了します。
 
 ---
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiMulti_RemoveCommand.cs`）に実装されている `RunUnitTest()` メソッドの検証仕様です。
+コマンド実装クラス（`LxiMultiCommands.cs` 内の `LxiMulti_RemoveCommand`）に定義された `RunUnitTest()` により、以下の自己診断テストを実施します。
 
-### テスト実行前提条件
-
-* **実行トリガー**: `RunUnitTest()` メソッドの呼び出し
-* **有効化条件**: `ErrorLogger.MinimumLevel == LogLevel.Test` であること（それ以外は早期リターン）
-* **検証結果出力**: `_log.LogTest` へ出力。
-
-### テストケース一覧
-
-| No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | 正常系 | 登録済みエイリアス `"TMP_DMM"` を指定して実行 | `!HasError`、`IsCommandGo == true`、`ContainsAlias("TMP_DMM") == false` となる | 安全切断および登録解除の検証 |
-| **2** | 異常系 | 引数なし（0 個）で実行 | `ValidateParamRange(1, 1)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 必須引数欠落の拒否検証 |
+| テスト項目 | 検証内容 | 期待結果 |
+| :--- | :--- | :--- |
+| **コマンド名定義検証** | `!string.IsNullOrEmpty(cmd.Name)` を検証 | 正規コマンド名 `"LxiMulti_Remove"` が非空であること |
+| **null 防御呼び出し検証** | `cmd.Func(null, null)` を実行 | 例外を送出せず安全にリターンすること |

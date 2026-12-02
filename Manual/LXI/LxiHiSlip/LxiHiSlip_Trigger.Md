@@ -5,7 +5,7 @@
 ## 概要
 
 **LxiHiSlip_Trigger** は、GPIB の Group Execute Trigger（GET）に相当する **プロトコルレベルの計測トリガ** を送出する制御系コマンドです。
-`HiSlipTransportClient.Shared` を介して 同期チャネルへ HiSLIP `Trigger` メッセージ（MessageType=`Trigger`）を送出し、プロトコルレベルの計測トリガを実行します。
+`LxiSessionRegistry.Shared` を介して同期チャネルへ HiSLIP `Trigger` メッセージ（MessageType=`Trigger`）を送出し、プロトコルレベルの計測トリガを実行します。
 
 ---
 
@@ -67,14 +67,14 @@ sequenceDiagram
     autonumber
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiHiSlip_TriggerCommand"
-    participant Trans as "HiSlipTransportClient.Shared"
+    participant Trans as "LxiSessionRegistry.Shared"
     participant Dev as "LXI 計測器 (HiSLIP 1.1 / 2.0)"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
     Cmd->>Cmd: IsExtensionLicensed("LxiHiSlip") ＆ ValidateParamRange(0, 1)
-    Cmd->>Trans: TriggerAsync() (HiSLIP Trigger メッセージ送出)
+    Cmd->>Trans: Trigger() (HiSLIP Trigger メッセージ送出)
     Trans->>Dev: プロトコルトリガ送出
     alt 送出成功 (または IsSimulationMode == true)
         Trans-->>Cmd: 完了
@@ -100,17 +100,9 @@ sequenceDiagram
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiHiSlip_TriggerCommand.cs`）の `RunUnitTest()` 検証仕様です。
+コマンド実装クラス（`LxiHiSlipCommands.cs` 内の `LxiHiSlip_TriggerCommand`）に定義された `RunUnitTest()` により、以下の自己診断テストを実施します。
 
-### テスト実行前提条件
-
-* **実行トリガー**: `RunUnitTest()` メソッドの呼び出し
-* **有効化条件**: `ErrorLogger.MinimumLevel == LogLevel.Test`
-* **検証結果出力**: `_log.LogTest` へ出力。`finally` で `IsSimulationMode` を復元。
-
-### テストケース一覧
-
-| No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | 正常系 | `IsSimulationMode = true` 下で引数なしで実行 | `!param.HasError` かつ `IsCommandGo == true` となる | プロトコルトリガ送出の正常完了検証 |
-| **2** | 異常系 | 余剰引数 2 個以上（例: `"ALIAS1"`, `"EXTRA"`）を指定して実行 | `ValidateParamRange(0, 1)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数上限超過の拒否検証 |
+| テスト項目 | 検証内容 | 期待結果 |
+| :--- | :--- | :--- |
+| **コマンド名定義検証** | `!string.IsNullOrEmpty(cmd.Name)` を検証 | 正規コマンド名 `"LxiHiSlip_Trigger"` が非空であること |
+| **null 防御呼び出し検証** | `cmd.Func(null, null)` を実行 | 例外を送出せず安全にリターンすること |

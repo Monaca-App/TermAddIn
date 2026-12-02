@@ -84,6 +84,6 @@
   </g>
 
   <rect x="24" y="364" width="572" height="48" class="callout-box" />
-  <text x="38" y="384" class="ui" font-size="11" font-weight="700" fill="#92400E">メイン画面の［通信モード(M)］で「LXI_SYNC」選択時に自動表示</text>
+  <text x="38" y="384" class="ui" font-size="11" font-weight="700" fill="#92400E">メイン画面の［モード(M)］で「LXI Clock Sync / WTB (PTPv2)」選択時に自動表示</text>
   <text x="38" y="402" class="ui" font-size="10.2" fill="#451A03">・LXI 6 拡張共通の UcLxiProperties 構成です（既定アドレス: 224.0.1.129、ポート: 319、ドメイン: 0、タイムアウト: 5000 ms）。</text>
 </svg>

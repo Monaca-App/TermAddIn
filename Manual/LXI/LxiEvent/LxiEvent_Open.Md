@@ -4,7 +4,7 @@
 
 ## 概要
 
-**LxiEvent_Open** は、LXI Event Messaging 規格に基づき、指定されたマルチキャストグループ（既定 `224.0.23.159`）または UDP マルチキャストポート・LXI ドメイン番号でイベント送受信リスナーを開始する通信制御系コマンドです。`LxiEventClient.Shared.OpenAsync()` を介して `UdpClient`（マルチキャストグループ参加）または `UdpClient` リスナーを初期化します。
+**LxiEvent_Open** は、LXI Event Messaging 規格に基づき、指定されたマルチキャストグループ（既定 `224.0.23.159`）または UDP マルチキャストポート・LXI ドメイン番号でイベント送受信リスナーを開始する通信制御系コマンドです。`LxiEventClient.Shared.Open()` を介して`UdpClient`（UDP マルチキャストグループ参加）を初期化します。
 
 ---
 
@@ -16,7 +16,7 @@
 ,SEQUENCE, [ステップキー], LxiEvent_Open, "[MulticastOrIp: 224.0.23.159]", "[Port: 5044]", "[Domain: 0]"
 ```
 
-※ 引数を省略した場合は、プロパティ設定画面「LXI Event」タブの現在値が適用されます。
+※ 引数を省略した場合は、既定定数（マルチキャスト `224.0.23.159` / ポート `5044` / ドメイン `0`）が使用されます。
 
 ### パラメータ（引数）一覧
 
@@ -71,18 +71,18 @@ sequenceDiagram
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiEvent_OpenCommand"
     participant Client as "LxiEventClient.Shared"
-    participant Net as "LAN (UDP 224.0.23.159:5044 / TCP)"
+    participant Net as "LAN (UDP 224.0.23.159:5044)"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
     Cmd->>Cmd: IsExtensionLicensed("LxiEvent") ＆ ValidateParamRange(0, 3)
-    Cmd->>Client: OpenAsync(multicastOrIp, port, domain)
+    Cmd->>Client: Open(multicastOrIp, port, domain)
     Client->>Net: JoinMulticastGroup / リスナーソケット開始
-    alt 開始成功 (または IsSimulationMode == true)
+    alt 開始成功
         Client-->>Cmd: true
         Cmd-->>Driver: 正常完了 (IsCommandGo = true)
-    else ライセンス未認証・範囲外・ソケットバインド失敗
+    else ライセンス未認証・引数範囲外・ソケットバインド失敗 (ドメイン範囲外時は既定 0 へフォールバック)
         Client-->>Cmd: false
         Cmd->>Cmd: SetErrorAndHalt(-1 / -100, failMsg)
         Cmd-->>Driver: 異常停止 (IsCommandGo = false)
@@ -94,24 +94,16 @@ sequenceDiagram
 
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
-1. **ライセンス検証および引数範囲ガード**: `LxiEvent` 未認証時は `-100`、引数 4 個以上は `ValidateParamRange(0, 3)` 違反、ドメイン番号が `0`〜`255` 範囲外の場合は `SetErrorAndHalt(-1, failMsg)` で停止します。
+1. **ライセンス検証および引数範囲ガード**: `LxiEvent` 未認証時は `-100`、引数 4 個以上は `ValidateParamRange(0, 3)` 違反、ドメイン番号が `0`〜`255` 範囲外（`byte.TryParse` 失敗）の場合は既定ドメイン `0` へフォールバックして続行します。
 2. **ReuseAddress によるポート共有**: 同一 PC 上で `TermEmulator` や他プロセスとマルチキャスト受信を併用できるよう `SocketOptionName.ReuseAddress` を有効化してバインドします。
 
 ---
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiEvent_OpenCommand.cs`）に実装されている `RunUnitTest()` メソッドの検証仕様です。
+コマンド実装クラス（`LxiEventCommands.cs` 内の `LxiEvent_OpenCommand`）に定義された `RunUnitTest()` により、以下の自己診断テストを実施します。
 
-### テスト実行前提条件
-
-* **実行トリガー**: `RunUnitTest()` メソッドの呼び出し
-* **有効化条件**: `ErrorLogger.MinimumLevel == LogLevel.Test` であること（それ以外は早期リターン）
-* **検証結果出力**: `_log.LogTest` へ出力。`finally` で `LxiEventClient.Shared.IsSimulationMode` を復元。
-
-### テストケース一覧
-
-| No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | 正常系 | `IsSimulationMode = true` 下で `"224.0.23.159"`, `"5044"`, `"0"` を指定 | `!HasError`、`IsCommandGo == true`、`Domain == 0`、`Port == 5044` となる | マルチキャストリスナー開始の検証 |
-| **2** | 異常系 | ドメイン番号 `"300"`（範囲外）または余剰引数 4 個を指定 | `HasError == true` かつ `!IsCommandGo` となる | ドメイン範囲外・引数超過の拒否検証 |
+| テスト項目 | 検証内容 | 期待結果 |
+| :--- | :--- | :--- |
+| **コマンド名定義検証** | `!string.IsNullOrEmpty(cmd.Name)` を検証 | 正規コマンド名 `"LxiEvent_Open"` が非空であること |
+| **null 防御呼び出し検証** | `cmd.Func(null, null)` を実行 | 例外を送出せず安全にリターンすること |

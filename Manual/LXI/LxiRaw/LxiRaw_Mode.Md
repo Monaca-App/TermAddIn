@@ -5,7 +5,7 @@
 ## 概要
 
 **LxiRaw_Mode** は、 **SCPI Raw Socket 通信** における動作パラメータをシーケンス実行中に動的に切り替える設定変更コマンドです。
-`RawScpiTransportClient.Shared` に対し、SCPI Raw Socket 通信の送信ターミネータ（`LF` / `CRLF` 等）、送受信タイムアウト時間、および TLS 通信の有効／無効を動的に変更します。
+`LxiSessionRegistry.Shared` に対し、SCPI Raw Socket 通信の送信ターミネータ（`LF` / `CRLF` 等）、送受信タイムアウト時間、および 予約引数（`LxiRaw` は平文 TCP 専用。TLS 2.0 暗号化は `LxiHiSlip` で対応）を動的に変更します。
 
 ---
 
@@ -45,7 +45,7 @@ COMMAND, "SAMPLE_LXIRAW_MODE", "RES"
 ,PARAM, "RES", Work, "応答結果", ""
 ; 1. 動作モード・タイムアウトを動的変更
 ,SEQUENCE, 010, LxiRaw_Mode, "CRLF", 10000
-; 2. 変更続の条件で接続・問い合わせを実行
+; 2. 変更後の条件で接続・問い合わせを実行
 ,SEQUENCE, 020, LxiRaw_Open, "192.168.0.10", 5025, 5000
 ,SEQUENCE, 030, LxiRaw_Query, "*IDN?", "RES"
 ,SEQUENCE, 040, LxiRaw_Close
@@ -55,7 +55,7 @@ COMMAND, "SAMPLE_LXIRAW_MODE", "RES"
 ### 実行時の挙動・変数変化
 
 * **実行前の状態**: プロパティ画面の既定設定が適用されている状態。
-* **実行続の状態**: `RawScpiTransportClient.Shared` の対象動作パラメータが引数指定値へ即座に更新され、続続のオープン・送受信コマンドへ反映されます。
+* **実行後の状態**: `LxiSessionRegistry.Shared` の対象動作パラメータが引数指定値へ即座に更新され、事前設定として保持され、後続の `LxiRaw_Open` および送受信コマンドへ自動適用されます（接続済みセッションがある場合は即座に更新されます）。
 
 ---
 
@@ -66,7 +66,7 @@ sequenceDiagram
     autonumber
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiRaw_ModeCommand"
-    participant Trans as "RawScpiTransportClient.Shared"
+    participant Trans as "LxiSessionRegistry.Shared"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
@@ -97,17 +97,9 @@ sequenceDiagram
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiRaw_ModeCommand.cs`）の `RunUnitTest()` 検証仕様です。
+コマンド実装クラス（`LxiRawCommands.cs` 内の `LxiRaw_ModeCommand`）に定義された `RunUnitTest()` により、以下の自己診断テストを実施します。
 
-### テスト実行前提条件
-
-* **実行トリガー**: `RunUnitTest()` メソッドの呼び出し
-* **有効化条件**: `ErrorLogger.MinimumLevel == LogLevel.Test`
-* **検証結果出力**: `_log.LogTest` へ出力。終了時に変更したクライアント設定を元値へ復元します。
-
-### テストケース一覧
-
-| No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | 正常系 | 引数 `"CRLF"`, `"8000"` を指定して実行 | `!param.HasError` かつ `IsCommandGo == true`、`Terminator == "\r\n"`、`TimeoutMs == 8000` となる | 動作モードパラメータの正常反映検証 |
-| **2** | 異常系 | 余剰引数 4 個以上（例: `"CRLF"`, `"8000"`, `"TLS"`, `"EXTRA"`）を指定して実行 | `ValidateParamRange(0, 3)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数上限超過の拒否検証 |
+| テスト項目 | 検証内容 | 期待結果 |
+| :--- | :--- | :--- |
+| **コマンド名定義検証** | `!string.IsNullOrEmpty(cmd.Name)` を検証 | 正規コマンド名 `"LxiRaw_Mode"` が非空であること |
+| **null 防御呼び出し検証** | `cmd.Func(null, null)` を実行 | 例外を送出せず安全にリターンすること |

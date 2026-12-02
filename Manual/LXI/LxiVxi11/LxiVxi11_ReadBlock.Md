@@ -5,7 +5,7 @@
 ## 概要
 
 **LxiVxi11_ReadBlock** は、オシロスコープ波形データや画面キャプチャ画像などの **IEEE 488.2 バイナリブロック（Arbitrary Block Data）** を受信・解析し、指定ファイルへ保存または変数キーへ HEX 文字列として格納するバイナリ受信系コマンドです。
-共通基底クラス `LxiReadBlockCommandBase`（`TermAnalysis.Lxi.Core`）を継承し、`Vxi11TransportClient.Shared` および `Ieee4882BlockParser` を介して RPC `device_read` で受信したバイナリストリームを `Ieee4882BlockParser` で解析（Definite / Indefinite Block、END フラグ `0x04` 終端対応）し、第 1 引数にパス記号（`\`, `/`, `.`）が含まれる場合はファイル保存、含まれない場合はスペース区切り HEX 文字列として変数格納します。
+共通基底クラス `LxiReadBlockCommandBase`（`TermAnalysis.Lxi.Core`）を継承し、`LxiSessionRegistry.Shared` および `Ieee4882BlockParser` を介してRPC `device_read` で受信したバイナリストリームを `Ieee4882BlockParser` で解析（Definite / Indefinite Block、END フラグ `0x04` 終端対応）し、第 1 引数にパス記号（`\`, `/`, `.`）が含まれる場合はファイル保存、含まれない場合はスペース区切り HEX 文字列として変数格納します。
 
 ---
 
@@ -67,7 +67,7 @@ sequenceDiagram
     autonumber
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiVxi11_ReadBlockCommand"
-    participant Trans as "Vxi11TransportClient.Shared"
+    participant Trans as "LxiSessionRegistry.Shared"
     participant Parser as "Ieee4882BlockParser"
     participant Dev as "LXI 計測器 / LAN-GPIB GW (VXI-11)"
 
@@ -75,7 +75,7 @@ sequenceDiagram
     Driver->>Cmd: Func(parent, param)
     activate Cmd
     Cmd->>Cmd: IsExtensionLicensed("LxiVxi11") ＆ ValidateParamRange(1, 3)
-    Cmd->>Trans: ReadBinaryBlockAsync(timeoutMs) (RPC device_read ➔ IEEE 488.2 解析)
+    Cmd->>Trans: ReadBinaryBlock(timeoutMs) (RPC device_read ➔ IEEE 488.2 解析)
     Dev-->>Trans: #<d><len><binary payload> + LF
     Trans->>Parser: Definite / Indefinite ヘッダ解析 ＆ ペイロード抽出
     alt 受信・解析成功
@@ -83,7 +83,7 @@ sequenceDiagram
         Trans-->>Cmd: byte[]
         Cmd->>Cmd: パス記号含むならファイル保存＆バイト数出力 / 含まないなら変数キーへ HEX 格納
         Cmd-->>Driver: 正常完了 (IsCommandGo = true)
-    else ヘッダ不正・タイムアウト・書込失敗
+    else 未接続・タイムアウト・書込失敗 (ヘッダ不一致時は生バイト列をそのまま保存)
         Cmd->>Cmd: SetErrorAndHalt(-1, failMsg)
         Cmd-->>Driver: 異常停止 (IsCommandGo = false)
     end
@@ -97,23 +97,15 @@ sequenceDiagram
 1. **ライセンス検証・引数検証**:
    - `LxiVxi11` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(1, 3)` 違反）時は停止します。
 2. **IEEE 488.2 ヘッダ検証とファイル I/O 保護**:
-   - 先頭文字が `#` でない、あるいは桁数・データ長が仕様外の場合は `FormatException` を捕捉して `SetErrorAndHalt(-1, failMsg)` で停止します。書込権限不足時も例外を捕捉し安全停止します。
+   - IEEE 488.2 `#` ヘッダが付与されていない応答を受信した場合は、受信した生バイト列をそのまま保存・格納します。保存先ディレクトリを自動生成してバイナリを保存します（※書込権限不足等で I/O 例外が発生する場合は事前に書込可能なパスを指定してください）。
 
 ---
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiVxi11_ReadBlockCommand.cs`）の `RunUnitTest()` 検証仕様です。
+コマンド実装クラス（`LxiVxi11Commands.cs` 内の `LxiVxi11_ReadBlockCommand`）に定義された `RunUnitTest()` により、以下の自己診断テストを実施します。
 
-### テスト実行前提条件
-
-* **実行トリガー**: `RunUnitTest()` メソッドの呼び出し
-* **有効化条件**: `ErrorLogger.MinimumLevel == LogLevel.Test`
-* **検証結果出力**: `_log.LogTest` へ出力。`finally` でテスト生成一時ファイルを完全削除し、`IsSimulationMode` を復元します。
-
-### テストケース一覧
-
-| No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | 正常系 | `IsSimulationMode = true`（模擬ブロック `#14ABCD\n`）下で一時ファイルパスを指定して実行 | `!param.HasError`、`IsCommandGo == true`、保存ファイル内容が `ABCD`（4 バイト）と一致する | Definite Block 解析およびファイル保存の検証 |
-| **2** | 異常系 | 引数 0 個または 4 個以上を指定して実行 | `ValidateParamRange(1, 3)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数範囲違反の拒否検証 |
+| テスト項目 | 検証内容 | 期待結果 |
+| :--- | :--- | :--- |
+| **コマンド名定義検証** | `!string.IsNullOrEmpty(cmd.Name)` を検証 | 正規コマンド名 `"LxiVxi11_ReadBlock"` が非空であること |
+| **null 防御呼び出し検証** | `cmd.Func(null, null)` を実行 | 例外を送出せず安全にリターンすること |

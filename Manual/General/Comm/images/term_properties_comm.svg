@@ -122,6 +122,6 @@
   </g>
 
   <rect x="26" y="410" width="608" height="44" class="callout-box" />
-  <text x="42" y="429" class="ui" font-size="11" font-weight="700" fill="#92400E">メイン画面の［通信モード(M)］で「RS-232C」選択時に自動表示</text>
+  <text x="42" y="429" class="ui" font-size="11" font-weight="700" fill="#92400E">メイン画面の［モード(M)］で「RS-232C」選択時に自動表示</text>
   <text x="42" y="446" class="ui" font-size="10.5" fill="#451A03">・物理 COM のほか、稼働中の c2c / TermEmulator 仮想 COM（例: COM10・COM20）がポート候補へ自動列挙されます。</text>
 </svg>

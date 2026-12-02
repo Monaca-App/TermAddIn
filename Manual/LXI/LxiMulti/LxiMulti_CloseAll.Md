@@ -4,7 +4,7 @@
 
 ## 概要
 
-**LxiMulti_CloseAll** は、`LxiMultiSessionManager.Shared` が保持している接続中の全 LXI 計測器セッションを一括で安全切断し、ソケット・ストリームリソースを解放する統括制御コマンドです。
+**LxiMulti_CloseAll** は、`LxiMultiManager.Shared` が保持している接続中の全 LXI 計測器セッションを一括で安全切断し、ソケット・ストリームリソースを解放する統括制御コマンドです。
 
 ---
 
@@ -63,7 +63,7 @@ sequenceDiagram
     autonumber
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiMulti_CloseAllCommand"
-    participant Mgr as "LxiMultiSessionManager.Shared"
+    participant Mgr as "LxiMultiManager.Shared"
     participant Devs as "接続中の全 LXI 計測器"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
@@ -88,17 +88,9 @@ sequenceDiagram
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiMulti_CloseAllCommand.cs`）に実装されている `RunUnitTest()` メソッドの検証仕様です。
+コマンド実装クラス（`LxiMultiCommands.cs` 内の `LxiMulti_CloseAllCommand`）に定義された `RunUnitTest()` により、以下の自己診断テストを実施します。
 
-### テスト実行前提条件
-
-* **実行トリガー**: `RunUnitTest()` メソッドの呼び出し
-* **有効化条件**: `ErrorLogger.MinimumLevel == LogLevel.Test` であること（それ以外は早期リターン）
-* **検証結果出力**: `_log.LogTest` へ出力。`finally` で `IsSimulationMode` 復元および登録クリア。
-
-### テストケース一覧
-
-| No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | 正常系 | `IsSimulationMode = true` で 2 台オープン後に実行 | `!HasError`、`IsCommandGo == true`、全台が `IsConnected == false` となる | 一括クローズの検証 |
-| **2** | 異常系 | 余剰引数 `"EXTRA"` を指定して実行 | `HasError == true` かつ `!IsCommandGo` となる | 余剰引数拒否の検証 |
+| テスト項目 | 検証内容 | 期待結果 |
+| :--- | :--- | :--- |
+| **コマンド名定義検証** | `!string.IsNullOrEmpty(cmd.Name)` を検証 | 正規コマンド名 `"LxiMulti_CloseAll"` が非空であること |
+| **null 防御呼び出し検証** | `cmd.Func(null, null)` を実行 | 例外を送出せず安全にリターンすること |

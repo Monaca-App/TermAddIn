@@ -5,7 +5,7 @@
 ## 概要
 
 **LxiVxi11_Query** は、接続中の LXI 計測器へ問い合わせコマンド（`*IDN?`, `MEAS:VOLT?`, `SYST:ERR?` 等）を送信し、直後の応答メッセージを一括受信して結果セル・共通受信ワークバッファ・指定変数へ格納する送受信系コマンドです。
-共通基底クラス `LxiQueryCommandBase`（`TermAnalysis.Lxi.Core`）を継承し、`Vxi11TransportClient.Shared` を介して RPC `device_write` と `device_read` を連続実行し、結果セル・共通受信ワークバッファ・指定変数へ格納します。
+共通基底クラス `LxiQueryCommandBase`（`TermAnalysis.Lxi.Core`）を継承し、`LxiSessionRegistry.Shared` を介してRPC `device_write` と `device_read` を連続実行し、結果セル・共通受信ワークバッファ・指定変数へ格納します。
 
 ---
 
@@ -70,23 +70,26 @@ sequenceDiagram
     autonumber
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiVxi11_QueryCommand"
-    participant Trans as "Vxi11TransportClient.Shared"
+    participant Trans as "LxiSessionRegistry.Shared"
     participant Dev as "LXI 計測器 / LAN-GPIB GW (VXI-11)"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
     Cmd->>Cmd: IsExtensionLicensed("LxiVxi11") ＆ ValidateParamRange(1, 4) ＆ 変数展開
-    Cmd->>Trans: QueryAsync(command, timeoutMs) (RPC device_write ➔ device_read)
+    Cmd->>Trans: Query(command, timeoutMs) (RPC device_write ➔ device_read)
     Trans->>Dev: クエリ文字列送信
     Dev-->>Trans: 応答メッセージ返却
     alt 送受信成功 (または IsSimulationMode == true)
         Trans-->>Cmd: 応答文字列
         Cmd->>Cmd: 結果セル ＆ 共通ワークバッファ ＆ DestKey へ格納
         Cmd-->>Driver: 正常完了 (IsCommandGo = true)
-    else 未接続・タイムアウト・通信エラー
-        Trans-->>Cmd: 例外
+    else 未接続 (セッション未確立)
         Cmd->>Cmd: SetErrorAndHalt(-1, failMsg)
+        Cmd-->>Driver: 異常停止 (IsCommandGo = false)
+    else タイムアウト・通信エラー
+        Trans-->>Cmd: null / 例外
+        Cmd->>Cmd: StoreResult(destKey, "ERROR_TIMEOUT") & IsCommandGo = false
         Cmd-->>Driver: 異常停止 (IsCommandGo = false)
     end
     deactivate Cmd
@@ -99,23 +102,15 @@ sequenceDiagram
 1. **ライセンス検証および引数範囲ガード**:
    - `LxiVxi11` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(1, 4)` 違反）時は `SetErrorAndHalt` で停止します。
 2. **アトミックな送受信排他制御**:
-   - 送信（`Write`）と応答受信（`ReadString`）を連続実行し、並行呼び出しによる応答混信を防止します。タイムアウト時は `SetErrorAndHalt(-1, failMsg)` で安全停止します。
+   - 送信（`Write`）と応答受信（`ReadString`）を連続実行し、並行呼び出しによる応答混信を防止します。タイムアウト時は格納先へ `"ERROR_TIMEOUT"` を記録し、シーケンスを安全停止します（`IsCommandGo = false`）。
 
 ---
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiVxi11_QueryCommand.cs`）の `RunUnitTest()` 検証仕様です。
+コマンド実装クラス（`LxiVxi11Commands.cs` 内の `LxiVxi11_QueryCommand`）に定義された `RunUnitTest()` により、以下の自己診断テストを実施します。
 
-### テスト実行前提条件
-
-* **実行トリガー**: `RunUnitTest()` メソッドの呼び出し
-* **有効化条件**: `ErrorLogger.MinimumLevel == LogLevel.Test`
-* **検証結果出力**: `_log.LogTest` へ出力。`finally` で `IsSimulationMode` を復元。
-
-### テストケース一覧
-
-| No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | 正常系 | `IsSimulationMode = true` 下で `"*IDN?"`, `"IDN_RES"`, `"5000"` を指定して実行 | `!param.HasError`、`IsCommandGo == true`、変数 `IDN_RES` に模擬識別文字列が格納される | クエリ送受信および変数格納の検証 |
-| **2** | 異常系 | 引数 0 個または 5 個以上を指定して実行 | `ValidateParamRange(1, 4)` 違反で `HasError == true` かつ `!IsCommandGo` となる | 引数範囲チェックの検証 |
+| テスト項目 | 検証内容 | 期待結果 |
+| :--- | :--- | :--- |
+| **コマンド名定義検証** | `!string.IsNullOrEmpty(cmd.Name)` を検証 | 正規コマンド名 `"LxiVxi11_Query"` が非空であること |
+| **null 防御呼び出し検証** | `cmd.Func(null, null)` を実行 | 例外を送出せず安全にリターンすること |
