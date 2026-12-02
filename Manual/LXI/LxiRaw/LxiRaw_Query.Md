@@ -99,7 +99,7 @@ sequenceDiagram
 1. **ライセンス検証および引数範囲ガード**:
    - `LxiRaw` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(1, 4)` 違反）時は `SetErrorAndHalt` で停止します。
 2. **アトミックな送受信排他制御**:
-   - 送信から応答取得までをクライアント内部ロックで保護し、並行呼び出しによる応答混信を防止します。タイムアウト時は `SetErrorAndHalt(-1, failMsg)` で安全停止します。
+   - 送信（`Write`）と応答受信（`ReadString`）を連続実行し、並行呼び出しによる応答混信を防止します。タイムアウト時は `SetErrorAndHalt(-1, failMsg)` で安全停止します。
 
 ---
 

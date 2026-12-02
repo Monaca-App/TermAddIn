@@ -21,7 +21,7 @@
 
 | 引数位置 | 引数名 | 必須/任意 | 説明・制約 |
 | :--- | :--- | :---: | :--- |
-| 第 1 引数 | `CommandText` | 必須 | 計測器へ送信するコマンド文字列（例: `"OUTP ON"`, `"VOLT 5.0"`, `"*TRG"`）。空文字は不可。変数展開（`$KEY$`）に対応します。 |
+| 第 1 引数 | `CommandText` | 必須 | 計測器へ送信するコマンド文字列（例: `"OUTP ON"`, `"VOLT 5.0"`, `"*TRG"`）。文文字は不可。変数展開（`$KEY$`）に対応します。 |
 | 第 2 引数 | `Alias` | 任意 | 送信対象のセッションエイリアス名。省略時は現在のアクティブセッションを対象とします。 |
 
 ---
@@ -78,7 +78,7 @@ sequenceDiagram
     alt 送信成功 (または IsSimulationMode == true)
         Trans-->>Cmd: 送信完了
         Cmd-->>Driver: 正常完了 (IsCommandGo = true)
-    else 未接続・空文字・送信エラー
+    else 未接続・文文字・送信エラー
         Trans-->>Cmd: 例外 / false
         Cmd->>Cmd: SetErrorAndHalt(-1, failMsg)
         Cmd-->>Driver: 異常停止 (IsCommandGo = false)
@@ -91,7 +91,7 @@ sequenceDiagram
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
 1. **ライセンス検証・引数検証**:
-   - `LxiVxi11` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(1, 2)` 違反）または空文字送信指定時は `SetErrorAndHalt(-1, failMsg)` で停止します。
+   - `LxiVxi11` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(1, 2)` 違反）または文文字送信指定時は `SetErrorAndHalt(-1, failMsg)` で停止します。
 2. **未接続ガード**:
    - セッション未接続（`!IsConnected` かつ `!IsSimulationMode`）のまま呼び出された場合は通信エラーとして安全停止します。
 
@@ -112,4 +112,4 @@ sequenceDiagram
 | No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | 正常系 | `IsSimulationMode = true` 下で `"OUTP ON"` を送信 | `!param.HasError` かつ `IsCommandGo == true`、`LastSentCommand == "OUTP ON"` となる | コマンド送信および履歴記録の検証 |
-| **2** | 異常系 | 引数 0 個または 3 個以上（`ValidateParamRange(1, 2)` 違反）、あるいは空文字列 `""` を指定して実行 | `HasError == true` かつ `!IsCommandGo` となる | 引数範囲違反・空送信拒否の検証 |
+| **2** | 異常系 | 引数 0 個または 3 個以上（`ValidateParamRange(1, 2)` 違反）、あるいは文文字列 `""` を指定して実行 | `HasError == true` かつ `!IsCommandGo` となる | 引数範囲違反・文送信拒否の検証 |

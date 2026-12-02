@@ -45,7 +45,7 @@ COMMAND, "SAMPLE_LXIRAW_MODE", "RES"
 ,PARAM, "RES", Work, "応答結果", ""
 ; 1. 動作モード・タイムアウトを動的変更
 ,SEQUENCE, 010, LxiRaw_Mode, "CRLF", 10000
-; 2. 変更後の条件で接続・問い合わせを実行
+; 2. 変更続の条件で接続・問い合わせを実行
 ,SEQUENCE, 020, LxiRaw_Open, "192.168.0.10", 5025, 5000
 ,SEQUENCE, 030, LxiRaw_Query, "*IDN?", "RES"
 ,SEQUENCE, 040, LxiRaw_Close
@@ -55,7 +55,7 @@ COMMAND, "SAMPLE_LXIRAW_MODE", "RES"
 ### 実行時の挙動・変数変化
 
 * **実行前の状態**: プロパティ画面の既定設定が適用されている状態。
-* **実行後の状態**: `RawScpiTransportClient.Shared` の対象動作パラメータが引数指定値へ即座に更新され、後続のオープン・送受信コマンドへ反映されます。
+* **実行続の状態**: `RawScpiTransportClient.Shared` の対象動作パラメータが引数指定値へ即座に更新され、続続のオープン・送受信コマンドへ反映されます。
 
 ---
 

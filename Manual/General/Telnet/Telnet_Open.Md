@@ -24,8 +24,8 @@
 | 引数位置 | 引数名 | 必須/任意 | 説明・制約 |
 | :--- | :--- | :---: | :--- |
 | 第 1 引数 | `HostIp` | 任意 | 接続先ホスト名、IPv4 アドレス（例: `"192.168.1.100"`）、または IPv6 アドレス（例: `"::1"`, `"[::1]"`, `"fe80::1%12"`。省略または空文字 `""` 指定時は `SocketTransportCore.Shared.Host` の現在設定値［初期既定 `"127.0.0.1"`、UI 設定読込・保存後は UI 設定値］を使用）。IPv4 / IPv6 デュアルスタック透過対応です。 |
-| 第 2 引数 | `Port` | 任意 | 接続先 TCP ポート番号（`1`〜`65535`。引数省略時は `SocketTransportCore.Shared.Port` の現在設定値［初期既定 `23`、UI 設定読込・保存後は UI 設定値］を維持。第 2 引数を空文字 `""` で明示渡した場合のみ `23`）。 |
-| 第 3 引数 | `TimeoutMs` | 任意 | TCP 接続確立タイムアウト時間［ミリ秒］（許容入力範囲: `100` 以上の整数。引数省略時は `SocketTransportCore.Shared.ConnectTimeoutMs` の現在設定値［初期既定 `3000` ms、UI 設定読込・保存後は `Math.Max(500, ConnectTimeoutSec * 1000)`］を維持し、第 3 引数を空文字 `""` で明示渡した場合のみ `5000` ms。なお実接続時は `SocketTransportCore.Connect` 内部で最小 **`500` ms** にクランプされます）。 |
+| 第 2 引数 | `Port` | 任意 | 接続先 TCP ポート番号（`1`〜`65535`。引数省略時は `SocketTransportCore.Shared.Port` の現在設定値［初期既定 `23`、UI 設定読込・保存後は UI 設定値］を維持。空文字 `""` を明示渡した場合も現在設定値を維持）。 |
+| 第 3 引数 | `TimeoutMs` | 任意 | TCP 接続確立タイムアウト時間［ミリ秒］（許容入力範囲: `100` 以上の整数。引数省略時は `SocketTransportCore.Shared.ConnectTimeoutMs` の現在設定値［初期既定 `3000` ms、UI 設定読込・保存後は `Math.Max(500, ConnectTimeoutSec * 1000)`］を維持し、空文字 `""` を明示渡した場合も現在設定値を維持。なお実接続時は `SocketTransportCore.Connect` 内部で最小 **`500` ms** にクランプされます）。 |
 
 ---
 

@@ -28,7 +28,7 @@
 | 第 3 引数 | `UseTls` | 任意 | HiSLIP 2.0 TLS 暗号化フラグ（`"TLS"` / `"ON"` / `"TRUE"`、大文字小文字不問で `true`、それ以外の非空文字列で `false`）。省略時は現在値を維持。 |
 
 > [!IMPORTANT]
-> 第 1 引数に `"ON"` を指定しても `UseTls` には反映されません（終端記号引数として解釈されます）。TLS を有効にする場合は、第 3 引数に `"ON"` / `"TLS"` / `"TRUE"` を指定してください（例: `LxiHiSlip_Mode, "LF", 15000, "ON"` または `LxiHiSlip_Mode, "", "", "ON"`）。
+> 第 1 引数に `"ON"` を指定しても `UseTls` には反映されません（終端記号引数として解釈されます）。TLS 2.0 暗号化を有効にする場合は、 **`LxiHiSlip_Open` 実行前** に第 3 引数へ `"ON"` / `"TLS"` / `"TRUE"` を指定してください（例: `LxiHiSlip_Mode, "LF", 15000, "ON"` または `LxiHiSlip_Mode, "", "", "ON"`）。設定値は拡張単位で事前保持され、後続の `LxiHiSlip_Open` 接続時に自動適用されます。
 
 ---
 
@@ -48,11 +48,11 @@
 ```csv
 COMMAND, "SAMPLE_LXIHISLIP_MODE", "RES"
 ,PARAM, "RES", Work, "応答結果", ""
-; 1. HiSLIP 接続を確立
-,SEQUENCE, 010, LxiHiSlip_Open, "192.168.1.70", 4880, "hislip0"
-; 2. 終端記号=LF、タイムアウト=15000ms、TLS=ON を動的設定
-,SEQUENCE, 020, LxiHiSlip_Mode, "LF", 15000, "ON"
-; 3. 変更後の条件で問い合わせを実行
+; 1. 接続前に終端記号=LF、タイムアウト=15000ms、TLS=ON を事前設定
+,SEQUENCE, 010, LxiHiSlip_Mode, "LF", 15000, "ON"
+; 2. 事前設定を引き継いで HiSLIP (TLS 2.0) 接続を確立
+,SEQUENCE, 020, LxiHiSlip_Open, "192.168.1.70", 4880, "hislip0"
+; 3. 確立済みセッションで問い合わせを実行
 ,SEQUENCE, 030, LxiHiSlip_Query, "*IDN?", "RES"
 ,SEQUENCE, 040, LxiHiSlip_Close
 ,SEQUENCE, 050, Exit, "$RES$", 0
@@ -60,8 +60,8 @@ COMMAND, "SAMPLE_LXIHISLIP_MODE", "RES"
 
 ### 実行時の挙動・変数変化
 
-* **実行前の状態**: 接続済み HiSLIP セッションに既定のタイムアウト・終端記号・TLS フラグが設定されている状態。
-* **実行後の状態**: 現在の HiSLIP セッション（`ILxiTransportClient`）の `Terminator` / `TimeoutMs` / `UseTls` プロパティが引数指定値へ更新され、後続コマンドへ反映されます。
+* **実行前の状態**: 接続前（または既定設定で接続中）の状態。
+* **実行後の状態**: 指定された `Terminator` / `TimeoutMs` / `UseTls` が事前設定として保持され、後続の `LxiHiSlip_Open` 接続時に自動適用されます（既に接続済みのセッションがある場合は、その `Terminator` / `TimeoutMs` も即時更新されます）。
 
 ---
 

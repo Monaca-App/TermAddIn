@@ -12,7 +12,7 @@
 
 ### 関連する公式規格・仕様書（外部リンク）
 * [IEEE Standards Association：IEEE Std 1588 Precision Time Protocol（PTP）公式規格ページ](https://standards.ieee.org/standard/1588-2019.html) — IEEE 1588-2008（PTPv2）および後方互換改訂版（IEEE 1588-2019）の一次公式規格ページです。
-* [IVI Foundation 公式仕様ポータル（計測器制御関連規格）](https://www.ivifoundation.org/specifications/default.aspx) — 関連する計測器制御規格を参照できます（本アドインは LXI Consortium 策定の *LXI Clock Synchronization* / *Timestamped Data* / *Wired Trigger Bus［WTB］* Extended Functions に準拠）。
+* [IVI Foundation 公式仕様ーータル（計測器制御関連規格）](https://www.ivifoundation.org/specifications/default.aspx) — 関連する計測器制御規格を参照できます（本アドインは LXI Consortium 策定の *LXI Clock Synchronization* / *Timestamped Data* / *Wired Trigger Bus［WTB］* Extended Functions に準拠）。
 ---
 
 ## 目次
@@ -44,11 +44,11 @@
 * **タイムスタンプ整列（`LxiSync_AlignTimestamp`）**: 計測器から取得したタイムスタンプ（`<sec>.<nsec>` または ISO-8601）に対し、既知のナノ秒オフセット（ケーブル遅延・クロック偏差等）を加算補正して共通の `<sec>.<9桁nsec>` 形式へ揃える処理です。
 * **WTB（Wired Trigger Bus）**: LXI 計測器の 8 本の信号線（`LXI0`〜`LXI7`）を用いたトリガバス仕様です。
 
-### 設定の妥当性を判断するためのチェックポイント
+### 設定の妥当性を判断するためのチェックーイント
 | 確認項目 | 項目の意味 | 設定値の目安・確認方法 |
 | :--- | :--- | :--- |
 | **ホスト / IP アドレス** | グランドマスタの時刻同期信号が配信されるマルチキャストアドレス | IEEE 1588 規格の既定は IPv4 **`224.0.1.129`** （IPv6 は `ff0e::181`）です。 |
-| **ポート番号** | PTPv2 の UDP ポート番号 | 既定値は **`319`** （Event ポート。状態監視受信は General ポート `320` を使用）です。 |
+| **ーート番号** | PTPv2 の UDP ーート番号 | 既定値は **`319`** （Event ーート。状態監視受信は General ーート `320` を使用）です。 |
 | **サブアドレス / ドメイン** | 同期対象とする PTP ドメイン番号（`0`〜`127`） | 通常の標準構成は **`0`** （既定値）です。 |
 | **WTB チャネル構成（`LXI0`〜`LXI7`）** | 8 チャネルの動作モード・極性 | `LxiSync_WtbConfig` の第 2 引数（`DRIVE` / `RECEIVE` / `WIREOR` / `DISABLED`）と第 3 引数（`RISING` / `FALLING` / `BOTH`）で指定します。 |
 
@@ -73,10 +73,10 @@ PTP 時刻同期監視とタイムスタンプ算出・補正を組み合わせ�
 
 メイン画面で **`LXI_SYNC`** モードを選択しているときに表示されます。LXI 6 拡張共通の `UcLxiProperties` により構成されています。
 
-| 項目名 | 設定値・範囲（既定値） | 詳しい意味と設定のポイント |
+| 項目名 | 設定値・範囲（既定値） | 詳しい意味と設定のーイント |
 | :--- | :--- | :--- |
 | **`ホスト / IP アドレス:`** | IPv4 / IPv6 アドレスまたはホスト名（既定 `224.0.1.129`） | IEEE 1588 PTPv2 マルチキャストアドレス（IPv4 `224.0.1.129` / IPv6 `ff0e::181`）を指定します。 |
-| **`ポート番号:`** | `1`〜`65535`（既定 `319`） | PTPv2 標準ポート番号です。 |
+| **`ーート番号:`** | `1`〜`65535`（既定 `319`） | PTPv2 標準ーート番号です。 |
 | **`IP 優先モード:`** | `Auto`（既定） / `IPv4` / `IPv6` | ホスト名解決時のアドレスファミリ優先順を指定します。 |
 | **`サブアドレス / ドメイン:`** | `0`〜`127`（既定 `0`） | 監視対象の PTP ドメイン番号を指定します。 |
 | **`タイムアウト (ms):`** | `100`〜`300000`（既定 `5000`） | 同期監視の既定タイムアウト時間です。 |

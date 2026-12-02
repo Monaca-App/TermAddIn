@@ -93,7 +93,7 @@ sequenceDiagram
 1. **ライセンス検証および引数範囲ガード**:
    - `LxiRaw` 未認証時は `-100`、引数 4 個以上は `ValidateParamRange(0, 3)` 違反で停止します。
 2. **タイムアウト安全停止**:
-   - 指定時間内に応答終端が得られない場合は `SetErrorAndHalt(-1, "Receive timeout")` で停止し、ハングアップを防止します。
+   - 指定時間内に応答終端が得られない場合は `"ERROR_TIMEOUT"` を格納し `IsCommandGo = false` で返却し、ハングアップを防止します。
 
 ---
 

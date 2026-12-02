@@ -16,7 +16,7 @@
 ,SEQUENCE, [ステップキー], Melsec_P4s_S, [StationNoOrFrameData], "[Command]", "[Data]"
 ```
 
-※ `ParameterSpec` は `EnableVariableLength(true)` で定義され、実行時（`Func`）は `ValidateParamRange(1, 8)` により 1〜8 個の引数を受け付けて各トークンを順番にトリム連結します。
+※ `ParameterSpec` は `EnableVariableLength(true)` で定義され、実行時（`Func`）は `ValidateParamRange(1, 12)` により 1〜12 個の引数を受け付けて各トークンを順番にトリム連結します。
 
 ### パラメータ（引数）一覧
 
@@ -86,8 +86,8 @@ sequenceDiagram
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
-    Cmd->>Cmd: ValidateParamRange(1, 8) ＆ $PARAM$ マクロ展開
-    alt 引数個数が 1〜8 個の範囲内の場合
+    Cmd->>Cmd: ValidateParamRange(1, 12) ＆ $PARAM$ マクロ展開
+    alt 引数個数が 1〜12 個の範囲内の場合
         Cmd->>Cmd: BuildFrameBody (全引数を順次連結) ＆ SQNSUM(body) 2桁算出
         Cmd->>Port: 送信 (ENQ[0x05] + Body + SumHex2桁 + CR[0x0D] + LF[0x0A])
         Cmd-->>Driver: 正常完了 (IsCommandGo = true)
@@ -103,7 +103,7 @@ sequenceDiagram
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
 1. **引数個数境界の検証および例外保護**:
-   - 引数が 0 個または 9 個以上指定された場合（`ValidateParamRange(1, 8)` 違反）は、`_log.LogError` に記録し `SetErrorAndHalt` により異常電文の送出を遮断します。送信処理中に予期せぬ例外が発生した場合は `_log.LogCritical` に記録し `SetErrorAndHalt(-1, ex.Message)` で安全に停止します。
+   - 引数が 0 個または 13 個以上指定された場合（`ValidateParamRange(1, 12)` 違反）は、`_log.LogError` に記録し `SetErrorAndHalt` により異常電文の送出を遮断します。送信処理中に予期せぬ例外が発生した場合は `_log.LogCritical` に記録し `SetErrorAndHalt(-1, ex.Message)` で安全に停止します。
 2. **局番＋PC 番号の明示指定規約**:
    - `BuildFrameBody` は渡された各引数トークンをそのままトリム連結します。PC 番号 `"FF"` の自動補完は行われないため、電文本体の先頭が局番 2 桁＋PC 番号 2 桁（例: `"00FF"`）となるよう明示指定してください。
 
@@ -124,4 +124,4 @@ sequenceDiagram
 | No | テストカテゴリ | テスト条件（入力値） | 期待される結果（出力値） | 検証の目的 / 観点 |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | 正常系 | `IsSimulationMode = true` 環境下で 3 引数 `"00"`, `"FFWR0"`, `"D001002"` を指定して実行 | `!param.HasError` かつ `param.SndData` が `'\u0005' + "00FFWR0D001002" + SQNSUM("00FFWR0D001002") + "\r\n"` と一致する | 形式 4（`ENQ`＋本体＋2 桁サムチェック＋`CR+LF`）電文構築および送信の検証 |
-| **2** | 異常系 | 引数 0 個の空 `TermSequence` を指定して `Func(null, invalidParam)` を実行 | `ValidateParamRange(1, 8)` により拒否され、`invalidParam.HasError == true` かつ `!invalidParam.IsCommandGo` となる | 必須引数欠落（0 個）時のバリデーション拒否および安全停止検証 |
+| **2** | 異常系 | 引数 0 個の空 `TermSequence` を指定して `Func(null, invalidParam)` を実行 | `ValidateParamRange(1, 12)` により拒否され、`invalidParam.HasError == true` かつ `!invalidParam.IsCommandGo` となる | 必須引数欠落（0 個）時のバリデーション拒否および安全停止検証 |

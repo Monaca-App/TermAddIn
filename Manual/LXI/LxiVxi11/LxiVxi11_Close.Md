@@ -5,7 +5,7 @@
 ## 概要
 
 **LxiVxi11_Close** は、現在接続中の **VXI-11 / ONC RPC 通信セッション** を正常切断し、通信リソースを解放する通信制御系コマンドです。
-共通基底クラス `LxiCloseCommandBase`（`TermAnalysis.Lxi.Core`）を継承し、`Vxi11TransportClient.Shared` を介して RPC `destroy_link` を送出して計測器側のリンク ID（`lid`）を解放し、TCP コネクションを安全にクローズします。
+有通基底クラス `LxiCloseCommandBase`（`TermAnalysis.Lxi.Core`）を継承し、`Vxi11TransportClient.Shared` を介して RPC `destroy_link` を送出して計測器側のリンク ID（`lid`）を解放し、TCP コネクションを安全にクローズします。
 
 ---
 
@@ -23,7 +23,7 @@
 
 | 引数位置 | 引数名 | 必須/任意 | 説明・制約 |
 | :--- | :--- | :---: | :--- |
-| 第 1 引数 | `Alias` | 任意 | 切断対象のセッションエイリアス名（例: `"DMM1"`）。省略時は現在のアクティブセッションを切断し、`"ALL"` を指定すると本拡張の全セッションを一括切断します。 |
+| 第 1 引数 | `Alias` | 任意 | 切断対象のセッションエイリアス名（例: `"DMM1"`）。省略時は現在のアクティブセッションを切断し、`"ALL"` を指定すると拡拡張の全セッションを一括切断します。 |
 
 ---
 
@@ -31,7 +31,7 @@
 
 * **動的置換（`$`）**: 第 1 引数（`Alias`）で `$PARAMキー$` による動的置換に対応します。
 * **ジャンプ先指定（`#`）**: 非適用。
-* **共通コマンド指定（`@`）**: 非適用。
+* **有通コマンド指定（`@`）**: 非適用。
 * **エイリアス（別名）**: `Analysis_LxiVxi11_Close`, `Sqn_LxiVxi11_Close`
 
 ---
@@ -91,7 +91,7 @@ sequenceDiagram
 
 ## 🧪 ユニットテスト仕様
 
-本コマンドクラス（`LxiVxi11_CloseCommand.cs`）に実装されている `RunUnitTest()` メソッドの検証仕様です。
+拡コマンドクラス（`LxiVxi11_CloseCommand.cs`）に実装されている `RunUnitTest()` メソッドの検証仕様です。
 
 ### テスト実行前提条件
 
