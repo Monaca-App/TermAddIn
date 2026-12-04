@@ -16,7 +16,7 @@
   </defs>
 
   <rect x="0" y="0" width="880" height="510" fill="#F8FAFC" rx="10" />
-  <text x="24" y="25" class="ui" font-size="13.5" font-weight="700" fill="#0F172A">図 4-6 : [KEYENCE] KEYENCE KV 上位リンク 仮想 PLC タブ画面（TermAnalysis.Keyence.dll 内蔵 : UcSlaveKeyence）</text>
+  <text x="24" y="25" class="ui" font-size="13.5" font-weight="700" fill="#0F172A">図 4-6 : [KEYENCE] KEYENCE KV 上位リンク 仮想 PLC タブ画面（TermAnalysis.Keyence.dll 内蔵 : ucSlaveKeyence）</text>
 
   <!-- ライセンスバッジ -->
   <rect x="632" y="9" width="224" height="22" rx="11" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1" />
@@ -48,7 +48,7 @@
 
   <!-- 上部タイトルバー -->
   <rect x="38" y="80" width="804" height="38" rx="5" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2" />
-  <text x="54" y="104" class="ui" font-size="11.5" font-weight="700" fill="#1E3A8A">キーエンス KEYENCE KV 上位リンク</text>
+  <text x="54" y="104" class="ui" font-size="11.5" font-weight="700" fill="#1E3A8A">キーエンス KEYENCE KV シリーズ 上位リンク</text>
 
   <rect x="594" y="85" width="236" height="28" rx="4" fill="#1D4ED8" />
   <text x="712" y="103" class="ui" font-size="10.3" font-weight="700" fill="#FFFFFF" text-anchor="middle">仮想メモリ監視を開く (DM/EM/W/MR/R)</text>
@@ -57,64 +57,71 @@
   <rect x="38" y="128" width="804" height="124" class="grp" />
   <text x="52" y="149" class="grp-hdr">① 上位リンク通信セッション（CR/CQ）・応答デリミタ・模擬 CPU 機種設定</text>
 
-  <text x="52" y="177" class="lbl">セッション:</text>
-  <circle cx="144" cy="173" r="6.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6" />
-  <circle cx="144" cy="173" r="3.5" fill="#2563EB" />
-  <text x="156" y="177" class="ui" font-size="10.8" font-weight="700" fill="#1D4ED8">Ethernet 直接受理 (CR省略可)</text>
+  <text x="52" y="177" class="lbl">セッション管理:</text>
+  <circle cx="158" cy="173" r="6.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6" />
+  <circle cx="158" cy="173" r="3.5" fill="#2563EB" />
+  <text x="170" y="177" class="ui" font-size="10.8" font-weight="700" fill="#1D4ED8">Ethernet 直接受理 (CR省略可・CR-&gt;CC / CQ-&gt;CF 応答対応)</text>
 
-  <circle cx="436" cy="173" r="6.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4" />
-  <text x="448" y="177" class="ui" font-size="10.8" fill="#334155">シリアル厳格モード (CR受信まで拒否)</text>
+  <circle cx="518" cy="173" r="6.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4" />
+  <text x="530" y="177" class="ui" font-size="10.8" fill="#334155">シリアル厳格モード (CR 受信まで E0/無応答)</text>
 
-  <text x="52" y="210" class="lbl">応答改行:</text>
-  <rect x="136" y="193" width="128" height="24" class="inp" />
-  <text x="200" y="209" class="mono" font-size="11.2" font-weight="700" fill="#0F172A" text-anchor="middle">CRLF (\r\n) ▼</text>
+  <text x="52" y="210" class="lbl">応答改行コード:</text>
+  <rect x="148" y="193" width="106" height="24" class="inp" />
+  <text x="201" y="209" class="mono" font-size="11.2" font-weight="700" fill="#0F172A" text-anchor="middle">CRLF (\r\n)</text>
 
-  <text x="286" y="210" class="lbl">既定形式:</text>
-  <rect x="358" y="193" width="144" height="24" class="inp" />
-  <text x="430" y="209" class="mono" font-size="11.2" font-weight="700" fill="#0F172A" text-anchor="middle">.U ▼</text>
+  <text x="272" y="210" class="lbl">既定データ形式:</text>
+  <rect x="368" y="193" width="112" height="24" class="inp" />
+  <text x="424" y="209" class="mono" font-size="11.2" font-weight="700" fill="#0F172A" text-anchor="middle">.U (16bit無符号)</text>
 
-  <text x="524" y="210" class="lbl">機種(?K):</text>
-  <rect x="596" y="193" width="96" height="24" class="inp" />
-  <text x="644" y="209" class="mono" font-size="11.2" font-weight="700" fill="#0F172A" text-anchor="middle">57</text>
+  <text x="498" y="210" class="lbl">機種コード (?K応答):</text>
+  <rect x="622" y="193" width="124" height="24" class="inp" />
+  <text x="684" y="209" class="mono" font-size="11.2" font-weight="700" fill="#0F172A" text-anchor="middle">57 (KV-8000)</text>
 
-  <text x="52" y="241" class="lbl">運転状態(?M):</text>
-  <rect x="148" y="224" width="146" height="24" class="inp" />
-  <text x="221" y="240" class="mono" font-size="11" fill="#0F172A" text-anchor="middle">1: RUN ▼</text>
+  <rect x="52" y="228" width="14" height="14" rx="2" fill="#2563EB" />
+  <path d="M 55 235 L 58 238 L 63 231" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
+  <text x="72" y="240" class="ui" font-size="10.8" fill="#1E293B">サフィックス (.U / .S / .D / .L / .H) およびワード内ビット指定 (DM10.05 等) を自動解釈</text>
+
+  <text x="556" y="240" class="lbl">運転状態 (?M応答):</text>
+  <rect x="668" y="224" width="108" height="22" class="inp" />
+  <text x="722" y="239" class="mono" font-size="11" fill="#0F172A" text-anchor="middle">1 (RUNモード)</text>
 
   <!-- ② 対応 KV 上位リンクコマンド設定 -->
   <rect x="38" y="262" width="804" height="90" class="grp" />
-  <text x="52" y="283" class="grp-hdr">② 対応 KV 上位リンクコマンド許可設定</text>
+  <text x="52" y="283" class="grp-hdr">② 対応 KV 上位リンクコマンド許可設定（KvUpperLinkEngine / KvDeviceParser 共用）</text>
 
   <g transform="translate(52, 296)">
     <rect x="0" y="0" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 3 7 L 6 10 L 11 3" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
-    <text x="20" y="12" class="mono" font-size="10.8" fill="#0F172A">RD / RDS: Read Device</text>
+    <text x="20" y="12" class="mono" font-size="10.8" fill="#0F172A">RD / RDS: 単一・連続デバイス読出</text>
 
-    <rect x="272" y="0" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 275 7 L 278 10 L 283 3" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
-    <text x="292" y="12" class="mono" font-size="10.8" fill="#0F172A">WR / WRS: Write Device</text>
+    <rect x="284" y="0" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 287 7 L 290 10 L 295 3" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
+    <text x="304" y="12" class="mono" font-size="10.8" fill="#0F172A">WR / WRS: 単一・連続デバイス書込</text>
 
-    <rect x="544" y="0" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 547 7 L 550 10 L 555 3" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
-    <text x="564" y="12" class="mono" font-size="10.8" fill="#0F172A">?K / ?M / ?E: Status Query</text>
+    <rect x="568" y="0" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 571 7 L 574 10 L 579 3" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
+    <text x="588" y="12" class="mono" font-size="10.8" fill="#0F172A">?K / ?M / ?E: 状態問合せ</text>
 
     <rect x="0" y="28" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 3 35 L 6 38 L 11 31" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
-    <text x="20" y="40" class="mono" font-size="10.8" fill="#0F172A">ST / RS / STS / RSS: Bit Force</text>
+    <text x="20" y="40" class="mono" font-size="10.8" fill="#0F172A">ST / RS / STS / RSS: ビット強制セット・リセット</text>
 
-    <rect x="272" y="28" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 275 35 L 278 38 L 283 31" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
-    <text x="292" y="40" class="mono" font-size="10.8" fill="#0F172A">M0 / M1: Mode Switch</text>
+    <rect x="284" y="28" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 287 35 L 290 38 L 295 31" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
+    <text x="304" y="40" class="mono" font-size="10.8" fill="#0F172A">M0 / M1: PROGRAM・RUN モード切替</text>
+
+    <rect x="568" y="28" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 571 35 L 574 38 L 579 31" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
+    <text x="588" y="40" class="ui" font-size="10.8" fill="#0F172A">16進番地 (W/B/VB) 対応</text>
   </g>
 
   <!-- ③ 上位リンク エラーコード (E0〜E6) 異常模擬 -->
   <rect x="38" y="362" width="804" height="110" rx="5" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2" />
   <text x="52" y="383" class="ui" font-size="11.5" font-weight="700" fill="#92400E">③ KV 上位リンク エラー応答コード（E0〜E6）異常模擬設定</text>
 
-  <text x="52" y="413" class="lbl">エラー指定:</text>
-  <rect x="132" y="396" width="388" height="25" fill="#FFFFFF" stroke="#D97706" stroke-width="1.2" rx="3" />
-  <text x="142" y="413" class="ui" font-size="11" font-weight="700" fill="#0F172A">正常応答（データ読出値 / OK / CC / CF 返却） ▼</text>
+  <text x="52" y="413" class="lbl">エラー応答指定:</text>
+  <rect x="148" y="396" width="384" height="25" fill="#FFFFFF" stroke="#D97706" stroke-width="1.2" rx="3" />
+  <text x="158" y="413" class="ui" font-size="11" font-weight="700" fill="#0F172A">正常応答（データ読出値 / OK / CC / CF 返却） ▼</text>
 
-  <text x="536" y="413" class="lbl">発動条件:</text>
-  <rect x="600" y="396" width="224" height="25" class="inp" />
-  <text x="610" y="413" class="ui" font-size="10.8" fill="#334155">5回に1回発動 (EveryN=5) ▼</text>
+  <text x="548" y="413" class="lbl">発動条件:</text>
+  <rect x="612" y="396" width="212" height="25" class="inp" />
+  <text x="622" y="413" class="ui" font-size="10.8" fill="#334155">常時 / N回周期 / 確率指定 ▼</text>
 
   <text x="52" y="445" class="sub">選択可能なエラー応答 :  E0 (デバイス番号異常) / E1 (コマンド異常) / E2 (プログラム未登録) / E4 (書込禁止) / E5 (本体エラー) / E6 (コメント無)</text>
-  <text x="52" y="463" class="mono" font-size="10" fill="#64748B">実装配置: Apr/Term/ExtAnalysis/TermAnalysis.Keyence/Simulation/UcSlaveKeyence.cs (KeyenceKvSlaveTab : IProtocolSlaveTab)</text>
+  <text x="52" y="463" class="mono" font-size="10" fill="#64748B">実装配置: Apr/Term/ExtAnalysis/TermAnalysis.Keyence/Simulation/ucSlaveKeyence.cs (KeyenceKvSlaveTab : IProtocolSlaveTab)</text>
 </svg>
 

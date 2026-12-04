@@ -16,7 +16,7 @@
   </defs>
 
   <rect x="0" y="0" width="880" height="510" fill="#F8FAFC" rx="10" />
-  <text x="24" y="25" class="ui" font-size="13.5" font-weight="700" fill="#0F172A">図 4-3 : [MC 3E] MELSEC MCプロトコル仮想 PLC タブ画面（TermAnalysis.MelcoMC.dll 内蔵 : UcSlaveMelcoMC）</text>
+  <text x="24" y="25" class="ui" font-size="13.5" font-weight="700" fill="#0F172A">図 4-3 : [MC 3E] MELSEC MCプロトコル仮想 PLC タブ画面（TermAnalysis.MelcoMC.dll 内蔵 : ucSlaveMelcoMC）</text>
 
   <!-- ライセンスバッジ -->
   <rect x="634" y="9" width="222" height="22" rx="11" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1" />
@@ -94,26 +94,26 @@
 
   <!-- ② 対応コマンド・サブコマンド設定 -->
   <rect x="38" y="262" width="804" height="90" class="grp" />
-  <text x="52" y="283" class="grp-hdr">② 対応 MC コマンド・サブコマンド許可設定</text>
+  <text x="52" y="283" class="grp-hdr">② 対応 MC コマンド・サブコマンド許可設定（Mc3EFrameEngine / McDeviceParser 共用）</text>
 
   <g transform="translate(52, 296)">
     <rect x="0" y="0" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 3 7 L 6 10 L 11 3" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
-    <text x="20" y="12" class="mono" font-size="10.8" fill="#0F172A">0401: Batch Read (Word/Bit)</text>
+    <text x="20" y="12" class="mono" font-size="10.8" fill="#0F172A">0401: 一括読出 (Word:0000 / Bit:0001)</text>
 
-    <rect x="284" y="0" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 287 7 L 290 10 L 295 3" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
-    <text x="304" y="12" class="mono" font-size="10.8" fill="#0F172A">1401: Batch Write (Word/Bit)</text>
+    <rect x="292" y="0" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 295 7 L 298 10 L 303 3" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
+    <text x="312" y="12" class="mono" font-size="10.8" fill="#0F172A">1401: 一括書込 (Word:0000 / Bit:0001)</text>
 
-    <rect x="576" y="0" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 579 7 L 582 10 L 587 3" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
-    <text x="596" y="12" class="mono" font-size="10.8" fill="#0F172A">0619: Loopback</text>
+    <rect x="584" y="0" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 587 7 L 590 10 L 595 3" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
+    <text x="604" y="12" class="mono" font-size="10.8" fill="#0F172A">0619: 折返しテスト</text>
 
     <rect x="0" y="28" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 3 35 L 6 38 L 11 31" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
-    <text x="20" y="40" class="mono" font-size="10.8" fill="#0F172A">0403: Word Random Read</text>
+    <text x="20" y="40" class="mono" font-size="10.8" fill="#0F172A">0403: ワードランダム読出</text>
 
-    <rect x="284" y="28" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 287 35 L 290 38 L 295 31" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
-    <text x="304" y="40" class="mono" font-size="10.8" fill="#0F172A">0101: CPU Model Read</text>
+    <rect x="292" y="28" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 295 35 L 298 38 L 303 31" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
+    <text x="312" y="40" class="mono" font-size="10.8" fill="#0F172A">0101: CPU形名読出応答</text>
 
-    <rect x="576" y="28" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 579 35 L 582 38 L 587 31" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
-    <text x="596" y="40" class="ui" font-size="10.8" fill="#0F172A">RUN中書込を許可</text>
+    <rect x="584" y="28" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 587 35 L 590 38 L 595 31" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
+    <text x="604" y="40" class="ui" font-size="10.8" fill="#0F172A">RUN中書込を許可</text>
   </g>
 
   <!-- ③ MC 異常終了コード (EndCode) 模擬 -->
@@ -128,7 +128,7 @@
   <rect x="612" y="396" width="212" height="25" class="inp" />
   <text x="622" y="413" class="ui" font-size="10.8" fill="#334155">常時 / N回周期 / 確率指定 ▼</text>
 
-  <text x="52" y="445" class="sub">選択可能な異常終了コード :  C051 (点数範囲外) / C059 (コマンド誤り) / C05B (デバイス指定誤り) / C05F (実行不可)</text>
-  <text x="52" y="463" class="mono" font-size="10" fill="#64748B">実装配置: Apr/Term/ExtAnalysis/TermAnalysis.MelcoMC/Simulation/UcSlaveMelcoMC.cs (MelcoMc3ESlaveTab : IProtocolSlaveTab)</text>
+  <text x="52" y="445" class="sub">選択可能な異常終了コード :  C051 (点数範囲外) / C059 (コマンド誤り) / C05B (デバイス指定誤り) / C05F (実行不可) / 任意 HEX 4桁</text>
+  <text x="52" y="463" class="mono" font-size="10" fill="#64748B">実装配置: Apr/Term/ExtAnalysis/TermAnalysis.MelcoMC/Simulation/ucSlaveMelcoMC.cs (MelcoMc3ESlaveTab : IProtocolSlaveTab)</text>
 </svg>
 

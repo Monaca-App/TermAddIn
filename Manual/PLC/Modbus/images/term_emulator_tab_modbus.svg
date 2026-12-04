@@ -16,7 +16,7 @@
   </defs>
 
   <rect x="0" y="0" width="880" height="510" fill="#F8FAFC" rx="10" />
-  <text x="24" y="25" class="ui" font-size="13.5" font-weight="700" fill="#0F172A">図 4-1 : [Modbus] 仮想スレーブ専用タブ画面（TermAnalysis.Modbus.dll 内蔵 : UcSlaveModbus）</text>
+  <text x="24" y="25" class="ui" font-size="13.5" font-weight="700" fill="#0F172A">図 4-1 : [Modbus] 仮想スレーブ専用タブ画面（TermAnalysis.Modbus.dll 内蔵 : ucSlaveModbus）</text>
 
   <!-- DLL 出自 ＆ ライセンスバッジ -->
   <rect x="640" y="9" width="216" height="22" rx="11" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1" />
@@ -57,19 +57,19 @@
   <rect x="38" y="128" width="804" height="122" class="grp" />
   <text x="52" y="149" class="grp-hdr">① フレーミング方式・スレーブ局番 (Unit ID)・ワード順序設定</text>
 
-  <text x="52" y="177" class="lbl">伝送形式:</text>
-  <circle cx="132" cy="173" r="6.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4" />
-  <text x="144" y="177" class="ui" font-size="11" fill="#334155">Modbus TCP</text>
+  <text x="52" y="177" class="lbl">伝送フレーミング:</text>
+  <circle cx="164" cy="173" r="6.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6" />
+  <circle cx="164" cy="173" r="3.5" fill="#2563EB" />
+  <text x="176" y="177" class="ui" font-size="11" font-weight="700" fill="#1D4ED8">Modbus TCP (MBAP)</text>
 
-  <circle cx="268" cy="173" r="6.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4" />
-  <text x="280" y="177" class="ui" font-size="11" fill="#334155">Modbus RTU</text>
+  <circle cx="314" cy="173" r="6.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4" />
+  <text x="326" y="177" class="ui" font-size="11" fill="#334155">Modbus RTU (CRC-16)</text>
 
-  <circle cx="404" cy="173" r="6.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4" />
-  <text x="416" y="177" class="ui" font-size="11" fill="#334155">Modbus ASCII</text>
+  <circle cx="468" cy="173" r="6.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4" />
+  <text x="480" y="177" class="ui" font-size="11" fill="#334155">Modbus ASCII (:〜CRLF + LRC)</text>
 
-  <circle cx="556" cy="173" r="6.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6" />
-  <circle cx="556" cy="173" r="3.5" fill="#2563EB" />
-  <text x="568" y="177" class="ui" font-size="11" font-weight="700" fill="#1D4ED8">自動判別</text>
+  <circle cx="666" cy="173" r="6.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4" />
+  <text x="678" y="177" class="ui" font-size="11" fill="#334155">RTU/ASCII 自動判別</text>
 
   <text x="52" y="210" class="lbl">Unit ID (局番):</text>
   <rect x="154" y="193" width="66" height="25" class="inp" />
@@ -125,22 +125,17 @@
 
   <!-- ③ Modbus 例外応答（Exception Code）模擬注入 -->
   <rect x="38" y="362" width="804" height="110" rx="5" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2" />
-  <text x="52" y="383" class="ui" font-size="11.5" font-weight="700" fill="#92400E">③ Modbus 例外応答フレーム（Exception Code: FC | 0x80）模擬注入</text>
+  <text x="52" y="383" class="ui" font-size="11.5" font-weight="700" fill="#92400E">③ Modbus 例外応答フレーム（Exception Code: FC | 0x80）模擬注入設定</text>
 
-  <text x="52" y="413" class="lbl">応答種別:</text>
-  <rect x="118" y="396" width="320" height="25" fill="#FFFFFF" stroke="#D97706" stroke-width="1.2" rx="3" />
-  <text x="128" y="413" class="ui" font-size="11" font-weight="700" fill="#0F172A">00: 通常応答（仮想メモリ読み書き） ▼</text>
+  <text x="52" y="413" class="lbl">応答モード:</text>
+  <rect x="134" y="396" width="350" height="25" fill="#FFFFFF" stroke="#D97706" stroke-width="1.2" rx="3" />
+  <text x="144" y="413" class="ui" font-size="11" font-weight="700" fill="#0F172A">00: 通常応答（VirtualDeviceMemoryStore 読み書き） ▼</text>
 
-  <text x="454" y="413" class="lbl">発動条件:</text>
-  <rect x="518" y="396" width="212" height="25" class="inp" />
-  <text x="528" y="413" class="ui" font-size="10.8" fill="#334155">N回に1回発動 (EveryN) ▼</text>
-
-  <rect x="742" y="396" width="82" height="25" class="inp" />
-  <text x="774" y="413" class="mono" font-size="11.2" font-weight="700" fill="#0F172A" text-anchor="middle">5</text>
-  <text x="812" y="407" class="ui" font-size="8" fill="#64748B" text-anchor="middle">▲</text>
-  <text x="812" y="417" class="ui" font-size="8" fill="#64748B" text-anchor="middle">▼</text>
+  <text x="504" y="413" class="lbl">発動条件:</text>
+  <rect x="568" y="396" width="256" height="25" class="inp" />
+  <text x="578" y="413" class="ui" font-size="10.8" fill="#334155">5回に1回 (EveryN=5) で例外返却 ▼</text>
 
   <text x="52" y="445" class="sub">選択可能な Exception Code :  01 (Illegal Function) / 02 (Illegal Data Address) / 03 (Illegal Data Value) / 04 (Device Failure) / 06 (Device Busy)</text>
-  <text x="52" y="463" class="mono" font-size="10" fill="#64748B">実装配置: Apr/Term/ExtAnalysis/TermAnalysis.Modbus/Simulation/UcSlaveModbus.cs (ModbusSlaveTab : IProtocolSlaveTab)</text>
+  <text x="52" y="463" class="mono" font-size="10" fill="#64748B">実装配置: Apr/Term/ExtAnalysis/TermAnalysis.Modbus/Simulation/ucSlaveModbus.cs (ModbusSlaveTab : IProtocolSlaveTab)</text>
 </svg>
 

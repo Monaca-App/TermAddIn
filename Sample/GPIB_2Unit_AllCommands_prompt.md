@@ -1,4 +1,4 @@
-# GPIB 2台構成・全27コマンド網羅 総合サンプル AI自動生成指示書 (GPIB_2Unit_AllCommands.csv)
+﻿# GPIB 2台構成・全27コマンド網羅 総合サンプル AI自動生成指示書 (GPIB_2Unit_AllCommands.csv)
 
 > **生成AI**: Antigravity (Gemini 3.1 Pro)
 

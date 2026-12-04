@@ -1,5 +1,10 @@
 ﻿# Excelアドイン取扱説明書 (User Manual)
 
+👉 [← TermAddIn 製品トップに戻る](../README.md)  
+👉 [← Apr マニュアル総合目次に戻る](../README.md)
+
+---
+
 本ドキュメントは、Excel 上からシリアル機器（RS-232C / UART）、ネットワーク機器（Telnet）、産業用 Modbus 機器、三菱電機 MELSEC・オムロン SYSMAC・キーエンス KV シーケンサ、ならびに LAN（LXI 規格）6 拡張（`LxiRaw` / `LxiVxi11` / `LxiHiSlip` / `LxiEvent` / `LxiSync` / `LxiMulti`）のテストシーケンスを構築・実行するための **Excel アドイン（TermAddIn）** の総合取扱説明書です。リボン機能、4 列制御ブロックと 3 種実行ボタン（単体・`Step`・`Start`）、Excel エクステンション順序制御、設定ファイル（`Setting.xml`）、除外キャッシュ機構、32bit / 64bit 動作環境、および関連マクロコマンドリファレンスを本書 1 冊に統合して解説します。
 
 ---
