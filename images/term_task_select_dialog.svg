@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 195" font-family="Yu Gothic UI, Meiryo, sans-serif">
+  <rect x="8" y="8" width="424" height="179" rx="8" fill="#F3F5F8" stroke="#64748B" stroke-width="1.5"/>
+  <rect x="8" y="8" width="424" height="32" rx="8" fill="#0F4C81"/>
+  <rect x="8" y="28" width="424" height="12" fill="#0F4C81"/>
+  <text x="22" y="29" fill="#FFFFFF" font-size="13" font-weight="bold">タスク番号の選択 (TaskSelectDialog)</text>
+  <text x="414" y="29" fill="#CBD5E1" font-size="13" text-anchor="end">×</text>
+
+  <text x="28" y="70" fill="#1E293B" font-size="12">対象のタスク番号 (P1～P10) を選択してください:</text>
+  <rect x="28" y="84" width="384" height="30" rx="4" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="40" y="104" fill="#0F172A" font-size="12.5" font-weight="bold">タスク P1  (COM / Term-1)</text>
+  <text x="398" y="104" fill="#64748B" font-size="11" text-anchor="end">▼</text>
+
+  <rect x="236" y="136" width="82" height="30" rx="4" fill="#2563EB"/>
+  <text x="277" y="156" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle">OK</text>
+  <rect x="330" y="136" width="82" height="30" rx="4" fill="#E2E8F0" stroke="#94A3B8"/>
+  <text x="371" y="156" fill="#1E293B" font-size="12" text-anchor="middle">キャンセル</text>
+</svg>
