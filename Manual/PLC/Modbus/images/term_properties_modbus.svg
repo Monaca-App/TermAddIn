@@ -176,13 +176,13 @@
     <text x="154" y="268" class="ui" font-size="10.5" fill="#334155">接続TO(ms):</text>
     <rect x="224" y="253" width="64" height="22" class="input-box" />
     <text x="232" y="268" class="mono" font-size="11" fill="#0F172A">3000</text>
-    <text x="296" y="268" class="ui" font-size="10.5" fill="#334155">受信TO:</text>
-    <rect x="348" y="253" width="68" height="22" class="input-box" />
-    <text x="356" y="268" class="mono" font-size="11" fill="#0F172A">3000</text>
 
-    <text x="154" y="302" class="ui" font-size="10.5" fill="#334155">送信TO(ms):</text>
+    <text x="154" y="302" class="ui" font-size="10.5" fill="#334155">受信TO(ms):</text>
     <rect x="224" y="287" width="64" height="22" class="input-box" />
     <text x="232" y="302" class="mono" font-size="11" fill="#0F172A">3000</text>
+    <text x="294" y="302" class="ui" font-size="10.2" fill="#334155">送信TO(ms):</text>
+    <rect x="354" y="287" width="62" height="22" class="input-box" />
+    <text x="362" y="302" class="mono" font-size="11" fill="#0F172A">3000</text>
 
     <!-- 右ペイン3: 設定概要 -->
     <rect x="144" y="340" width="282" height="58" class="grp-box" />

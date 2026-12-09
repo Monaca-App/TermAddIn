@@ -2,7 +2,8 @@
 
 ## 概要
 
-**Mc_Receive** は、`Mc_Send` 等により送信された要求電文に対するシーケンサからの **MC プロトコル 3E バイナリ応答フレームを受信し、終了コードを検証して応答データ部を抽出** する汎用受信用コマンドです。
+**Mc_Receive** は、`Mc_Send` 等により送信された要求電文に対するシーケンサからの **MC プロトコル 3E / 4E バイナリ応答フレームを自動判別して受信し、終了コードを検証して応答データ部を抽出** する汎用受信用コマンドです。
+内部の `Mc3EFrameEngine.TryParseBinary3EResponse` により、**4E バイナリ応答**（15 バイト以上・サブヘッダ `D4 00` ＋ シリアル番号 2B ＋ 予約 `00 00` 検出時は `TryParseBinary4EResponse` へ自動委譲）と **3E バイナリ応答**（11 バイト以上・サブヘッダ `D0 00`）を自動判別します。
 抽出したペイロードは、第 2 引数 `Format` の指定に従い 16 進ダンプ文字列（既定値 `"HEX"`）または 10 進ワード文字列（`"DEC"`）へ整形して `DestKey` に格納します。
 
 ---
@@ -62,8 +63,8 @@ COMMAND, "SAMPLE_MC_RECEIVE", "RAW_RES"
 
 ### 実行時の挙動・変数変化
 
-* **実行前の状態**: `Mc_Send` により要求フレームが送出され、変数プール（`PARAM`）に `"RAW_RES"` が定義されており、受信リングバッファまたは `RecData` に 3E 応答フレームが到着している状態。
-* **実行後の状態**: ステップ `030` で 3E サブヘッダ（`D0 00`）および終了コード（`0x0000`）が検証され、抽出されたデータペイロードが連続 16 進文字列（例: `"6400C800"`）として `"RAW_RES"` に格納されます。後続の `Judge` で非ゼロが確認されると回線を閉じて正常終了し、一致時は `#NG_PROC#` へ分岐してクローズ後にエラー終了します（※無応答や異常終了コード時はステップ `030` で即停止します）。
+* **実行前の状態**: `Mc_Send` により要求フレームが送出され、変数プール（`PARAM`）に `"RAW_RES"` が定義されており、受信リングバッファまたは `RecData` に 3E または 4E バイナリ応答フレームが到着している状態。
+* **実行後の状態**: ステップ `030` で `Mc3EFrameEngine.TryParseBinary3EResponse` により応答フレーム種別が自動判別され（4E: 15 バイト以上かつ `D4 00`＋シリアル 2B＋予約 `00 00` の場合は `TryParseBinary4EResponse` へ委譲、3E: 11 バイト以上かつ `D0 00`）、終了コード（`0x0000`）が検証されます。正常時は抽出されたデータペイロードが連続 16 進文字列（例: `"6400C800"`）として `"RAW_RES"` に格納されます。後続の `Judge` で非ゼロが確認されると回線を閉じて正常終了し、一致時は `#NG_PROC#` へ分岐してクローズ後にエラー終了します（※無応答や異常終了コード時はステップ `030` で即停止します）。
 
 ---
 
@@ -86,12 +87,12 @@ sequenceDiagram
         Cmd->>Buf: DestKey へ "ERROR_TIMEOUT" を格納
         Cmd-->>Driver: 受信失敗 (IsCommandGo = false)
     else 応答バイト列を取得した場合
-        Cmd->>Engine: TryParseBinary3EResponse(respBytes)
+        Cmd->>Engine: TryParseBinary3EResponse(respBytes) (3E: D0 00 / 4E: D4 00+予約00 00 自動判別)
         alt 終了コード正常 (endCode == 0x0000)
             Cmd->>Cmd: Format ("DEC" または HEX) に従いペイロード整形
             Cmd->>Buf: DestKey および RecData へ整形結果を格納
             Cmd-->>Driver: 正常完了 (IsCommandGo = true)
-        else 3E ヘッダ不正または異常終了コードの場合
+        else 3E/4E ヘッダ不正または異常終了コードの場合
             Cmd->>Buf: DestKey へエラー識別文字列を格納
             Cmd-->>Driver: 異常応答停止 (IsCommandGo = false)
         end
@@ -107,8 +108,8 @@ sequenceDiagram
 
 1. **引数範囲検証および例外防御**:
    - 引数が 0 個または 4 個以上の場合は `ValidateParamRange(1, 3)` により `_log.LogError` と `SetErrorAndHalt` で停止します。また、`RecData` 内の 16 進変換失敗などの例外発生時は `catch` 節で `_log.LogCritical` に記録し、`SetErrorAndHalt(-1, ex.Message)` で安全停止します。
-2. **無応答タイムアウトおよび 3E 異常終了コードの検出**:
-   - 受信バッファが空の場合は `DestKey` に `"ERROR_TIMEOUT"` を、フレーム長不足・サブヘッダ不一致・PLC 異常終了コード（非 `0x0000`）の場合は `"ERROR_LENGTH"` / `"ERROR_HEADER"` / `"ERROR_INCOMPLETE"` / `"ERROR_MC_XXXX"` を格納し、`param.IsCommandGo = false` として後続ステップへの進行を停止します。
+2. **無応答タイムアウトおよび 3E/4E 異常終了コードの検出**:
+   - 受信バッファが空の場合は `DestKey` に `"ERROR_TIMEOUT"` を、フレーム長不足（3E: 11B 未満 / 4E: 15B 未満）・サブヘッダ不一致（3E: `D0 00` / 4E: `D4 00`＋シリアル 2B＋予約 `00 00`）・応答データ長不足・PLC 異常終了コード（非 `0x0000`）の場合は `"ERROR_LENGTH"` / `"ERROR_HEADER"` / `"ERROR_INCOMPLETE"` / `"ERROR_MC_XXXX"` を格納し、`param.IsCommandGo = false` として後続ステップへの進行を停止します。
 
 ---
 

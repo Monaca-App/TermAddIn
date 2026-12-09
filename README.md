@@ -44,7 +44,7 @@
   * **[TCP/IP Telnet ソケット通信（`Telnet`）](https://github.com/Monaca-App/TermAddIn_Telnet)**: ネットワーク機器や産業用コントローラに対して IP アドレス・ポート番号指定でソケット接続し、NVT（IAC コマンド）自動ネゴシエーションやプロンプト待機を行えます。
   * **[Modbus 通信制御（`Modbus`）](https://github.com/Monaca-App/TermAddIn_Modbus)**: **Modbus RTU** 、 **Modbus ASCII** 、および **Modbus TCP** の全3モードに対応。CRC-16 / LRC チェックサムや MBAP ヘッダを自動生成・検証し、保持レジスタ（FC03）・入力レジスタ（FC04）の読出および単一・複数レジスタ書込をコマンド1行で実行できます。
   * **[三菱電機 MELSEC 計算機リンク（`Melco`）](https://github.com/Monaca-App/TermAddIn_Melco)**: 形式 1 〜 形式 5 の全プロトコルフレームを完全網羅。要求・応答フレーム送受信、ENQ / ACK / NAK 制御、サムチェック自動算出・照合に加え、直感的なデバイス名（D100, M0 等）でアクセス可能な高水準コマンド群を提供します。
-  * **[三菱電機 MELSEC MCプロトコル通信（`MelcoMC`）](https://github.com/Monaca-App/TermAddIn_MelcoMC)**: イーサネット経由の業界標準 **MC プロトコル（QnA 互換 3E フレーム・TCP/IP バイナリ交信）** に完全対応。シーケンサ CPU や Ethernet ユニット直結でワード・ビットデバイスの高速一括読出・書込を実行できます。
+  * **[三菱電機 MELSEC MCプロトコル通信（`MelcoMC`）](https://github.com/Monaca-App/TermAddIn_MelcoMC)**: イーサネット経由の業界標準 **MC プロトコル（QnA 互換 3E/4E フレーム・TCP/IP バイナリ交信）** に完全対応。シーケンサ CPU や Ethernet ユニット直結でワード・ビットデバイスの高速一括読出・書込を実行できます。
   * **[オムロン FINS / Sysmac 通信（`Omron`）](https://github.com/Monaca-App/TermAddIn_Omron)**: **FINS/UDP（ポート 9600）** 、 **FINS/TCP（自動ノード通知ハンドシェイク付き）** 、および **シリアル HostLink（FCS 自動計算）** の全3方式に対応。SYSMAC CS/CJ/CP/NJ/NX シリーズの各メモリエリア（DM, CIO, WR, HR, AR, EM 等）をコマンド1行で制御できます。
   * **[キーエンス KV 上位リンク通信（`Keyence`）](https://github.com/Monaca-App/TermAddIn_Keyence)**: **Ethernet TCP/UDP 上位リンク（標準ポート 8501）** および **RS-232C シリアル上位リンク（自動 `CR`/`CQ` 対応）** に対応。KV-8000〜KV-Nano の DM/EM/W/MR/R 等をデータ形式サフィックス（`.U`/`.S`/`.H`/`.D`/`.L`）付きで高速制御できます。
 * **公開中の LAN（LXI 規格）計測器制御エクステンション群（6 種・選択購入方式）**:
@@ -95,7 +95,7 @@
 
 ### 12. ドライバ不要の仮想通信中継 ＆ 仮想デバイス・PLC エミュレータ連携（`c2c` / `TermEmulator` 対応）
 * 実機のシリアル機器や RS-232C / RS-485 変換ケーブルが手元にない環境でも、公式無償コンパニオンツール **[c2c](https://github.com/Monaca-App/c2c)** を起動するだけで、カーネルドライバの導入や管理者権限なしに仮想 COM ポートペア（例: `COM10` ⇔ `COM11`、8ピン仮想結線対応）や Ethernet 中継を利用できます。
-* さらに総合エミュレータ **[TermEmulator](https://github.com/Monaca-App/TermEmulator)** を併用すれば、SCPI 計測器や 12 種プロトコル（PLC / Telnet 6 種：Modbus / MELSEC 計算機リンク / MELSEC MC 3E / Telnet / OMRON FINS・HostLink / KEYENCE KV ＋ LXI 6 種：LxiRaw / LxiVxi11 / LxiHiSlip / LxiEvent / LxiSync / LxiMulti）の仮想スレーブ自動応答、共有デバイスメモリ監視、通信ログからの自動モック再現、および遅延・無応答などの異常系テストまで PC 1 台で実行できます（お持ちの `TermAddIn_*.License` をそのまま相互共用可能）。
+* さらに総合エミュレータ **[TermEmulator](https://github.com/Monaca-App/TermEmulator)** を併用すれば、SCPI 計測器や 12 種プロトコル（PLC / Telnet 6 種：Modbus / MELSEC 計算機リンク / MELSEC MC 3E/4E / Telnet / OMRON FINS・HostLink / KEYENCE KV ＋ LXI 6 種：LxiRaw / LxiVxi11 / LxiHiSlip / LxiEvent / LxiSync / LxiMulti）の仮想スレーブ自動応答、共有デバイスメモリ監視、通信ログからの自動モック再現、および遅延・無応答などの異常系テストまで PC 1 台で実行できます（お持ちの `TermAddIn_*.License` をそのまま相互共用可能）。
 
 ---
 
@@ -114,7 +114,7 @@
 | 相対位置 | 項目 | 役割・動作 |
 | :---: | :--- | :--- |
 | **先頭セル（基準）** | **Label (実行ボタン)** | クリックすることで、その行に記述されたコマンドを単発実行します。 |
-| **+1列** | **Wait (待機時間)** | コマンド実行前のウェイト時間（ミリ秒）を指定します。機器の応答安定待ちに利用します。 |
+| **+1列** | **Wait (待機時間)** | コマンド実行後（事後）のウェイト時間（ミリ秒）を指定します。機器の応答安定待ちに利用します。 |
 | **+2列** | **Command (コマンド)** | 実行対象の制御コマンド名（マクロ定義名または通信コマンド）を指定します。 |
 | **+3列** | **Result (結果出力)** | 機器から返却されたレスポンスやレジスタ読出値の出力先（セル番地または名前定義）を指定します。 |
 | **+4列以降** | **Parameter (パラメータ)** | コマンドに渡す設定値（送信電文、レジスタアドレス、点数等）を入力・選択します。 |
@@ -192,7 +192,7 @@ Excel リボンメニューの **「ツール起動 (`ToolOpen`)」** ボタン�
 | **[Telnet ソケット通信（`Telnet`）](https://github.com/Monaca-App/TermAddIn_Telnet)** | **◯ 完全動作** | **◯ 完全動作** | OS 標準の TCP/IP ソケットを介して 32bit / 64bit 問わず完全動作します。 |
 | **[Modbus 通信（`Modbus`）](https://github.com/Monaca-App/TermAddIn_Modbus)** | **◯ 完全動作** | **◯ 完全動作** | Modbus RTU / ASCII（物理 COM・[c2c](https://github.com/Monaca-App/c2c) 仮想 COM）および TCP の全モードで完全動作します。 |
 | **[MELSEC 計算機リンク（`Melco`）](https://github.com/Monaca-App/TermAddIn_Melco)** | **◯ 完全動作** | **◯ 完全動作** | 形式 1 〜 形式 5 ともに物理 COM・[c2c](https://github.com/Monaca-App/c2c) 仮想 COM 上で完全動作します。 |
-| **[MELSEC MCプロトコル（`MelcoMC`）](https://github.com/Monaca-App/TermAddIn_MelcoMC)** | **◯ 完全動作** | **◯ 完全動作** | MC プロトコル QnA 互換 3E フレーム（TCP/IP バイナリ交信）にて 32bit / 64bit 問わず完全動作します。 |
+| **[MELSEC MCプロトコル（`MelcoMC`）](https://github.com/Monaca-App/TermAddIn_MelcoMC)** | **◯ 完全動作** | **◯ 完全動作** | MC プロトコル QnA 互換 3E/4E フレーム（TCP/IP バイナリ交信）にて 32bit / 64bit 問わず完全動作します。 |
 | **[OMRON FINS / Sysmac（`Omron`）](https://github.com/Monaca-App/TermAddIn_Omron)** | **◯ 完全動作** | **◯ 完全動作** | FINS/UDP・FINS/TCP およびシリアル HostLink（物理 COM・[c2c](https://github.com/Monaca-App/c2c) 仮想 COM）ともに完全動作します。 |
 | **[KEYENCE KV 上位リンク（`Keyence`）](https://github.com/Monaca-App/TermAddIn_Keyence)** | **◯ 完全動作** | **◯ 完全動作** | Ethernet TCP/UDP（Port 8501）および RS-232C シリアル上位リンクともに完全動作します。 |
 | **LXI 基本通信 3 拡張（[`LxiRaw`](https://github.com/Monaca-App/TermAddIn_LxiRaw) / [`LxiVxi11`](https://github.com/Monaca-App/TermAddIn_LxiVxi11) / [`LxiHiSlip`](https://github.com/Monaca-App/TermAddIn_LxiHiSlip)）** | **◯ 完全動作** | **◯ 完全動作** | VISA レス Pure C# 実装。IPv4 / IPv6 デュアルスタックおよび TLS 2.0 に対応し 32bit / 64bit 問わず完全動作します。 |
@@ -268,9 +268,9 @@ Excel リボンメニューの **「ツール起動 (`ToolOpen`)」** ボタン�
 
 ### アンインストール手順
 * Windows の「設定」>「アプリ」>「インストールされているアプリ」（または「コントロールパネル」の「プログラムと機能」）を開き、一覧から不要になったコンポーネントをアンインストールしてください。
-  1. 通信プロトコル拡張一括パック（ **`Monaca TermAnalysis.All`** ）または各通信プロトコル個別拡張（ **`TermAnalysis.*.Setup`** ）
-  2. **`TermAddIn.Setup`** （Excel アドインの登録解除・削除）
-  3. **`Term.Setup`** （Term 本体アプリ・共通基盤の削除）
+  1. 通信プロトコル拡張一括パック（ **`Monaca TermAnalysis.All`** ）または各通信プロトコル個別拡張（ **`Monaca TermAnalysis.<Ext>`** ）
+  2. **`Monaca TermAddIn`** （Excel アドインの登録解除・削除）
+  3. **`Monaca Term`** （Term 本体アプリ・共通基盤の削除）
 * ※ 他の Monaca アプリ工房製品（`GPIB` / `GpibAddIn` / `c2c` / `TermEmulator` 等）を併用している場合、共通基盤（`Monaca Common`）の共有ファイルは Windows Installer の参照カウント機能により自動的に保護されます。
 
 ---
@@ -280,12 +280,11 @@ Excel リボンメニューの **「ツール起動 (`ToolOpen`)」** ボタン�
 > [!TIP]
 > **サンプルスクリプトおよび実機なし折り返し・仮想機器テストで確認する場合**  
 > * 各通信プロトコル拡張のインストーラーを実行すると、全 13 通信プロトコル拡張の動作確認用サンプル一式（マクロスクリプト `.csv`・AIプロンプト `*_prompt.md`・実行用 Excel ワークブック `.xlsx`・仮想機器プロファイル `.temu.xml` 等。例: [COM シリアル通信 `Comm`](https://github.com/Monaca-App/TermAddIn_Comm) の `Comm.csv`、[Telnet 通信 `Telnet`](https://github.com/Monaca-App/TermAddIn_Telnet) の `Telnet.csv`、[Modbus 通信 `Modbus`](https://github.com/Monaca-App/TermAddIn_Modbus) の `Modbus_RTU.csv`・`Modbus_ASCII.csv`・`Modbus_TCP.csv`、[MELSEC 計算機リンク `Melco`](https://github.com/Monaca-App/TermAddIn_Melco) の `Melco_P1.csv`〜`Melco_P5.csv`、[MELSEC MC プロトコル `MelcoMC`](https://github.com/Monaca-App/TermAddIn_MelcoMC) の `MelcoMC.csv`、[オムロン FINS `Omron`](https://github.com/Monaca-App/TermAddIn_Omron) の `Omron_FINS.csv`、[キーエンス KV `Keyence`](https://github.com/Monaca-App/TermAddIn_Keyence) の `Keyence_KV.csv`、および LXI 6 拡張サンプル一式）が **`C:\Program Files (x86)\Monaca_App_Store\Monaca Sample\TermAddIn\<グループ>\<Ext>\`** （`General` / `PLC` / `LXI` 階層）配下に配置され、デスクトップの `Monaca\Sample` ショートカットから参照できます。また、共通基盤コマンドの動作確認用サンプル（`Core_Param` / `Core_Array` / `Core_Sequence` / `Core_Excel` / `Core_File` / `Core_Work` の 6 ドメイン・計 12 ファイル：`.csv` ＆ `.xlsx`）も本リポジトリの **`Sample/Core/`** （MSI 導入時は `Monaca Sample\Core\`）に同梱されています。プロパティ画面から CSV を読み込ませるか、同梱の `.xlsx` ワークブックを開くことで、コマンド選択やシーケンス配置の動作イメージをすぐに確認できます。  
-> * また、 **`Sample/`** には GPIB 2 台構成（電源 E3631A [Addr 5] ＋ DMM 34401A [Addr 22]：GPIB 全 27 コマンド）と複数 Term タスク（`P1`〜`P8`：`Comm` / `Telnet` / `Modbus_TCP` / `MelcoMC` / `Omron_FINS` / `Keyence_KV` / `LxiRaw` ＋ `Core` 全 6 ドメイン）および `TermEmulator` 一括起動を 1 ブックへ統合した総合サンプル（ **[`Sample/GPIB_2Unit_AllCommands.csv`](./Sample/GPIB_2Unit_AllCommands.csv)** ／ **[`Sample/GPIB_2Unit_AllCommands.xlsx`](./Sample/GPIB_2Unit_AllCommands.xlsx)** ／ **[`Sample/GPIB_2Unit_AllCommands_prompt.md`](./Sample/GPIB_2Unit_AllCommands_prompt.md)** ）も同梱されており、`GpibAddIn` 併用時のクロスドメイン一気通貫シーケンス検証にもそのまま活用できます。  
 > * 実機シリアル機器や PLC が手元にない場合は、公式無償ツール **[c2c（仮想ヌルモデム＆通信モニター）](https://github.com/Monaca-App/c2c)** や仮想デバイス・PLC スレーブエミュレータ **[TermEmulator](https://github.com/Monaca-App/TermEmulator)** （同梱の `.temu.xml` をインポート）を併用するだけで、ドライバ導入不要で PC 単体通信テストを行えます。
 
 ### ステップ 1: Termマクロスクリプトの登録と通信設定
 1. **メイン画面とプロパティ画面の起動**: Excel リボンメニューの **「ツール起動 (ToolOpen)」** をクリックし、操作対象のタスク番号（`P1`〜`P10`）を選択してメイン画面を開きます。続いてツールバーの **`[プロパティ]`** （またはメニュー）からプロパティ設定画面を開きます。
-2. **スクリプトの登録**: **`コマンド集` タブ** （コマンド定義ファイル管理）にて、使用する機器の Term マクロスクリプト（CSV 定義ファイル。MSI 導入先の例: `Monaca Sample\TermAddIn\General\Comm\Comm.csv`、`Monaca Sample\TermAddIn\General\Telnet\Telnet.csv`、`Monaca Sample\TermAddIn\PLC\Modbus\Modbus_RTU.csv`、`Monaca Sample\TermAddIn\PLC\Melco\Melco_P4.csv`、`Monaca Sample\TermAddIn\PLC\MelcoMC\MelcoMC.csv`、`Monaca Sample\TermAddIn\PLC\Omron\Omron_FINS.csv`、`Monaca Sample\TermAddIn\PLC\Keyence\Keyence_KV.csv`、および `Monaca Sample\TermAddIn\LXI\LxiRaw\LxiRaw.csv` 等、各拡張の単独リポジトリ上では `Sample/Comm/Comm.csv` 等の形式。共通基盤サンプルは `Sample/Core/Core_*.csv`）を登録・選択します。
+2. **スクリプトの登録**: **`コマンド集` タブ** （コマンド定義ファイル管理）にて、使用する機器の Term マクロスクリプト（CSV 定義ファイル。MSI 導入先の例: `Monaca Sample\TermAddIn\General\Comm\Comm.csv`、`Monaca Sample\TermAddIn\General\Telnet\Telnet.csv`、`Monaca Sample\TermAddIn\PLC\Modbus\Modbus_RTU.csv`、`Monaca Sample\TermAddIn\PLC\Melco\Melco_P4.csv`、`Monaca Sample\TermAddIn\PLC\MelcoMC\MelcoMC.csv`、`Monaca Sample\TermAddIn\PLC\Omron\Omron_FINS.csv`、`Monaca Sample\TermAddIn\PLC\Keyence\Keyence_KV.csv`、および `Monaca Sample\TermAddIn\LXI\LxiRaw\Keysight_34461A.csv` 等、各拡張の単独リポジトリ上では `Sample/Comm/Comm.csv` 等の形式。共通基盤サンプルは `Sample/Core/Core_*.csv`）を登録・選択します。
 3. **通信条件の設定**: 現在選択中の通信モード（全 13 モード）に応じて動的表示される専用設定タブ（ **`通信ポート` タブ ／ `TELNET` タブ ／ `Modbus RTU`・`Modbus TCP` タブ ／ `MELSEC` タブ ／ `MELSEC MC` タブ ／ `OMRON FINS` タブ ／ `KEYENCE KV` タブ ／ `LXI Raw`〜`LXI Multi` タブ** ）を開き、COM ポート番号・ボーレートや接続先 IP アドレス・ポート番号を設定して **`[OK]`** をクリックします。
 
 ### ステップ 2: シーケンス行の追加
@@ -297,7 +296,7 @@ Excel リボンメニューの **「ツール起動 (`ToolOpen`)」** ボタン�
 ### ステップ 3: コマンドとパラメータの設定
 1. **コマンドセル**: 実行したい通信コマンドを選択または入力します。
 2. **パラメータセル**: 送信文字列やレジスタアドレス、点数などの設定値を入力またはドロップダウンから選択します。
-3. **待機時間セル**: コマンド実行前にウェイトをかけたい場合は、数値をミリ秒（例: `500`）で指定します。
+3. **待機時間セル**: コマンド実行後（事後）にウェイトをかけたい場合は、数値をミリ秒（例: `500`）で指定します。
 
 ### ステップ 4: 単発実行テスト
 * 行頭の **[ 実行 ]** ボタンをクリックします。
@@ -395,7 +394,7 @@ TermAddIn で実行される制御コマンドや通信シーケンスは、独�
 | **汎用** | **[TermAddIn_Telnet](https://github.com/Monaca-App/TermAddIn_Telnet)** | TCP/IP Telnet 端末通信 (ネットワーク機器・Linux 対話) | `TermAddIn_Telnet.License` | **¥32,000** / ¥3,000 / ¥1,000 | [👉 購入手続きへ](https://stripe-license-generator.y-nakai-5a3.workers.dev/?target=telnet) |
 | **PLC** | **[TermAddIn_Modbus](https://github.com/Monaca-App/TermAddIn_Modbus)** | 産業用 Modbus 通信 (Modbus RTU / Modbus ASCII / Modbus TCP) | `TermAddIn_Modbus.License` | **¥49,000** / ¥4,400 / ¥1,500 | [👉 購入手続きへ](https://stripe-license-generator.y-nakai-5a3.workers.dev/?target=modbus) |
 | **PLC** | **[TermAddIn_Melco](https://github.com/Monaca-App/TermAddIn_Melco)** | 三菱電機 PLC（MELSEC）計算機リンク通信 (シリアル専用 形式1〜5) | `TermAddIn_Melco.License` | **¥32,000** / ¥3,000 / ¥1,000 | [👉 購入手続きへ](https://stripe-license-generator.y-nakai-5a3.workers.dev/?target=melco) |
-| **PLC** | **[TermAddIn_MelcoMC](https://github.com/Monaca-App/TermAddIn_MelcoMC)** | 三菱電機 PLC（MELSEC）MC プロトコル通信 (Ethernet 3Eフレーム) | `TermAddIn_MelcoMC.License` | **¥32,000** / ¥3,000 / ¥1,000 | [👉 購入手続きへ](https://stripe-license-generator.y-nakai-5a3.workers.dev/?target=melcomc) |
+| **PLC** | **[TermAddIn_MelcoMC](https://github.com/Monaca-App/TermAddIn_MelcoMC)** | 三菱電機 PLC（MELSEC）MC プロトコル通信 (Ethernet 3E/4E フレーム) | `TermAddIn_MelcoMC.License` | **¥32,000** / ¥3,000 / ¥1,000 | [👉 購入手続きへ](https://stripe-license-generator.y-nakai-5a3.workers.dev/?target=melcomc) |
 | **PLC** | **[TermAddIn_Omron](https://github.com/Monaca-App/TermAddIn_Omron)** | オムロン PLC（SYSMAC）FINS / HostLink 通信 (UDP / TCP / Serial) | `TermAddIn_Omron.License` | **¥49,000** / ¥4,400 / ¥1,500 | [👉 購入手続きへ](https://stripe-license-generator.y-nakai-5a3.workers.dev/?target=omron) |
 | **PLC** | **[TermAddIn_Keyence](https://github.com/Monaca-App/TermAddIn_Keyence)** | キーエンス PLC（KV シリーズ）上位リンク通信 (Ethernet / Serial) | `TermAddIn_Keyence.License` | **¥49,000** / ¥4,400 / ¥1,500 | [👉 購入手続きへ](https://stripe-license-generator.y-nakai-5a3.workers.dev/?target=keyence) |
 | **LXI** | **[TermAddIn_LxiRaw](https://github.com/Monaca-App/TermAddIn_LxiRaw)** | LXI SCPI Raw Socket 通信 (TCP 5025・IEEE 488.2 ブロック) | `TermAddIn_LxiRaw.License` | **¥32,000** / ¥3,000 / ¥1,000 | [👉 製品ページへ](https://github.com/Monaca-App/TermAddIn_LxiRaw) |

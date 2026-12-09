@@ -16,7 +16,7 @@
   </defs>
 
   <rect x="0" y="0" width="880" height="510" fill="#F8FAFC" rx="10" />
-  <text x="24" y="25" class="ui" font-size="13.5" font-weight="700" fill="#0F172A">図 4-6 : [KEYENCE] KEYENCE KV 上位リンク 仮想 PLC タブ画面（TermAnalysis.Keyence.dll 内蔵 : ucSlaveKeyence）</text>
+  <text x="24" y="25" class="ui" font-size="13.5" font-weight="700" fill="#0F172A">図 4-6 : [KEYENCE] KEYENCE KV 上位リンク 仮想 PLC タブ画面（TermAnalysis.Keyence.dll 内蔵 : UcSlaveKeyence）</text>
 
   <!-- ライセンスバッジ -->
   <rect x="632" y="9" width="224" height="22" rx="11" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1" />
@@ -40,7 +40,7 @@
   <text x="426" y="56" class="ui" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">KEYENCE</text>
   <text x="490" y="56" class="sub" font-size="9.8">※ ヘッダ「プロトコル: KEYENCE」選択時のみ表示</text>
 
-  <!-- ucSlaveKeyence 本体コンテナ -->
+  <!-- UcSlaveKeyence 本体コンテナ -->
   <g filter="url(#cardShadow)">
     <rect x="24" y="66" width="832" height="420" rx="5" fill="#F8FAFC" stroke="#2563EB" stroke-width="1.5" />
   </g>
@@ -77,13 +77,9 @@
   <rect x="622" y="193" width="124" height="24" class="inp" />
   <text x="684" y="209" class="mono" font-size="11.2" font-weight="700" fill="#0F172A" text-anchor="middle">57 (KV-8000)</text>
 
-  <rect x="52" y="228" width="14" height="14" rx="2" fill="#2563EB" />
-  <path d="M 55 235 L 58 238 L 63 231" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
-  <text x="72" y="240" class="ui" font-size="10.8" fill="#1E293B">サフィックス (.U / .S / .D / .L / .H) およびワード内ビット指定 (DM10.05 等) を自動解釈</text>
-
-  <text x="556" y="240" class="lbl">運転状態 (?M応答):</text>
-  <rect x="668" y="224" width="108" height="22" class="inp" />
-  <text x="722" y="239" class="mono" font-size="11" fill="#0F172A" text-anchor="middle">1 (RUNモード)</text>
+  <text x="52" y="240" class="lbl">運転状態 (?M応答):</text>
+  <rect x="164" y="224" width="120" height="22" class="inp" />
+  <text x="224" y="239" class="mono" font-size="11" fill="#0F172A" text-anchor="middle">1 (RUNモード)</text>
 
   <!-- ② 対応 KV 上位リンクコマンド設定 -->
   <rect x="38" y="262" width="804" height="90" class="grp" />
@@ -104,9 +100,6 @@
 
     <rect x="284" y="28" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 287 35 L 290 38 L 295 31" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
     <text x="304" y="40" class="mono" font-size="10.8" fill="#0F172A">M0 / M1: PROGRAM・RUN モード切替</text>
-
-    <rect x="568" y="28" width="14" height="14" rx="2" fill="#2563EB" /><path d="M 571 35 L 574 38 L 579 31" stroke="#FFFFFF" stroke-width="1.8" fill="none" />
-    <text x="588" y="40" class="ui" font-size="10.8" fill="#0F172A">16進番地 (W/B/VB) 対応</text>
   </g>
 
   <!-- ③ 上位リンク エラーコード (E0〜E6) 異常模擬 -->
@@ -122,6 +115,6 @@
   <text x="622" y="413" class="ui" font-size="10.8" fill="#334155">常時 / N回周期 / 確率指定 ▼</text>
 
   <text x="52" y="445" class="sub">選択可能なエラー応答 :  E0 (デバイス番号異常) / E1 (コマンド異常) / E2 (プログラム未登録) / E4 (書込禁止) / E5 (本体エラー) / E6 (コメント無)</text>
-  <text x="52" y="463" class="mono" font-size="10" fill="#64748B">実装配置: Apr/Term/ExtAnalysis/TermAnalysis.Keyence/Simulation/ucSlaveKeyence.cs (KeyenceKvSlaveTab : IProtocolSlaveTab)</text>
+  <text x="52" y="463" class="mono" font-size="10" fill="#64748B">実装配置: Apr/Term/ExtAnalysis/PLC/TermAnalysis.Keyence/Simulation/UcSlaveKeyence.cs (KeyenceKvSlaveTab : IProtocolSlaveTab)</text>
 </svg>
 

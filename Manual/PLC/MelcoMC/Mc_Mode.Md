@@ -2,10 +2,10 @@
 
 ## 概要
 
-**Mc_Mode** は、MELSEC MC プロトコル（ **TCP・バイナリ 3E フレーム専用** ）における交信経路情報（ネットワーク番号、PC 番号）およびフレーム形式プロパティを動的に変更する通信設定系コマンドです。
-PLC との通信電文を送出する前に、アクセス先ネットワークや局番をマクロ上から切り替える用途で使用します。
+**Mc_Mode** は、MELSEC MC プロトコル（クライアント側 **TCP Binary 3E/4E フレーム** 対応）における交信経路情報（ネットワーク番号、PC 番号）およびフレーム形式プロパティを動的に変更する通信設定系コマンドです。
+PLC との通信電文を送出する前に、アクセス先ネットワークや局番、フレーム形式をマクロ上から切り替える用途で使用します。
 
-> 💡 **補足**: 現行の `TermAnalysis.MelcoMC` エンジン（`Mc3EFrameEngine`）は **TCP・バイナリ 3E フレーム専用** で動作します（UDP および ASCII 3E フレームの電文構築・解析は未実装です）。また、本コマンドは **第 1 引数の指定が必須** です。
+> 💡 **補足**: `TermAnalysis.MelcoMC` クライアントエンジンは **TCP Binary 3E/4E フレーム（`"Binary"` / `"Binary4E"`）** に対応しています（なお `TermEmulator` 仮想スレーブ側は外部クライアント検証向けに 3E/4E の Binary / ASCII 両形式を受理可能です）。また、本コマンドは **第 1 引数の指定が必須** です。
 
 ---
 
@@ -25,7 +25,7 @@ PLC との通信電文を送出する前に、アクセス先ネットワーク�
 | :--- | :--- | :---: | :--- |
 | 第 1 引数 | `NetworkNo` | **必須** | 宛先ネットワーク番号（`0`〜`255` の整数文字列、例: `"0"`＝自局ネットワーク）。`byte.TryParse` 成功時のみ `Mc3EFrameEngine.DefaultNetworkNo` を更新し、空文字 `""` や範囲外・非数値文字列の場合は現在値を維持します。 |
 | 第 2 引数 | `PcNo` | 任意 | 宛先 PC 番号（`0`〜`255` の整数文字列、省略時既定値: `"255"`［`0xFF`：自局アクセス］）。`byte.TryParse` 成功時のみ `Mc3EFrameEngine.DefaultPcNo` を更新し、空文字や範囲外・非数値の場合は現在値を維持します。 |
-| 第 3 引数 | `Format` | 任意 | フレーム形式プロパティ指定（省略時既定値: `"Binary"`。先頭が `"A"` で始まる場合は `McFrameFormat.Ascii`、それ以外は `McFrameFormat.Binary` を `Mc_ModeCommand.FrameFormat` に設定しますが、実通信の電文構築・解析エンジンは **バイナリ 3E 専用** です）。 |
+| 第 3 引数 | `Format` | 任意 | フレーム形式指定（省略時既定値: `"Binary"`。クライアント実通信は `"Binary"`［3E Binary］および `"Binary4E"`［4E Binary］に対応します）。 |
 
 ---
 
@@ -49,10 +49,10 @@ PLC との通信電文を送出する前に、アクセス先ネットワーク�
 ```csv
 COMMAND, "SAMPLE_MC_MODE", "RESULT_D0"
 ,PARAM, "RESULT_D0", Work, "D0読出結果", ""
-; 1. 自局アクセス（Net:0, PC:255）・バイナリ 3E 形式を設定
+; 1. 自局アクセス（Net:0, PC:255）・フレーム形式（Binary / Binary4E）を設定
 ,SEQUENCE, 010, Mc_Mode, "0", "255", "Binary"
-,SEQUENCE, 020, Mc_Open, "192.168.1.10", "5000", "TCP"
-; 2. バイナリ 3E フレームで D0 から 1 ワード読出し RESULT_D0 へ格納
+,SEQUENCE, 020, Mc_Open, "192.168.1.10", "5000"
+; 2. 指定フレーム形式で D0 から 1 ワード読出し RESULT_D0 へ格納
 ,SEQUENCE, 030, Mc_ReadWord, "D0", 1, "RESULT_D0", "DEC"
 ; 3. 読出値が 0 以上か判定（不成立時は #NG_PROC# へ分岐）
 ,SEQUENCE, 040, Judge, "GE", "$RESULT_D0$", "0", "#NG_PROC#"

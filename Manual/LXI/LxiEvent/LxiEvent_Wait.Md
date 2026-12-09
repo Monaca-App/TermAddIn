@@ -4,7 +4,7 @@
 
 ## 概要
 
-**LxiEvent_Wait** は、LXI 計測器から UDP 経由で送出される指定 `EventID`（`LAN0`〜`LAN7` やカスタムイベント）の到着をタイムアウト付きで待機し、受信したイベント情報を変数へ格納する同期制御コマンドです。`LxiEventClient.Shared.WaitEvent(evId, timeoutMs)` を実行します。
+**LxiEvent_Wait** は、LXI 計測器から UDP / TCP 経由で送出される指定 `EventID`（`LAN0`〜`LAN7` やカスタムイベント）の到着をタイムアウト付きで待機し、受信したイベント情報を変数へ格納する同期制御コマンドです。`LxiEventClient.Shared.WaitEvent(evId, timeoutMs)` を実行します。
 
 ---
 
@@ -56,7 +56,7 @@ COMMAND, "SAMPLE_LXIEVENT_WAIT", "EVT_DATA"
 
 ### 実行時の挙動・変数変化
 
-* **実行前の状態**: UDP イベントリスナーが稼働し、`"EVT_DATA"` が空文字の状態。
+* **実行前の状態**: UDP / TCP イベントリスナーまたは接続が稼働し、`"EVT_DATA"` が空文字の状態。
 * **実行後の状態**: 対象 `EventID` を受信すると `"LAN1,1735689600.123456789,192.168.0.10:5044,OK"` の形式（`EventID,Timestamp,SourceEndpoint,Data`）で `"EVT_DATA"` およびワークバッファへ格納されます。タイムアウト時は `"ERROR_TIMEOUT"` が格納され、`IsCommandGo = false` となります。
 
 ---
@@ -69,7 +69,7 @@ sequenceDiagram
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiEvent_WaitCommand"
     participant Client as "LxiEventClient.Shared"
-    participant Net as "LAN LXI 計測器 (UDP)"
+    participant Net as "LAN LXI 計測器 (UDP/TCP)"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
@@ -94,7 +94,7 @@ sequenceDiagram
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
 1. **ライセンス・引数検証**: `LxiEvent` 未認証時は `-100`、引数不足・超過（`ValidateParamRange(1, 3)` 違反）時は停止します。
-2. **タイムアウト保護**: `TimeoutMs` 超過または UDP ソケット未オープン時は `"ERROR_TIMEOUT"` を格納し、`IsCommandGo = false` で安全終了します。
+2. **タイムアウト保護**: `TimeoutMs` 超過またはイベントソケット（UDP / TCP）未オープン時は `"ERROR_TIMEOUT"` を格納し、`IsCommandGo = false` で安全終了します。
 
 ---
 

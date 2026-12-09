@@ -4,7 +4,7 @@
 
 ## 概要
 
-**LxiSync_WaitPtpLock** は、指定された PTPv2 マルチキャストアドレス（UDP 320）から受信する PTPv2 同期状態が `LOCKED` かつ許容オフセット値［ナノ秒］以内に収束するまでポーリング待機する同期保証コマンドです。`LxiSyncService.Shared.WaitPtpLock(timeoutMs, maxOffsetNs, mcast, out status)` を実行します。
+**LxiSync_WaitPtpLock** は、指定された PTPv2 マルチキャストアドレス（UDP `319` Event / `320` General 同時監視）から受信する PTPv2 同期状態が `LOCKED` かつ許容オフセット値［ナノ秒］以内に収束するまでポーリング待機する同期保証コマンドです。`LxiSyncService.Shared.WaitPtpLock(timeoutMs, maxOffsetNs, mcast, out status)` を実行します。
 
 ---
 
@@ -67,7 +67,7 @@ sequenceDiagram
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiSync_WaitPtpLockCommand"
     participant Svc as "LxiSyncService.Shared"
-    participant Net as "PTPv2 マルチキャスト (UDP 320)"
+    participant Net as "PTPv2 マルチキャスト (UDP 319 / 320)"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)

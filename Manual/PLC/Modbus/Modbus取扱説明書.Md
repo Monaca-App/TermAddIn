@@ -21,7 +21,7 @@
 
 - [1. 機能概要と基礎知識（はじめての方へ）](#1-機能概要と基礎知識はじめての方へ)
 - [2. プロパティ設定画面：「Modbus RTU」／「Modbus TCP」タブの詳細](#2-プロパティ設定画面modbus-rtumodbus-tcpタブの詳細)
-- [3. TermEmulator 仮想スレーブ設定：「[Modbus]」タブの詳細](#3-termemulator-仮想スレーブ設定modbusタブの詳細)
+- [3. TermEmulator 仮想スレーブ設定：「[Modbus]」タブの詳細](#3-termemulator-仮想スレーブ設定modbus-タブの詳細)
 - [4. マクロコマンド一覧（全 5 コマンド）](#4-マクロコマンド一覧全-5-コマンド)
 
 ---

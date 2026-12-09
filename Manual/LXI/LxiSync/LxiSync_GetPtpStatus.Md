@@ -4,7 +4,7 @@
 
 ## 概要
 
-**LxiSync_GetPtpStatus** は、LAN 上の IEEE 1588-2008 PTPv2 マルチキャスト（既定 IPv4 `224.0.1.129` / IPv6 `ff0e::181`、UDP ポート `320`）から受信した PTPv2 パケットを解析し、同期状態・ドメイン番号・推定オフセット［ナノ秒］・マスターエンドポイント・観測時刻を取得する監視コマンドです。`LxiSyncService.Shared.GetPtpStatus(mcast, timeoutMs)` を実行します。
+**LxiSync_GetPtpStatus** は、LAN 上の IEEE 1588-2008 PTPv2 マルチキャスト（既定 IPv4 `224.0.1.129` / IPv6 `ff0e::181`、UDP ポート `319`［Event］および `320`［General］の同時監視）から受信した PTPv2 パケットを解析し、同期状態・ドメイン番号・推定オフセット［ナノ秒］・マスターエンドポイント・観測時刻を取得する監視コマンドです。`LxiSyncService.Shared.GetPtpStatus(mcast, timeoutMs)` を実行します。
 
 ---
 
@@ -66,14 +66,14 @@ sequenceDiagram
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiSync_GetPtpStatusCommand"
     participant Svc as "LxiSyncService.Shared"
-    participant Net as "PTPv2 マルチキャスト (UDP 320)"
+    participant Net as "PTPv2 マルチキャスト (UDP 319 / 320)"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
     Cmd->>Cmd: EnsureLicensed("LxiSync") ＆ ValidateParamRange(0, 3)
     Cmd->>Svc: GetPtpStatus(mcast, timeoutMs)
-    Svc->>Net: UDP 320 マルチキャスト受信・PTPv2 ヘッダ解析
+    Svc->>Net: UDP 319 / 320 マルチキャスト同時受信・PTPv2 ヘッダ解析
     Net-->>Svc: LxiPtpStatus (LOCKED / SLAVE / UNLOCKED)
     Svc-->>Cmd: status.ToSummaryString()
     Cmd->>Cmd: StoreResult(destKey, summary)
@@ -106,3 +106,5 @@ sequenceDiagram
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | 正常系 | インスタンス生成後に `cmd.Name` を参照 | `!string.IsNullOrEmpty(cmd.Name)`（`"LxiSync_GetPtpStatus"`）となる | コマンド名の正常解決検証 |
 | **2** | 防御系 | `cmd.Func(null, null)` を呼び出し | 例外を送出せず安全にリターンする | `null` 引数に対する防御挙動検証 |
+
+※ `LxiSyncService.RunUnitTest()` 側で、既定監視ポート `{319, 320}` の定義およびループバック実 UDP 2 ポート同時監視（Event 側 `Sync` / General 側 `Announce` 両受信・解析）を検証しています。

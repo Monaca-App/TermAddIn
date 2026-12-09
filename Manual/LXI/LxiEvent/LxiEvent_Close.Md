@@ -4,7 +4,7 @@
 
 ## 概要
 
-**LxiEvent_Close** は、稼働中の LXI Event リスナーを停止し、UDP マルチキャストグループからの離脱およびソケットリソース解放を行う通信制御系コマンドです。`LxiEventClient.Shared.Close()` を呼び出します。
+**LxiEvent_Close** は、稼働中の LXI Event リスナー／クライアントを停止し、UDP マルチキャストグループからの離脱および UDP / TCP ソケットリソース解放を行う通信制御系コマンドです。`LxiEventClient.Shared.Close()` を呼び出します。
 
 ---
 
@@ -52,7 +52,7 @@ COMMAND, "SAMPLE_LXIEVENT_CLOSE", "RES"
 ### 実行時の挙動・変数変化
 
 * **実行前の状態**: `LxiEventClient.Shared` がイベント受信監視中の状態。
-* **実行後の状態**: UDP ソケット（`UdpClient`）がクローズし、マルチキャストグループ離脱とソケット破棄が完了します（未起動時の呼び出しも冪等に正常終了）。
+* **実行後の状態**: UDP / TCP ソケット（`UdpClient` / `TcpClient`）がクローズし、マルチキャストグループ離脱とソケット破棄が完了します（未起動時の呼び出しも冪等に正常終了）。
 
 ---
 
@@ -64,14 +64,14 @@ sequenceDiagram
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiEvent_CloseCommand"
     participant Client as "LxiEventClient.Shared"
-    participant Net as "LAN (UDP)"
+    participant Net as "LAN (UDP/TCP)"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
     Cmd->>Cmd: IsExtensionLicensed("LxiEvent") ＆ ValidateParamRange(0, 0)
     Cmd->>Client: Close()
-    Client->>Net: _udp?.Close() によりソケットクローズ・破棄
+    Client->>Net: _udp / _tcp クローズ・破棄
     Client-->>Cmd: 停止完了
     Cmd-->>Driver: 正常完了 (IsCommandGo = true)
     deactivate Cmd

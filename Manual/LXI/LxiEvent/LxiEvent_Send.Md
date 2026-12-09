@@ -4,7 +4,7 @@
 
 ## 概要
 
-**LxiEvent_Send** は、LXI Event Messaging 規格のバイナリパケット（マジック `"LXI"` 3B ＋ Domain 1B ＋ EventID 16B ＋ SequenceNumber 4B ＋ TimestampSeconds 4B ＋ TimestampNanoseconds 4B ＋ Flags 2B ＋ DataLength 2B ＋ 任意データ）を構築し、オープン済みの UDP ソケット経由で送出するイベント送信コマンドです。`LxiEventClient.Shared.SendEvent(evId, data, flags)` を実行します。
+**LxiEvent_Send** は、LXI Event Messaging 規格のバイナリパケット（マジック `"LXI"` 3B ＋ Domain 1B ＋ EventID 16B ＋ SequenceNumber 4B ＋ TimestampSeconds 4B ＋ TimestampNanoseconds 4B ＋ Flags 2B ＋ DataLength 2B ＋ 任意データ）を構築し、オープン済みの UDP / TCP ソケット経由で送出するイベント送信コマンドです。`LxiEventClient.Shared.SendEvent(evId, data, flags, scheduledUtc)` を実行します。
 
 ---
 
@@ -13,10 +13,10 @@
 ### コマンド構文
 
 ```csv
-,SEQUENCE, [ステップキー], LxiEvent_Send, "[EventID]", "[Data(任意)]", "[Flags(任意)]"
+,SEQUENCE, [ステップキー], LxiEvent_Send, "[EventID]", "[Data(任意)]", "[Flags(任意)]", "[TimestampUtc(任意)]"
 ```
 
-※ タイムスタンプ（秒・ナノ秒）は送信時の UTC 現在時刻が自動付与されます（タイムスタンプ指定引数はありません）。
+※ 第 4 引数を省略した場合は送信時の UTC 現在時刻が自動付与されます。未来時刻スケジュール送出を行う場合は ISO-8601 UTC 日時（例: `"2026-12-09T12:00:00Z"`）または相対ミリ秒オフセット（例: `"+500"` / `"+1000ms"`）を指定できます。
 
 ### パラメータ（引数）一覧
 
@@ -25,6 +25,7 @@
 | 第 1 引数 | `EventID` | 必須 | 送出する LXI イベント識別子（最大 16 バイト ASCII。例: `"LAN0"`〜`"LAN7"`、`"TRIG_START"`。16 バイト超過時は先頭 16 バイトを切り出し）。 |
 | 第 2 引数 | `Data` | 任意 | イベントパケットのデータフィールドへ添付する任意 UTF-8 文字列。省略時は空文字（データ長 0）。 |
 | 第 3 引数 | `Flags` | 任意 | 16 ビット符号なし整数（`ushort`: `0`〜`65535`）のイベントフラグ値。省略時または非数値時は `0`。 |
+| 第 4 引数 | `TimestampUtc` | 任意 | 未来タイムスタンプ指定（ISO-8601 UTC 文字列、または `"+500"` / `"+1000ms"` 等の相対ミリ秒オフセット）。省略時は送信時 UTC 現在時刻を自動付与。 |
 
 ---
 
@@ -56,8 +57,8 @@ COMMAND, "SAMPLE_LXIEVENT_SEND", "RES"
 
 ### 実行時の挙動・変数変化
 
-* **実行前の状態**: `LxiEvent_Open` で UDP ソケットが開設され、送信先アドレス・ポート・ドメインが設定されている状態。
-* **実行後の状態**: シーケンス番号と送信時の UTC タイムスタンプが自動設定された LXI Event パケットが UDP で送出され、ターミナルログへ `S:<EventID> <Data>` が記録されます。
+* **実行前の状態**: `LxiEvent_Open` で UDP または TCP ソケットが開設され、送信先アドレス・ポート・ドメインが設定されている状態。
+* **実行後の状態**: シーケンス番号とタイムスタンプ（第 4 引数 `TimestampUtc` に ISO-8601 時刻または `+ms` オフセットを指定した場合はその値、省略時は送信時の UTC 時刻）が設定された LXI Event パケットが UDP または TCP で送出され、ターミナルログへ `S:<EventID> <Data>` が記録されます。
 
 ---
 
@@ -69,16 +70,16 @@ sequenceDiagram
     participant Driver as "TermSequenceDriver (実行エンジン)"
     participant Cmd as "LxiEvent_SendCommand"
     participant Client as "LxiEventClient.Shared"
-    participant Net as "LAN LXI 計測器群 (UDP)"
+    participant Net as "LAN LXI 計測器群 (UDP/TCP)"
 
     Driver->>Driver: ライセンス検証 (ValidateStep)
     Driver->>Cmd: Func(parent, param)
     activate Cmd
-    Cmd->>Cmd: EnsureLicensed("LxiEvent") ＆ ValidateParamRange(1, 3)
-    Cmd->>Client: SendEvent(evId, data, flags)
-    alt UDP ソケットがオープン済み
-        Client->>Client: LXI バイナリパケット構築 (Magic="LXI", Domain, EventID, Seq, UtcNow, Flags, Data)
-        Client->>Net: UDP パケット送出
+    Cmd->>Cmd: EnsureLicensed("LxiEvent") ＆ ValidateParamRange(1, 4)
+    Cmd->>Client: SendEvent(evId, data, flags, timestampUtc)
+    alt ソケットがオープン済み (UDP / TCP)
+        Client->>Client: LXI バイナリパケット構築 (Magic="LXI", Domain, EventID, Seq, TimestampUtc, Flags, Data)
+        Client->>Net: UDP / TCP パケット送出
         Client-->>Cmd: true
         Cmd-->>Driver: 正常完了 (IsCommandGo = true)
     else ソケット未オープン
@@ -93,7 +94,7 @@ sequenceDiagram
 
 ## 🚫 エラーハンドリング・安全設計（仕様制限）
 
-1. **ライセンス・引数範囲ガード**: `LxiEvent` 未認証時は `-100`、引数不足・超過時は `ValidateParamRange(1, 3)` で停止します。
+1. **ライセンス・引数範囲ガード**: `LxiEvent` 未認証時は `-100`、引数不足・超過時は `ValidateParamRange(1, 4)` で停止します。
 2. **未オープン検知**: `LxiEvent_Open` 実行前に呼び出した場合は `SetErrorAndHalt(-1, "LXI Event socket is not open.")` で停止します。
 
 ---

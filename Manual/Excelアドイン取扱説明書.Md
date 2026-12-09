@@ -220,7 +220,7 @@ Excel リボンから Term ツールを起動する際やシートへシーケ�
 | **シーケンス実行上限** | `Common` / `Sequence` | `MaxRows`（既定 `500`）<br>`MaxExecutionSteps`（既定 `10000`） | シーケンス走査時の最大行数および `Start` 連続実行時の無限ループ防止上限ステップ数を指定します。 |
 | **通信モード・コマンド集** | `Monaca Term` / `ModeSetting`, `Command` | `ModeTerm`（通信モード）、`SELECT`（有効選択数）、`COMMAND00`〜（`タイトル,CSVパス`） | タスクごとの選択中通信モード、およびコマンド集タブで登録・有効化されたマクロスクリプト一覧を保持します。 |
 | **基本通信設定（COM / Telnet / Modbus）** | `Monaca Term` / `Comm`, `Telnet`, `ModbusRTU`, `ModbusSocket` | `CommPort`, `BaudRate`, `Parity`, `DataBits`, `StopBits`, `Handshake`, `Echo`, `WaitPrompt` / `HostIp`, `Port`, `ConnectTimeoutSec`, `LocalEcho`, `NewLine` / `SelectedChannel`, `CH01`〜`CH32` | シリアル（UART）条件、Telnet 接続条件、および Modbus RTU / Modbus TCP の全 32 チャネル設定をタスク別に保持します。 |
-| **PLC拡張設定（MELSEC / OMRON / KEYENCE）** | `Monaca Term` / `MELSEC`, `MELSEC_MC`, `OMRON_FINS`, `KEYENCE_KV` | `PortName`, `ProtocolType`, `StationNo`, `PcNo` / `Host`, `Port`, `Protocol`, `NetworkNo`, `FrameFormat` / `DestNet`, `DestNode`, `SrcNode`, `UnitNo` / `SerialPortName`, `SerialFormat`, `DefaultDataSuffix`, `AutoSessionHandshake`, `TimeoutMs` 等 | 三菱電機 MELSEC（計算機リンク・MCプロトコル QnA 互換 3E バイナリフレーム）、オムロン FINS / HostLink、およびキーエンス KV 上位リンクの通信パラメータをタスク別に保持します。 |
+| **PLC拡張設定（MELSEC / OMRON / KEYENCE）** | `Monaca Term` / `MELSEC`, `MELSEC_MC`, `OMRON_FINS`, `KEYENCE_KV` | `PortName`, `ProtocolType`, `StationNo`, `PcNo` / `Host`, `Port`, `Protocol`, `NetworkNo`, `FrameFormat` / `DestNet`, `DestNode`, `SrcNode`, `UnitNo` / `SerialPortName`, `SerialFormat`, `DefaultDataSuffix`, `AutoSessionHandshake`, `TimeoutMs` 等 | 三菱電機 MELSEC（計算機リンク・MCプロトコル QnA 互換 3E/4E フレーム）、オムロン FINS / HostLink、およびキーエンス KV 上位リンクの通信パラメータをタスク別に保持します。 |
 | **LXI 6 拡張設定（`LxiRaw`〜`LxiMulti`）** | `Monaca Term` / `LXI_RAW`, `LXI_VXI11`, `LXI_HISLIP`, `LXI_EVENT`, `LXI_SYNC`, `LXI_MULTI` | `Host`, `Port`, `IpPreference`, `SubAddress`, `TimeoutMs`, `UseTls` 等 | LXI 規格 6 拡張の接続先ホスト（IPv4 / IPv6）・ポート・IP 優先モード・サブアドレス・タイムアウト・TLS 2.0 設定をタスク別に保持します。 |
 | **システムログ設定** | `Monaca Term` / `Log` | `Dir` / `File` / `Level` | ログ保存先フォルダ、ファイル名、および出力レベル（全 8 種類：`Test`, `Debug`, `Warning`, `Error`, `Save`, `Info`, `Critical`, `None`）を指定します。 |
 | **画面の位置・サイズ** | `Monaca Term` / `Point` | 各画面識別名 | メイン画面および **コマンド編集画面** の表示座標・ウィンドウサイズ・画面スケール情報（5 要素）、ならびに **プロパティ設定画面** の表示座標 `(X, Y)`（2 要素）を保持します。 |
@@ -259,7 +259,7 @@ Excel リボンから Term ツールを起動する際やシートへシーケ�
 | **Telnet ソケット通信（`Telnet`）** | **◯ 完全動作** | **◯ 完全動作** | OS 標準 TCP/IP ソケットを介して動作。 |
 | **Modbus 通信（`Modbus`）** | **◯ 完全動作** | **◯ 完全動作** | Modbus RTU / ASCII（COM）および Modbus TCP（Ethernet）ともに完全動作。 |
 | **MELSEC 計算機リンク（`Melco`）** | **◯ 完全動作** | **◯ 完全動作** | 形式 1〜5 フレーム送受信および形式 1〜4 高水準デバイス操作ともに標準シリアル回線上で完全動作。 |
-| **MELSEC MCプロトコル（`MelcoMC`）** | **◯ 完全動作** | **◯ 完全動作** | QnA / Q / L / iQ-R / iQ-F 向け **QnA 互換 3E フレーム（バイナリ形式・TCP 専用）** で完全動作。 |
+| **MELSEC MCプロトコル（`MelcoMC`）** | **◯ 完全動作** | **◯ 完全動作** | QnA / Q / L / iQ-R / iQ-F 向け **QnA 互換 3E/4E フレーム（Binary 専用）** で完全動作（ASCII 形式は `TermEmulator` 仮想スレーブ側で対応）。 |
 | **OMRON FINS / Sysmac（`Omron`）** | **◯ 完全動作** | **◯ 完全動作** | FINS/UDP・FINS/TCP およびシリアル HostLink（FA / Cモード）ともに完全動作。 |
 | **KEYENCE KV 上位リンク（`Keyence`）** | **◯ 完全動作** | **◯ 完全動作** | Ethernet TCP/UDP（Port 8501）および RS-232C シリアル上位リンクともに完全動作。 |
 | **LXI 基本通信 3 拡張（`LxiRaw` / `LxiVxi11` / `LxiHiSlip`）** | **◯ 完全動作** | **◯ 完全動作** | VISA レス Pure C# 実装。IPv4 / IPv6 デュアルスタック（RFC 3986 `[IPv6]`・ゾーン ID 含む）および TLS 2.0 に対応。 |
@@ -306,7 +306,7 @@ MELSEC 計算機リンク（形式 1〜5 送受信および高水準デバイス
 *   **形式 1〜5（15コマンド）** : [`Melsec_P1s_S`](./PLC/Melco/Melsec_P1s_S.Md) / [`Melsec_P1s_R`](./PLC/Melco/Melsec_P1s_R.Md) / [`Melsec_Res_P1s_R`](./PLC/Melco/Melsec_Res_P1s_R.Md) / [`Melsec_P2s_S`](./PLC/Melco/Melsec_P2s_S.Md) / [`Melsec_P2s_R`](./PLC/Melco/Melsec_P2s_R.Md) / [`Melsec_Res_P2s_R`](./PLC/Melco/Melsec_Res_P2s_R.Md) / [`Melsec_P3s_S`](./PLC/Melco/Melsec_P3s_S.Md) / [`Melsec_P3s_R`](./PLC/Melco/Melsec_P3s_R.Md) / [`Melsec_Res_P3s_R`](./PLC/Melco/Melsec_Res_P3s_R.Md) / [`Melsec_P4s_S`](./PLC/Melco/Melsec_P4s_S.Md) / [`Melsec_P4s_R`](./PLC/Melco/Melsec_P4s_R.Md) / [`Melsec_Res_P4s_R`](./PLC/Melco/Melsec_Res_P4s_R.Md) / [`Melsec_P5s_S`](./PLC/Melco/Melsec_P5s_S.Md) / [`Melsec_P5s_R`](./PLC/Melco/Melsec_P5s_R.Md) / [`Melsec_Res_P5s_R`](./PLC/Melco/Melsec_Res_P5s_R.Md)
 
 #### 5. 三菱電機 MELSEC MCプロトコル通信制御（`MelcoMC`：全 9 コマンド）
-Ethernet（TCP）経由の QnA 互換 3E フレーム（バイナリ形式）によるシーケンサ通信コマンド群です（[MelcoMC エクステンション専用マニュアル](https://github.com/Monaca-App/TermAddIn_MelcoMC)）。
+Ethernet（TCP / UDP）経由の QnA 互換 3E/4E フレームによるシーケンサ通信コマンド群です（[MelcoMC エクステンション専用マニュアル](https://github.com/Monaca-App/TermAddIn_MelcoMC)）。
 *   **回線制御・通信条件（3コマンド）** : [`Mc_Open`](./PLC/MelcoMC/Mc_Open.Md) / [`Mc_Close`](./PLC/MelcoMC/Mc_Close.Md) / [`Mc_Mode`](./PLC/MelcoMC/Mc_Mode.Md)
 *   **高水準デバイス操作（4コマンド）** : [`Mc_ReadWord`](./PLC/MelcoMC/Mc_ReadWord.Md) / [`Mc_WriteWord`](./PLC/MelcoMC/Mc_WriteWord.Md) / [`Mc_ReadBit`](./PLC/MelcoMC/Mc_ReadBit.Md) / [`Mc_WriteBit`](./PLC/MelcoMC/Mc_WriteBit.Md)
 *   **汎用電文送受信（2コマンド）** : [`Mc_Send`](./PLC/MelcoMC/Mc_Send.Md) / [`Mc_Receive`](./PLC/MelcoMC/Mc_Receive.Md)

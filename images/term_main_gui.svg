@@ -58,9 +58,9 @@
     <rect x="136" y="34" width="64" height="22" rx="3" fill="#DBEAFE" />
     <text x="143" y="49" class="ui" font-size="11.5" font-weight="700" fill="#1D4ED8">モード(M)</text>
     <text x="208" y="49" class="ui" font-size="11.5" fill="#1E293B">フォント(T)</text>
-    <text x="274" y="49" class="ui" font-size="11.5" fill="#1E293B">時間表示(I)</text>
-    <text x="348" y="49" class="ui" font-size="11.5" fill="#1E293B">設定(S)</text>
-    <text x="398" y="49" class="ui" font-size="11.5" fill="#1E293B">ヘルプ(H)</text>
+    <text x="276" y="49" class="ui" font-size="11.5" fill="#1E293B">設定(S)</text>
+    <text x="328" y="49" class="ui" font-size="11.5" fill="#1E293B">時間表示(I)</text>
+    <text x="400" y="49" class="ui" font-size="11.5" fill="#1E293B">ヘルプ(H)</text>
 
     <!-- ② アイコンツールバー (termToolBar: 左13要素 + 右端LEDランプ) -->
     <rect x="1" y="58" width="558" height="36" fill="url(#toolGrad)" stroke="#CBD5E1" stroke-width="1" />
@@ -154,7 +154,7 @@
     <text x="14" y="65" class="mono" font-size="11" fill="#334155">  TELNET     (TCP/IP IPv4/IPv6)</text>
     <text x="14" y="84" class="mono" font-size="11" fill="#334155">  MODBUS     (RTU / ASCII / TCP)</text>
     <text x="14" y="103" class="mono" font-size="11" fill="#334155">  MELSEC     (計算機リンク 形式1～5)</text>
-    <text x="14" y="122" class="mono" font-size="11" fill="#334155">  MELSEC MC  (3Eフレーム TCP)</text>
+    <text x="14" y="122" class="mono" font-size="11" fill="#334155">  MELSEC MC  (3E/4E TCP/UDP)</text>
     <text x="14" y="141" class="mono" font-size="10.5" fill="#334155">  OMRON FINS / Sysmac (UDP/TCP/HL)</text>
     <text x="14" y="160" class="mono" font-size="10.5" fill="#334155">  KEYENCE KV (TCP / UDP / Serial)</text>
     <text x="14" y="179" class="mono" font-size="10.5" fill="#0F766E">  LXI Raw / LXI VXI-11 / LXI HiSLIP</text>
