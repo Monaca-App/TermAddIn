@@ -20,7 +20,8 @@
 - [⚙️ 5. 設定ファイル (Setting.xml) について](#️-5-設定ファイル-settingxml-について)
 - [⚡ 6. 高速ファイルオープンと除外キャッシュ機能（オーバーヘッド防止）](#-6-高速ファイルオープンと除外キャッシュ機能オーバーヘッド防止)
 - [💻 7. 動作環境と Excel 32bit / 64bit 運用上の留意事項](#-7-動作環境と-excel-32bit--64bit-運用上の留意事項)
-- [📚 8. マクロコマンド・関連マニュアル一覧](#-8-マクロコマンド関連マニュアル一覧)
+- [🧩 8. 新規サンプル 4 セット ＆ Monaca シリーズ共通運用機能（`C-1`〜`C-3`）](#-8-新規サンプル-4-セット--monaca-シリーズ共通運用機能c-1c-3)
+- [📚 9. マクロコマンド・関連マニュアル一覧](#-9-マクロコマンド関連マニュアル一覧)
 
 ---
 
@@ -71,6 +72,7 @@ Excel の上部メニュー（ **「アドイン」** タブ）に追加され�
 | **③〜④** | **Term制御** | **ツール起動** | ④ タスク番号の選択ダイアログ（`P1`〜`P10`）で選択したターミナルメイン画面を起動・前面表示 |
 | **③〜④** | | **シーケンス配置** | ④ タスク番号選択後にコマンド編集画面をモーダル表示し、選択・編集したコマンドとパラメータの 2 行構成を基準列へ自動生成 |
 | **③** | | **環境起動配置** | 「使い方」シート等のセットアップページ上の任意セルへ、ダイアログで `TermAddIn`（`MonacaBtn_EnvT_*`）または `TermEmulator`（`MonacaBtn_EnvE_*`）を選択した 2 行×3 列の環境起動ブロックを配置（タスク番号選択ダイアログは開きません） |
+| **③** | | **計測シート作成** | 通信計測シート作成ウィザード（`MeasurementSheetWizardDialog`）を開き、タスク番号・プロトコル・計測項目を選ぶだけで「接続 ＋ コマンド送受信 ＋ 結果出力領域 ＋ 切断」を備えた標準 `.xlsx` 計測シートを自動生成 |
 
 ---
 
@@ -144,8 +146,12 @@ Excel の上部メニュー（ **「アドイン」** タブ）に追加され�
 #### 🔘 環境起動配置 ボタン
 *   **機能** : 「使い方」シート等のセットアップページ上の任意アクティブセル位置へ、ファイル指定付きで **`TermAddIn`** または **`TermEmulator.exe`** を起動する **2 行×3 列の環境起動ブロック** を配置します。
 *   **配置設定ダイアログでの選択** :
-    *   **`TermAddIn`（`MonacaBtn_EnvT_*`）**: オプション欄にタスク番号（`P1`〜`P10`）、ロードファイル欄にコマンド定義ファイル（`.csv`、`+` 連結対応）を指定します。ボタン押下時、実在ファイルが 1 件以上確認された場合のみ **対象タスクの現在の記憶（`Setting.xml`）を全クリアして新しい指定ファイル群で記憶しなおし** 、コマンド一覧を即時再構築します（実在 0 件時は既存記憶を保護してエラー中断）。
+    *   **`TermAddIn`（`MonacaBtn_EnvT_*`）**: オプション欄にタスク番号（`P1`〜`P10`）および **`--profile=<通信プロファイル名>`**（`Desktop\Monaca\Term\*.xml`：`T-1`）、ロードファイル欄にコマンド定義ファイル（`.csv`、`+` 連結対応）を指定します。`--profile=` を併記すると、シートごとに固有の通信設定（モード・IP／ポート・COM・自動再接続ポリシー）を自動適用して起動できます。また、ロードファイル指定時は実在ファイルが 1 件以上確認された場合のみ **対象タスクの現在の記憶（`Setting.xml`）を全クリアして新しい指定ファイル群で記憶しなおし** 、コマンド一覧を即時再構築します（実在 0 件時は既存記憶を保護してエラー中断）。
     *   **`TermEmulator`（`MonacaBtn_EnvE_*`）**: ロードファイル欄にシミュレータ設定ファイル（`.temu.xml`、`+` 連結対応）を指定します。ボタン押下時、`TermEmulator.exe` を `--file="..."` 付きで **一時適用モード（`Profiles` 非破壊・終了時自動無効化）** にて起動します（既起動時は差し替えリロード＆前面表示）。
+
+#### 🔘 計測シート作成 ボタン（ウィザード）
+*   **機能** : **「Excel 通信計測シート作成ウィザード」** ダイアログ（詳細は §2.4）を開き、通信モード・タスク番号（`P1`〜`P10`）・接続先メモ・送信コマンド・生成先オプションを選択するだけで、 **`Start` / `Step` 制御ブロック ＋ 接続 ＋ コマンド送受信 ＋ 結果出力領域（合否判定数式・名前定義付き） ＋ 切断** を備えた標準 `.xlsx` 計測シートを自動生成します。
+*   **用途** : 初めて Excel シーケンスを構築する際や、定型の計測・検査シートを短時間で立ち上げたい場合に、手作業で 1 行ずつ配置する手間を省けます。
 
 ---
 
@@ -160,6 +166,25 @@ Excel リボンから Term ツールを起動する際やシートへシーケ�
 | **選択エリア** | **対象のタスク番号 (P1～P10) を選択してください:** | ドロップダウン | 操作・配置対象とする Term タスク（`タスク P1 (COM / Term-1)`〜`タスク P10 (COM / Term-10)`）を選択します。 |
 | **下部ボタン** | **OK** | ボタン | 選択したタスク番号を確定して操作を続行します（Enter キー対応）。 |
 | **下部ボタン** | **キャンセル** | ボタン | 操作をキャンセルしてダイアログを閉じます（Esc キー対応）。 |
+
+---
+
+### 2.4 Excel 通信計測シート作成ウィザード（`MeasurementSheetWizardDialog`）
+
+リボンの **`[Term制御]` ➔ `[計測シート作成]`** をクリックすると表示されるウィザードダイアログです。必要な項目を選ぶだけで、「接続 → コマンド送受信 → 結果出力 → 切断」まで揃った通信計測シートを一括生成できます。
+
+![Excel 通信計測シート作成ウィザード画面構成](./images/term_measurement_sheet_wizard.svg)
+
+| 設定項目 | 種別 | 選択肢・既定値と詳しい動作 |
+| :--- | :--- | :--- |
+| **`通信モード:`** | ドロップダウン | 以下の 4 種から選択します（切替時に `接続先メモ` と `送信コマンド` 候補が自動で切り替わります）。<br>・`RS-232C / USB-COM (汎用シリアル)`（既定メモ: `COM1 (9600/8N1/CRLF)` / 候補: `*IDN?`, `MEAS:VOLT:DC?`, `AT`, `READ?`）<br>・`Telnet (TCP 23)`（既定メモ: `127.0.0.1:23 (Telnet)` / 候補: `*IDN?`, `status`, `version`, `help`）<br>・`PLC (MELSEC / MC / Modbus / OMRON / KEYENCE)`（既定メモ: `127.0.0.1:5002 (MELSEC MC / Modbus 502)` / 候補: `D100 1W読出`, `D100 10W読出`, `4x0001 1W読出`, `DM100 1W読出`, `RD DM100`）<br>・`LXI / SCPI 計測器 (Raw / VXI-11 / HiSLIP)`（既定メモ: `127.0.0.1:5025 (LXI Raw / SCPI)` / 候補: `MEAS:VOLT:DC?`, `*IDN?`, `MEAS:CURR:DC?`, `SYST:ERR?`） |
+| **`タスク番号:`** | ドロップダウン | `P1 (Term タスク 1)` 〜 `P10 (Term タスク 10)` から選択します。 |
+| **`接続先メモ:`** | テキスト入力 | シートのヘッダ部に記録する接続先メモ（COM ポートや IP:ポート等）を任意編集できます。 |
+| **`送信コマンド:`** | コンボ（自由入力可） | モード別の頻出コマンド候補から選択するか、任意の送信コマンド文字列を直接入力します。 |
+| **生成先ラジオボタン** | ラジオボタン | **`新しいワークシートを作成`**（既定・`新規シート名:` 既定 `通信計測_P1`〜`通信計測_P10`、同名シート存在時は自動連番）または **`アクティブシートの選択セルへ配置`** を選びます。 |
+| **`Start / Step 一括実行ボタンを自動配置する`** | チェックボックス | ON（既定）にすると、シート上部に 4 列の `Start` / `Step` 制御ブロックを自動配置します。 |
+| **`計測結果出力領域（合否判定数式・名前定義付き）を作成する`** | チェックボックス | ON（既定）にすると、結果セルの名前定義と合否判定数式を備えた計測結果出力テーブルを自動作成します。 |
+| **`計測シートを作成`** / **`キャンセル`** | ボタン | 入力内容を検証してシートを自動生成します（ロード済みコマンド一覧に該当プロトコルの `Open` / `Send` / `Close` がある場合は正規の ActiveX シーケンス行を配置し、未ロード時はそのまま編集・準備できる構造化テンプレートを生成します）。 |
 
 ---
 
@@ -210,7 +235,7 @@ Excel リボンから Term ツールを起動する際やシートへシーケ�
 本システムの動作環境や装飾スタイル情報は、以下の設定ファイルに一元管理されています（メイン画面の `[設定(S)] ➔ [設定(S)...]` から開く環境設定ダイアログにて保存先確認や表示言語切替を行い、 **`[ OK ]`** ボタンで確定、 **`[ キャンセル ]`** ボタンで破棄できます）。
 
 *   **保存先パス** : `%USERPROFILE%\Desktop\Monaca\Setting.xml`（既定のデスクトップ `Monaca` フォルダ）
-*   **ファイル形式** : XML 形式（全製品共通の `Common` テーブル、およびタスク別の `Monaca Term` / `Monaca Term-2`〜`Monaca Term-10` テーブルで構成）
+*   **ファイル形式** : XML 形式（全製品共通の `Common` テーブル、およびタスク別の `Term` / `Term-2`〜`Term-10` テーブルで構成）
 
 ### ① 主な記録内容と設定詳細
 
@@ -218,13 +243,13 @@ Excel リボンから Term ツールを起動する際やシートへシーケ�
 | :--- | :--- | :--- | :--- |
 | **Excelスタイル関連** | `Common` / `Styles` | 単体実行行 9 キー（`Label`, `WaitLabel`, `WaitValue`, `CommandLabel`, `CommandValue`, `ResultLabel`, `ResultValue`, `ParamHelp`, `ParamValue`）<br>制御ブロック 6 キー（`StartButton`, `StepButton`, `StartLabel`, `StartValue`, `CurrentLabel`, `CurrentValue`）<br>環境起動ブロック 5 キー（`EnvButton`, `EnvOptionLabel`, `EnvOptionValue`, `EnvFilesLabel`, `EnvFilesValue`） | 各キーにつきカンマ（`,`）区切り 1 行 CSV 形式（4 辺罫線は `:` 区切り）で背景色・罫線・フォント・配置・列幅（制御ブロック 6 キーは列幅除外）を保持します（旧形式の設定が存在する場合は自動移行）。 |
 | **シーケンス実行上限** | `Common` / `Sequence` | `MaxRows`（既定 `500`）<br>`MaxExecutionSteps`（既定 `10000`） | シーケンス走査時の最大行数および `Start` 連続実行時の無限ループ防止上限ステップ数を指定します。 |
-| **通信モード・コマンド集** | `Monaca Term` / `ModeSetting`, `Command` | `ModeTerm`（通信モード）、`SELECT`（有効選択数）、`COMMAND00`〜（`タイトル,CSVパス`） | タスクごとの選択中通信モード、およびコマンド集タブで登録・有効化されたマクロスクリプト一覧を保持します。 |
-| **基本通信設定（COM / Telnet / Modbus）** | `Monaca Term` / `Comm`, `Telnet`, `ModbusRTU`, `ModbusSocket` | `CommPort`, `BaudRate`, `Parity`, `DataBits`, `StopBits`, `Handshake`, `Echo`, `WaitPrompt` / `HostIp`, `Port`, `ConnectTimeoutSec`, `LocalEcho`, `NewLine` / `SelectedChannel`, `CH01`〜`CH32` | シリアル（UART）条件、Telnet 接続条件、および Modbus RTU / Modbus TCP の全 32 チャネル設定をタスク別に保持します。 |
-| **PLC拡張設定（MELSEC / OMRON / KEYENCE）** | `Monaca Term` / `MELSEC`, `MELSEC_MC`, `OMRON_FINS`, `KEYENCE_KV` | `PortName`, `ProtocolType`, `StationNo`, `PcNo` / `Host`, `Port`, `Protocol`, `NetworkNo`, `FrameFormat` / `DestNet`, `DestNode`, `SrcNode`, `UnitNo` / `SerialPortName`, `SerialFormat`, `DefaultDataSuffix`, `AutoSessionHandshake`, `TimeoutMs` 等 | 三菱電機 MELSEC（計算機リンク・MCプロトコル QnA 互換 3E/4E フレーム）、オムロン FINS / HostLink、およびキーエンス KV 上位リンクの通信パラメータをタスク別に保持します。 |
-| **LXI 6 拡張設定（`LxiRaw`〜`LxiMulti`）** | `Monaca Term` / `LXI_RAW`, `LXI_VXI11`, `LXI_HISLIP`, `LXI_EVENT`, `LXI_SYNC`, `LXI_MULTI` | `Host`, `Port`, `IpPreference`, `SubAddress`, `TimeoutMs`, `UseTls` 等 | LXI 規格 6 拡張の接続先ホスト（IPv4 / IPv6）・ポート・IP 優先モード・サブアドレス・タイムアウト・TLS 2.0 設定をタスク別に保持します。 |
-| **システムログ設定** | `Monaca Term` / `Log` | `Dir` / `File` / `Level` | ログ保存先フォルダ、ファイル名、および出力レベル（全 8 種類：`Test`, `Debug`, `Warning`, `Error`, `Save`, `Info`, `Critical`, `None`）を指定します。 |
-| **画面の位置・サイズ** | `Monaca Term` / `Point` | 各画面識別名 | メイン画面および **コマンド編集画面** の表示座標・ウィンドウサイズ・画面スケール情報（5 要素）、ならびに **プロパティ設定画面** の表示座標 `(X, Y)`（2 要素）を保持します。 |
-| **表示フォント・表示制御・言語設定** | `Monaca Term` / `Properties`<br>`Common` / `Properties`, `System` | `Font` / `VisibleCont` / `Language` | ターミナルログ表示フォント設定（`[フォント名],[サイズ],[スタイル],[文字色]`）、コマンド編集画面の非公開コマンド隠蔽状態（`VisibleCont`）、および UI 表示言語（`""`, `"ja-JP"`, `"en-US"`）を保持します。 |
+| **通信モード・コマンド集** | `Term` / `ModeSetting`, `Command` | `ModeTerm`（通信モード）、`SELECT`（有効選択数）、`COMMAND00`〜（`タイトル,CSVパス`） | タスクごとの選択中通信モード、およびコマンド集タブで登録・有効化されたマクロスクリプト一覧を保持します。 |
+| **基本通信設定（COM / Telnet / Modbus）** | `Term` / `Comm`, `Telnet`, `ModbusRTU`, `ModbusSocket` | `CommPort`, `BaudRate`, `Parity`, `DataBits`, `StopBits`, `Handshake`, `Echo`, `WaitPrompt` / `HostIp`, `Port`, `ConnectTimeoutSec`, `LocalEcho`, `NewLine` / `SelectedChannel`, `CH01`〜`CH32` | シリアル（UART）条件、Telnet 接続条件、および Modbus RTU / Modbus TCP の全 32 チャネル設定をタスク別に保持します。 |
+| **PLC拡張設定（MELSEC / OMRON / KEYENCE）** | `Term` / `MELSEC`, `MELSEC_MC`, `OMRON_FINS`, `KEYENCE_KV` | `PortName`, `ProtocolType`, `StationNo`, `PcNo` / `Host`, `Port`, `Protocol`, `NetworkNo`, `FrameFormat` / `DestNet`, `DestNode`, `SrcNode`, `UnitNo` / `SerialPortName`, `SerialFormat`, `DefaultDataSuffix`, `AutoSessionHandshake`, `TimeoutMs` 等 | 三菱電機 MELSEC（計算機リンク・MCプロトコル QnA 互換 3E/4E フレーム）、オムロン FINS / HostLink、およびキーエンス KV 上位リンクの通信パラメータをタスク別に保持します。 |
+| **LXI 6 拡張設定（`LxiRaw`〜`LxiMulti`）** | `Term` / `LXI_RAW`, `LXI_VXI11`, `LXI_HISLIP`, `LXI_EVENT`, `LXI_SYNC`, `LXI_MULTI` | `Host`, `Port`, `IpPreference`, `SubAddress`, `TimeoutMs`, `UseTls` 等 | LXI 規格 6 拡張の接続先ホスト（IPv4 / IPv6）・ポート・IP 優先モード・サブアドレス・タイムアウト・TLS 2.0 設定をタスク別に保持します。 |
+| **システムログ設定** | `Term` / `Log` | `Dir` / `File` / `Level` | ログ保存先フォルダ、ファイル名、および出力レベル（全 8 種類：`Test`, `Debug`, `Warning`, `Error`, `Save`, `Info`, `Critical`, `None`）を指定します。 |
+| **画面の位置・サイズ** | `Term` / `Point` | 各画面識別名 | メイン画面および **コマンド編集画面** の表示座標・ウィンドウサイズ・画面スケール情報（5 要素）、ならびに **プロパティ設定画面** の表示座標 `(X, Y)`（2 要素）を保持します。 |
+| **表示フォント・表示制御・言語設定** | `Term` / `Properties`<br>`Common` / `Properties`, `System` | `Font` / `VisibleCont` / `Language` | ターミナルログ表示フォント設定（`[フォント名],[サイズ],[スタイル],[文字色]`）、コマンド編集画面の非公開コマンド隠蔽状態（`VisibleCont`）、および UI 表示言語（`""`, `"ja-JP"`, `"en-US"`）を保持します。 |
 
 ### ② 保守・管理について
 *   **設定のバックアップ** : PC 移行時は `Setting.xml` を移行先の `%USERPROFILE%\Desktop\Monaca\` へコピーすることで、通信条件や 20 キーのスタイル設定をそのまま引き継げます。
@@ -273,7 +298,29 @@ Excel リボンから Term ツールを起動する際やシートへシーケ�
 
 ---
 
-## 📚 8. マクロコマンド・関連マニュアル一覧
+## 🧩 8. 新規サンプル 4 セット ＆ Monaca シリーズ共通運用機能（`C-1`〜`C-3`）
+
+### 8.1 TermAddIn 新規サンプル 4 セットのご案内
+
+| 対応機能 | サンプル名 | 主な体験内容 |
+| :---: | :--- | :--- |
+| **`T-1`** | `Term_ProfileLaunch_Sample` | シート起動ボタンへ `--profile=DMM_LxiRaw` を指定し、`DMM_LxiRaw.xml` 自動適用で即計測 |
+| **`T-2`** | `Term_GuiParser_Extract_Sample` | GUI 応答パーサ・ルールビルダーで生成したカンマ区切り／固定長／ヘッダ付き応答の抽出実行 |
+| **`T-3`** | `Term_PlcHandshake_Watch_Sample` | PLC 開始ビット ON 待ち ➔ `D100` 測定値読出 ➔ 完了ビット書込のハンドシェイク模擬体験 |
+| **`T-4`** | `Term_AutoReconnect_Endurance_Sample` | 一時通信障害発生時の自動再接続＆リトライによる耐久シーケンス完走検証 |
+
+### 8.2 Monaca シリーズ共通運用機能（`C-1`〜`C-3`）＆ 統合サンプル
+
+VisionAddIn・DBAddIn・TermAddIn・GpibAddIn の全 4 製品で統一された運用基盤を利用できます。
+
+* **`--profile=` 4 製品完全統一（`C-1`）**: シート上の「環境起動」ボタンへ `--profile=<プロファイル名>` を指定するだけで、Term（`Desktop\Monaca\Term\*.xml`）・GPIB（`Desktop\Monaca\GPIB\*.xml`）・Vision（`Desktop\Monaca\Vision\*.xml`）・DB（`Desktop\Monaca\DB\*.xml`）の全 4 製品で同じ手順により設定を自動適用起動できます。
+* **シーケンス実行時間プロファイラ（`C-2`）**: 各ステップの実行所要時間（ms）を自動計測し、ボトルネックとなっている重いステップを Excel 上で色分け表示・上位一覧出力してタクトタイム改善を支援します。
+* **現場 PC 移行パック（`.monacapack.zip`）（`C-3`）**: 複数製品のプロファイル XML・シーケンス CSV・テンプレート Excel を 1 つの `.monacapack.zip` へ一括エクスポート／インポートでき、開発 PC から現場 PC への横展開を数分で完了できます（DPAPI 暗号化パスワードは安全のため移行先 PC で再入力ガイドが表示されます）。
+* **4 製品フルライン統合サンプル（`Monaca_FullLine_Integration_Sample`）**: `GPIB`（電気計測）＋ `Term`（PLC ハンドシェイク）＋ `Vision`（外観検査）＋ `DB`（ロット一括登録・管理図更新）を 1 ブックで一気通貫体験できる統合サンプルと移行パック見本（`Monaca_FullLine_Pack.monacapack.zip`）を収録しています（各エミュレータ・模擬モードにより実機なしで完走可能）。
+
+---
+
+## 📚 9. マクロコマンド・関連マニュアル一覧
 
 本アドインのシーケンス内で利用可能な Term 固有通信コマンド（ **13 ドメイン・116 コマンド** ）および全製品共通基盤コマンド（ **7 ドメイン・64 コマンド** ）のリファレンス案内です（ **総合計 180 コマンド** ）。
 

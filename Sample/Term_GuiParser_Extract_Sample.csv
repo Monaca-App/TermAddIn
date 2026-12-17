@@ -1,0 +1,70 @@
+; ==============================================================================
+; Term Macro Script: GUI 応答パーサ・ルールビルダー抽出サンプル
+; 生成AI: Antigravity (Gemini 3.1 Pro (Medium))
+; 対象システム: シリアル対話型計測器 (カンマ区切り・固定長応答パース)
+; ==============================================================================
+TITLE, "Term_GuiParser_Extract_Sample - GUI応答パーサ抽出"
+
+; ------------------------------------------------------------------------------
+; コマンド定義: PARSER_COM_OPEN (COM ポート接続)
+; ------------------------------------------------------------------------------
+COMMAND, "PARSER_COM_OPEN"
+,PARAM, PORT_NAME, List, "COMポート", "COM10", "COM1", "COM3", "COM20"
+,PARAM, BAUD, List, "ボーレート", "9600", "19200", "38400", "115200"
+,PARAM, PARITY, List, "パリティ", "N", "E", "O"
+,PARAM, DATA_BITS, List, "データ長", "8", "7"
+,PARAM, STOP_BITS, List, "ストップビット", "1", "2"
+,PARAM, FLOW_CTRL, List, "フロー制御", "NONE", "RTSCTS", "XONXOFF"
+,PARAM, TX_DELIM, List, "送信改行コード", "TXCRLF", "TXCR", "NON"
+,PARAM, DATA_MODE, List, "受信データモード", "ASCII", "BIN"
+,PARAM, ECHO, List, "エコー", "OFF", "ON"
+
+,SEQUENCE, 10, Com_Mode, "$BAUD$,$PARITY$,$DATA_BITS$,$STOP_BITS$", "$FLOW_CTRL$", "$TX_DELIM$", "$DATA_MODE$", "$ECHO$"
+,SEQUENCE, 20, Com_Open, "$PORT_NAME$"
+,SEQUENCE, 30, Exit
+
+; ------------------------------------------------------------------------------
+; コマンド定義: PARSER_EXTRACT_CSV (カンマ区切り 3 列目数値抽出)
+; ------------------------------------------------------------------------------
+COMMAND, "PARSER_EXTRACT_CSV", "RESULT_DATA"
+,PARAM, QUERY_CMD, Text, "計測要求コマンド", "MEAS:ALL?"
+,PARAM, PROMPT_STR, Text, "応答プロンプト", ">"
+,PARAM, TIMEOUT_MS, Text, "待機タイムアウト(ms)", "5000"
+,PARAM, TARGET_LINE, Text, "抽出対象行番号", "1"
+,PARAM, RAW_LINE, Work, "受信行ワーク", ""
+,PARAM, RESULT_DATA, Range, "抽出測定値", ""
+
+,SEQUENCE, 10, Com_Send, "$QUERY_CMD$"
+,SEQUENCE, 20, Com_WaitPrompt, "$PROMPT_STR$", "$TIMEOUT_MS$", #ERR_TIMEOUT#
+,SEQUENCE, 30, Get_Line, "RAW_LINE", "$TARGET_LINE$"
+,SEQUENCE, 40, Set_Data, "RESULT_DATA", "%*s,%*s,%f", "%0.6f"
+,SEQUENCE, 50, Exit
+,SEQUENCE, #ERR_TIMEOUT#, Set_Data, "RESULT_DATA", "ERROR_TIMEOUT"
+,SEQUENCE, 70, Exit
+
+; ------------------------------------------------------------------------------
+; コマンド定義: PARSER_EXTRACT_FIXED (固定長プレフィックス抽出)
+; ------------------------------------------------------------------------------
+COMMAND, "PARSER_EXTRACT_FIXED", "RESULT_DATA"
+,PARAM, QUERY_CMD, Text, "重量取得コマンド", "Q"
+,PARAM, PROMPT_STR, Text, "応答プロンプト", ">"
+,PARAM, TIMEOUT_MS, Text, "待機タイムアウト(ms)", "5000"
+,PARAM, TARGET_LINE, Text, "抽出対象行番号", "1"
+,PARAM, RAW_LINE, Work, "受信行ワーク", ""
+,PARAM, RESULT_DATA, Range, "抽出重量値", ""
+
+,SEQUENCE, 10, Com_Send, "$QUERY_CMD$"
+,SEQUENCE, 20, Com_WaitPrompt, "$PROMPT_STR$", "$TIMEOUT_MS$", #ERR_TIMEOUT#
+,SEQUENCE, 30, Get_Line, "RAW_LINE", "$TARGET_LINE$"
+,SEQUENCE, 40, Set_Data, "RESULT_DATA", "ST,GS,%f", "%0.3f"
+,SEQUENCE, 50, Exit
+,SEQUENCE, #ERR_TIMEOUT#, Set_Data, "RESULT_DATA", "ERROR_TIMEOUT"
+,SEQUENCE, 70, Exit
+
+; ------------------------------------------------------------------------------
+; コマンド定義: PARSER_COM_CLOSE (COM ポート切断)
+; ------------------------------------------------------------------------------
+COMMAND, "PARSER_COM_CLOSE"
+
+,SEQUENCE, 10, Com_Close
+,SEQUENCE, 20, Exit

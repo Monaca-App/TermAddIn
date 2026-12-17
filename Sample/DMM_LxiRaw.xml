@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<TermProfile Version="1.0" Name="DMM_LxiRaw">
+  <Connection CommMode="LxiRaw" Host="127.0.0.1" Port="5025" NewLineMode="CRLF" />
+  <Serial ComPort="COM1" BaudRate="9600" DataBits="8" Parity="None" StopBits="One" FlowControl="None" />
+  <AutoReconnect Enabled="true" RetryIntervalMs="2000" MaxRetryCount="5" UseExponentialBackoff="true" MaxBackoffIntervalMs="30000" HeartbeatEnabled="true" HeartbeatIntervalMs="10000" HeartbeatCommand="*IDN?" />
+  <Description>Keysight 34461A 互換 LXI Raw Socket DMM 向け標準通信プロファイル（--profile=DMM_LxiRaw 指定用）</Description>
+</TermProfile>

@@ -1,0 +1,87 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420">
+  <defs>
+    <style>
+      .f { font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif; }
+      .title { font-size: 13px; font-weight: 700; fill: #0f172a; }
+      .sec { font-size: 11.5px; font-weight: 700; fill: #1e293b; }
+      .lbl { font-size: 11px; fill: #334155; }
+      .val { font-size: 11px; font-weight: 600; fill: #0f172a; }
+      .btn { font-size: 11px; font-weight: 700; fill: #144b9b; }
+      .note { font-size: 10.5px; fill: #334155; }
+    </style>
+    <filter id="sh" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.14"/>
+    </filter>
+    <filter id="sh2" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <rect width="920" height="420" fill="#eef2f6"/>
+
+  <!-- 左側: ヘルプ(H) メニューからの起動フロー -->
+  <rect x="20" y="24" width="290" height="226" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#sh)"/>
+  <path d="M28,24 H302 A8,8 0 0 1 310,32 V52 H20 V32 A8,8 0 0 1 28,24 Z" fill="#1e3a8a"/>
+  <text x="34" y="42" class="f" style="font-size:12px;font-weight:700;fill:#ffffff;">Monaca Term メイン画面</text>
+
+  <!-- メニューバー -->
+  <rect x="21" y="53" width="288" height="24" fill="#ffffff"/>
+  <line x1="20" y1="77" x2="310" y2="77" stroke="#e2e8f0"/>
+  <text x="30" y="69" class="f lbl">ファイル(F)  ...  支援ツール(T)</text>
+  <rect x="220" y="55" width="70" height="20" rx="3" fill="#dbeafe" stroke="#60a5fa"/>
+  <text x="255" y="69" text-anchor="middle" class="f val" style="fill:#1d4ed8;">ヘルプ(H)</text>
+
+  <!-- ヘルププルダウン -->
+  <rect x="78" y="84" width="218" height="108" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" filter="url(#sh2)"/>
+  <text x="94" y="108" class="f lbl">操作説明書(M)...</text>
+  <rect x="84" y="116" width="206" height="26" rx="4" fill="#dbeafe"/>
+  <text x="94" y="133" class="f val" style="fill:#1e40af;">はじめての接続ガイド(G)...</text>
+  <line x1="90" y1="150" x2="284" y2="150" stroke="#e2e8f0"/>
+  <text x="94" y="172" class="f lbl">バージョン情報(A)...</text>
+
+  <text x="34" y="218" class="f note">※ メイン画面には組み込まず、必要な</text>
+  <text x="34" y="234" class="f note">　 ときだけ別ダイアログで開けます。</text>
+
+  <!-- 矢印 -->
+  <path d="M296,129 L356,129" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="5,3"/>
+  <polygon points="352,123 364,129 352,135" fill="#2563eb"/>
+
+  <!-- 右側: 独立ダイアログ「はじめての接続ガイド」 -->
+  <rect x="366" y="20" width="532" height="316" rx="8" fill="#f8fafc" stroke="#2563eb" stroke-width="1.8" filter="url(#sh2)"/>
+  <path d="M374,20 H890 A8,8 0 0 1 898,28 V50 H366 V28 A8,8 0 0 1 374,20 Z" fill="#1e3a8a"/>
+  <text x="382" y="40" class="f" style="font-size:12.5px;font-weight:700;fill:#ffffff;">はじめての接続ガイド（別ダイアログ・モードレス表示）</text>
+  <text x="878" y="40" class="f" style="font-size:12px;fill:#e2e8f0;">×</text>
+
+  <text x="384" y="74" class="f" style="font-size:11.2px;font-weight:700;fill:#1e3a8a;">上から順番にボタンを押すだけで、「設定 → 接続 → テスト送信」まで最短手順で疎通確認できます。</text>
+
+  <!-- Step 1 Card -->
+  <rect x="384" y="88" width="496" height="58" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <rect x="396" y="100" width="198" height="34" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>
+  <text x="495" y="121" text-anchor="middle" class="f btn">① 機器・プロトコル選択</text>
+  <text x="606" y="114" class="f note">プロパティ設定画面を開いて、汎用・PLC・</text>
+  <text x="606" y="130" class="f note">LXI の通信条件（IP / ポート / COM）を設定します。</text>
+
+  <!-- Step 2 Card -->
+  <rect x="384" y="156" width="496" height="58" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <rect x="396" y="168" width="198" height="34" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>
+  <text x="495" y="189" text-anchor="middle" class="f btn">② ローカル接続先へ自動接続</text>
+  <text x="606" y="182" class="f note">稼働中のローカル通信ターゲット（TermEmulator）</text>
+  <text x="606" y="198" class="f note">または c2c 仮想 COM を自動検出して接続します。</text>
+
+  <!-- Step 3 Card -->
+  <rect x="384" y="224" width="496" height="58" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <rect x="396" y="236" width="198" height="34" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>
+  <text x="495" y="257" text-anchor="middle" class="f btn">③ テスト送信 (*IDN? 等)</text>
+  <text x="606" y="250" class="f note">現在の接続先へ代表テスト電文 (*IDN?) を送信し、</text>
+  <text x="606" y="266" class="f note">応答と色分けログ（TX青 / RX緑 / ERR赤）を確認します。</text>
+
+  <!-- Footer Close Button -->
+  <rect x="786" y="294" width="94" height="28" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="833" y="312" text-anchor="middle" class="f val">閉じる</text>
+
+  <!-- 下部補足バー -->
+  <rect x="20" y="352" width="878" height="50" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="36" y="373" class="f sec" style="fill:#1e40af;">モードレス設計のポイント</text>
+  <text x="36" y="391" class="f note">・別ダイアログを開いたままメイン画面のターミナルログやプロパティ画面を並行操作できます。起動時に自動で開くことはありません。</text>
+</svg>

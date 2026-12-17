@@ -1,0 +1,56 @@
+; ==============================================================================
+; Term Macro Script: PLC ハンドシェイク・レジスタ監視サンプル (MCプロトコル 3E)
+; 生成AI: Antigravity (Gemini 3.1 Pro (Medium))
+; 対象システム: 三菱電機 MELSEC シーケンサ (開始ビット待ち -> D100読出 -> 完了ビット書込)
+; ==============================================================================
+TITLE, "Term_PlcHandshake_Watch_Sample - PLC ハンドシェイク監視"
+
+; ------------------------------------------------------------------------------
+; コマンド定義: PLCHS_MC_OPEN (MC プロトコル接続)
+; ------------------------------------------------------------------------------
+COMMAND, "PLCHS_MC_OPEN"
+,PARAM, NET_NO, List, "ネットワーク番号", "0", "1", "2"
+,PARAM, PC_NO, List, "PC番号", "255", "0", "1"
+,PARAM, FRAME_FMT, List, "フレーム形式", "Binary", "ASCII", "Binary4E", "ASCII4E"
+,PARAM, HOST_IP, List, "接続先IP", "127.0.0.1", "192.168.0.10", "192.168.1.10"
+,PARAM, PORT_NO, List, "ポート番号", "5002", "5000", "5001"
+
+,SEQUENCE, 10, Mc_Mode, "$NET_NO$", "$PC_NO$", "$FRAME_FMT$"
+,SEQUENCE, 20, Mc_Open, "$HOST_IP$", "$PORT_NO$"
+,SEQUENCE, 30, Exit
+
+; ------------------------------------------------------------------------------
+; コマンド定義: PLCHS_HANDSHAKE_RUN (開始ビット待ち -> 測定値読出 -> 完了ビット書込)
+; ------------------------------------------------------------------------------
+COMMAND, "PLCHS_HANDSHAKE_RUN", "RESULT_DATA"
+,PARAM, START_BIT, Text, "開始ビットアドレス", "M10"
+,PARAM, MEAS_REG, Text, "測定値レジスタ", "D100"
+,PARAM, DONE_BIT, Text, "完了ビットアドレス", "M11"
+,PARAM, POLL_MS, List, "ポーリング間隔(ms)", "200", "100", "500", "1000"
+,PARAM, MAX_POLL, List, "最大待機回数", "25", "10", "50", "100"
+,PARAM, RESULT_DATA, Range, "読出測定値", ""
+,PARAM, START_FLG, Work, "開始ビット状態", "0"
+,PARAM, MEAS_VAL, Work, "読出ワード値", ""
+,PARAM, POLL_CNT, Work, "待機カウンタ", "0"
+
+,SEQUENCE, 10, Param_Set, "PLCHS_HANDSHAKE_RUN", "0", "POLL_CNT"
+,SEQUENCE, #WAIT_START_BIT#, Mc_ReadBit, "$START_BIT$", "1", "START_FLG"
+,SEQUENCE, 30, Judge, EQU, "$START_FLG$", "1", #POLL_NEXT#
+,SEQUENCE, 40, Mc_ReadWord, "$MEAS_REG$", "1", "MEAS_VAL", "DEC"
+,SEQUENCE, 50, Set_Data, "RESULT_DATA", "R:%s", "%s"
+,SEQUENCE, 60, Mc_WriteBit, "$DONE_BIT$", "1"
+,SEQUENCE, 70, Exit
+,SEQUENCE, #POLL_NEXT#, Param_Add, "PLCHS_HANDSHAKE_RUN", "POLL_CNT", "1"
+,SEQUENCE, 90, Judge, LT, $POLL_CNT$, $MAX_POLL$, #WAIT_TIMEOUT#
+,SEQUENCE, 100, Wait, $POLL_MS$
+,SEQUENCE, 110, Jump, #WAIT_START_BIT#
+,SEQUENCE, #WAIT_TIMEOUT#, Set_Data, "RESULT_DATA", "ERROR_WAIT_START_TIMEOUT"
+,SEQUENCE, 130, Exit
+
+; ------------------------------------------------------------------------------
+; コマンド定義: PLCHS_MC_CLOSE (MC プロトコル切断)
+; ------------------------------------------------------------------------------
+COMMAND, "PLCHS_MC_CLOSE"
+
+,SEQUENCE, 10, Mc_Close
+,SEQUENCE, 20, Exit

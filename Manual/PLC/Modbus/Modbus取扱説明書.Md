@@ -5,7 +5,7 @@
 
 ---
 
-本書は、 **TermAddIn_Modbus** （`TermAnalysis.Modbus.dll`：Modbus RTU / ASCII / TCP 通信エクステンション）の **取扱説明書 兼 機能解説書** です。Modbus 規格の基礎仕組み、プロパティ設定画面の **「Modbus RTU」／「Modbus TCP」タブ** 、 **TermEmulator の `[Modbus]` 仮想スレーブタブ** 、および全 5 コマンドのリファレンスを 1 冊にまとめています。
+本書は、 **TermAddIn_Modbus** （`TermAnalysis.Modbus.dll`：Modbus RTU / ASCII / TCP 通信エクステンション）の **取扱説明書 兼 機能解説書** です。Modbus 規格の基礎仕組み、プロパティ設定画面の **「Modbus RTU」／「Modbus TCP」タブ** 、 **TermEmulator の `[Modbus]` 仮想スレーブタブ** 、および全 6 コマンドのリファレンスを 1 冊にまとめています。
 
 * **必須拡張ライセンス**: **`TermAddIn_Modbus.License`** （組み込み先: `TermAnalysis.Modbus.dll`、`TermEmulator` と相互共用）
 
@@ -22,7 +22,7 @@
 - [1. 機能概要と基礎知識（はじめての方へ）](#1-機能概要と基礎知識はじめての方へ)
 - [2. プロパティ設定画面：「Modbus RTU」／「Modbus TCP」タブの詳細](#2-プロパティ設定画面modbus-rtumodbus-tcpタブの詳細)
 - [3. TermEmulator 仮想スレーブ設定：「[Modbus]」タブの詳細](#3-termemulator-仮想スレーブ設定modbus-タブの詳細)
-- [4. マクロコマンド一覧（全 5 コマンド）](#4-マクロコマンド一覧全-5-コマンド)
+- [4. マクロコマンド一覧（全 6 コマンド）](#4-マクロコマンド一覧全-6-コマンド)
 
 ---
 
@@ -117,7 +117,7 @@ Modbus は「パソコン（マスタ）が質問し、機器（スレーブ）�
 
 ---
 
-## 4. マクロコマンド一覧（全 5 コマンド）
+## 4. マクロコマンド一覧（全 6 コマンド）
 
 * **[Modbus_Open](./Modbus_Open.Md)** / **[Modbus_Close](./Modbus_Close.Md)**
   * **概要**: 伝送モード（`"RTU"` / `"ASCII"` / `"TCP"`）、接続先ポート／IP、ボーレート／TCP ポート、既定スレーブ局番（`0`〜`255`）、および登録チャネル（`CH1`〜`CH32`）を指定して Modbus 通信回線を排他接続オープン（`Modbus_Open`、0〜5 引数）、および切断（`Modbus_Close`）します。
@@ -128,6 +128,11 @@ Modbus は「パソコン（マスタ）が質問し、機器（スレーブ）�
   * **概要**: Modbus 伝送モード（`"RTU"` / `"ASCII"` / `"TCP"`）および UART 通信条件・フロー制御を設定します（最低 1 引数必須。CRC-16 / LRC / MBAP ヘッダはエンジン側で自動計算・検証）。
   * **書式**: `,SEQUENCE, [ステップキー], Modbus_Mode, "[モード(RTU/ASCII/TCP)]", "[UART条件(任意)]", "[フロー制御(任意)]"`
   * **指定例**: `,SEQUENCE, 10, Modbus_Mode, "RTU", "$BAUD$,$PARITY$,$DATA_BITS$,$STOP_BITS$", "$FLOW_CTRL$"`
+* **[Modbus_SetChannel](./Modbus_SetChannel.Md)**
+  * **概要**: プロパティ画面の登録チャネル（`CH1`〜`CH32` または `ALL` 一括）に対し、COM ポート・通信条件・フロー制御・IP/ポート・スレーブ/Unit ID・各種タイムアウト・リトライ回数・DTR/RTS/KeepAlive を設定し、設定ファイルへ永続化します（空文字・省略引数は既存値維持）。
+  * **書式（RTU / ASCII）**: `,SEQUENCE, [ステップキー], Modbus_SetChannel, "RTU", "<CH1〜CH32/ALL>", "[ComPort]", "[UART条件]", "[フロー制御]", "[Slave]", "[受信TO]", "[送信TO]", "[リトライ]", "[DTR]", "[RTS]"`
+  * **書式（TCP）**: `,SEQUENCE, [ステップキー], Modbus_SetChannel, "TCP", "<CH1〜CH32/ALL>", "[Host/IP]", "[Port]", "[UnitId]", "[接続TO]", "[受信TO]", "[送信TO]", "[リトライ]", "[KeepAlive]"`
+  * **指定例**: `,SEQUENCE, 10, Modbus_SetChannel, "RTU", "CH1", "COM10", "9600,E,8,1", "NONE", 1, 3000, 3000, 3, "true", "true"`
 * **[Modbus_Read](./Modbus_Read.Md)**
   * **概要**: 指定スレーブからコイル（`"FC01"` / `"1"`）、入力ステータス（`"FC02"` / `"2"`）、保持レジスタ（`"FC03"` / `"3"`）、または入力レジスタ（`"FC04"` / `"4"`）を指定点数分読み出し、格納先パラメータへ格納します（※16 進アドレスは `"0x0010"` のように必ず `0x` 接頭辞を付与してください）。
   * **書式**: `,SEQUENCE, [ステップキー], Modbus_Read, [スレーブ局番], "[ファンクション]", [開始アドレス], [点数], "[格納先キー]"`

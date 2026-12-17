@@ -1,0 +1,65 @@
+; ==============================================================================
+; Term Macro Script: 長時間耐久試験・自動再接続リトライサンプル (LxiRaw)
+; 生成AI: Antigravity (Gemini 3.1 Pro (Medium))
+; 対象システム: LXI Raw Socket 計測器 (瞬断時自動再接続・耐久試験継続検証)
+; ==============================================================================
+TITLE, "Term_AutoReconnect_Endurance_Sample - 長時間耐久試験・自動再接続"
+
+; ------------------------------------------------------------------------------
+; コマンド定義: ENDUR_LXI_OPEN (初期接続)
+; ------------------------------------------------------------------------------
+COMMAND, "ENDUR_LXI_OPEN"
+,PARAM, HOST_IP, Text, "接続先IP", "127.0.0.1"
+,PARAM, PORT_NO, Text, "TCPポート番号", "5025"
+,PARAM, TIMEOUT_MS, Text, "通信タイムアウト(ms)", "3000"
+,PARAM, ALIAS, List, "セッションエイリアス", "default"
+
+,SEQUENCE, 10, LxiRaw_Open, "$HOST_IP$", $PORT_NO$, $TIMEOUT_MS$, "$ALIAS$"
+,SEQUENCE, 20, LxiRaw_Send, "*CLS"
+,SEQUENCE, 30, Exit
+
+; ------------------------------------------------------------------------------
+; コマンド定義: ENDUR_RUN_CYCLE (自動再接続リトライ付き連続耐久計測)
+; ------------------------------------------------------------------------------
+COMMAND, "ENDUR_RUN_CYCLE", "RESULT_DATA"
+,PARAM, HOST_IP, Text, "再接続先IP", "127.0.0.1"
+,PARAM, PORT_NO, Text, "再接続ポート番号", "5025"
+,PARAM, ALIAS, List, "セッションエイリアス", "default"
+,PARAM, COUNT, List, "耐久測定回数", "10", "5", "20", "50", "100"
+,PARAM, INTERVAL, List, "測定周期(ms)", "500", "200", "1000", "2000"
+,PARAM, RETRY_WAIT, List, "再接続待機間隔(ms)", "2000", "1000", "3000", "5000"
+,PARAM, MAX_RETRY, List, "最大再接続回数", "5", "3", "10"
+,PARAM, RESULT_DATA, Range, "耐久測定結果", ""
+,PARAM, RAW_VAL, Work, "受信ワーク値", ""
+,PARAM, LOOP_CNT, Work, "ループカウンタ", "0"
+,PARAM, RETRY_CNT, Work, "再接続試行カウンタ", "0"
+
+,SEQUENCE, 10, Param_Set, "ENDUR_RUN_CYCLE", "0", "LOOP_CNT"
+,SEQUENCE, 20, Param_Set, "ENDUR_RUN_CYCLE", "0", "RETRY_CNT"
+,SEQUENCE, #CYCLE_START#, LxiRaw_Query, ":READ?", "RAW_VAL", 3000
+,SEQUENCE, 40, Judge, NEQ, "$RAW_VAL$", "ERROR_TIMEOUT", #DO_RECONNECT#
+,SEQUENCE, 50, Judge, NEQ, "$RAW_VAL$", "", #DO_RECONNECT#
+,SEQUENCE, 60, Param_Set, "ENDUR_RUN_CYCLE", "0", "RETRY_CNT"
+,SEQUENCE, 70, Set_Data, "RESULT_DATA", "R:%f", "%0.6f"
+,SEQUENCE, 80, Param_Add, "ENDUR_RUN_CYCLE", "LOOP_CNT", "1"
+,SEQUENCE, 90, Judge, LT, $LOOP_CNT$, $COUNT$, #CYCLE_DONE#
+,SEQUENCE, 100, Wait, $INTERVAL$
+,SEQUENCE, 110, Jump, #CYCLE_START#
+,SEQUENCE, #DO_RECONNECT#, Param_Add, "ENDUR_RUN_CYCLE", "RETRY_CNT", "1"
+,SEQUENCE, 130, Judge, LE, $RETRY_CNT$, $MAX_RETRY$, #RECONNECT_ABORT#
+,SEQUENCE, 140, LxiRaw_Close, "$ALIAS$"
+,SEQUENCE, 150, Wait, $RETRY_WAIT$
+,SEQUENCE, 160, LxiRaw_Open, "$HOST_IP$", $PORT_NO$, 3000, "$ALIAS$"
+,SEQUENCE, 170, Jump, #CYCLE_START#
+,SEQUENCE, #RECONNECT_ABORT#, Set_Data, "RESULT_DATA", "ERROR_RECONNECT_EXCEEDED"
+,SEQUENCE, 190, Exit
+,SEQUENCE, #CYCLE_DONE#, Exit
+
+; ------------------------------------------------------------------------------
+; コマンド定義: ENDUR_LXI_CLOSE (試験終了切断)
+; ------------------------------------------------------------------------------
+COMMAND, "ENDUR_LXI_CLOSE"
+,PARAM, ALIAS, List, "切断エイリアス", "default", "ALL"
+
+,SEQUENCE, 10, LxiRaw_Close, "$ALIAS$"
+,SEQUENCE, 20, Exit

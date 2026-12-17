@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="940" height="510" viewBox="0 0 940 510">
   <defs>
     <filter id="winShadow" x="-3%" y="-3%" width="106%" height="108%">
@@ -76,11 +76,13 @@
       <path d="M 203 13 L 203 9 A 3 3 0 0 1 209 9 L 209 13" fill="none" stroke="#B45309" stroke-width="1.4" />
     </g>
 
-    <!-- ② 右上コマンド選択コンボボックス (txtNowCommand) -->
-    <rect x="256" y="37" width="282" height="26" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4" rx="3" />
-    <text x="266" y="54" class="mono" font-size="12" font-weight="700" fill="#1E3A8A">REG_READ</text>
-    <rect x="516" y="38" width="21" height="24" fill="#DBEAFE" />
-    <polygon points="522,48 531,48 526.5,54" fill="#1E40AF" />
+    <!-- ② 右上コマンド選択コンボボックス (txtNowCommand) + テンプレート/応答パーサ(T-2) -->
+    <rect x="242" y="37" width="194" height="26" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4" rx="3" />
+    <text x="250" y="54" class="mono" font-size="11.5" font-weight="700" fill="#1E3A8A">REG_READ</text>
+    <rect x="415" y="38" width="20" height="24" fill="#DBEAFE" />
+    <polygon points="421,48 429,48 425,54" fill="#1E40AF" />
+    <rect x="442" y="37" width="102" height="26" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.1" rx="3" />
+    <text x="493" y="54" class="ui" font-size="9.5" font-weight="700" fill="#92400E" text-anchor="middle">テンプレート / パーサ▼</text>
 
     <!-- ③ 中段 GroupBox: パラメータ (5段スロット + 省略CheckBox + 右端スクロールバー) -->
     <rect x="14" y="84" width="524" height="182" rx="4" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2" />
@@ -160,9 +162,10 @@
   <text x="614" y="140" class="callout-txt">・停止■：待機・ウェイト処理の強制中断</text>
   <text x="614" y="158" class="callout-txt">・鍵アイコン：Hide（非公開）コマンドの表示切替</text>
 
-  <text x="614" y="186" class="callout-title">② コマンド選択コンボボックス</text>
+  <text x="614" y="186" class="callout-title">② コマンド選択 ＆ テンプレート／応答パーサ</text>
   <text x="614" y="204" class="callout-txt">・切り替えると中段の入力枠が対象コマンド専用の</text>
-  <text x="614" y="220" class="callout-txt">  パラメータ構成へ自動的に再構築されます。</text>
+  <text x="614" y="220" class="callout-txt">  パラメータ構成へ自動再構築。テンプレートメニュー</text>
+  <text x="614" y="234" class="callout-txt">  から「GUI 応答パーサ・ルールビルダー(T-2)」起動可。</text>
 
   <text x="614" y="248" class="callout-title">③ パラメータ入力枠（5段スロット）</text>
   <text x="614" y="266" class="callout-txt">・左枠に CSV の［表示名］、右枠に直接入力と</text>

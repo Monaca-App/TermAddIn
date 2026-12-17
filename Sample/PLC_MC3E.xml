@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<TermProfile Version="1.0" Name="PLC_MC3E">
+  <Connection CommMode="MelsecMc" Host="127.0.0.1" Port="5002" NewLineMode="NONE" />
+  <Serial ComPort="COM1" BaudRate="9600" DataBits="8" Parity="None" StopBits="One" FlowControl="None" />
+  <AutoReconnect Enabled="true" RetryIntervalMs="2000" MaxRetryCount="5" UseExponentialBackoff="true" MaxBackoffIntervalMs="30000" HeartbeatEnabled="false" HeartbeatIntervalMs="10000" HeartbeatCommand="" />
+  <Description>三菱 MELSEC MC 3E バイナリ通信 PLC 向け標準通信プロファイル（--profile=PLC_MC3E 指定用）</Description>
+</TermProfile>

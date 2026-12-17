@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="940" height="560" viewBox="0 0 940 560">
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="580" viewBox="0 0 960 580">
   <defs>
     <filter id="winShadow" x="-3%" y="-3%" width="106%" height="108%">
       <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#0F172A" flood-opacity="0.18" />
@@ -21,23 +21,25 @@
       .ui { font-family: 'Yu Gothic UI', 'Meiryo UI', 'Segoe UI', sans-serif; }
       .mono { font-family: 'Consolas', 'BIZ UDGothic', 'MS Gothic', monospace; }
       .tb-btn { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1; rx: 3; }
+      .tb-btn-act { fill: #DCFCE7; stroke: #16A34A; stroke-width: 1.3; rx: 3; }
       .tb-btn-dis { fill: #F1F5F9; stroke: #E2E8F0; stroke-width: 1; rx: 3; }
+      .tb-btn-log { fill: #EFF6FF; stroke: #3B82F6; stroke-width: 1.3; rx: 3; }
       .badge-circle { fill: #E8590C; stroke: #FFFFFF; stroke-width: 2; }
-      .badge-num { font-family: 'Segoe UI', 'Yu Gothic UI', sans-serif; font-size: 12.5px; font-weight: 700; fill: #FFFFFF; text-anchor: middle; dominant-baseline: central; }
+      .badge-num { font-family: 'Segoe UI', 'Yu Gothic UI', sans-serif; font-size: 12px; font-weight: 700; fill: #FFFFFF; text-anchor: middle; dominant-baseline: central; }
       .callout-box { fill: #FFFBEB; stroke: #F59E0B; stroke-width: 1.3; rx: 6; }
-      .callout-title { font-family: 'Yu Gothic UI', 'Meiryo UI', sans-serif; font-size: 12px; font-weight: 700; fill: #92400E; }
-      .callout-txt { font-family: 'Yu Gothic UI', 'Meiryo UI', sans-serif; font-size: 11px; fill: #451A03; }
+      .callout-title { font-family: 'Yu Gothic UI', 'Meiryo UI', sans-serif; font-size: 11.5px; font-weight: 700; fill: #92400E; }
+      .callout-txt { font-family: 'Yu Gothic UI', 'Meiryo UI', sans-serif; font-size: 10.5px; fill: #451A03; }
     </style>
   </defs>
 
   <!-- 背景 -->
-  <rect x="0" y="0" width="940" height="560" fill="#F8FAFC" rx="10" />
+  <rect x="0" y="0" width="960" height="580" fill="#F8FAFC" rx="10" />
 
-  <!-- メインウィンドウ本体 (左配置: 560x496) -->
-  <g transform="translate(24, 26)" filter="url(#winShadow)">
-    <rect x="0" y="0" width="560" height="496" rx="7" fill="#F3F4F6" stroke="#94A3B8" stroke-width="1.5" />
+  <!-- メインウィンドウ本体 (左配置: 572x528) -->
+  <g transform="translate(22, 24)" filter="url(#winShadow)">
+    <rect x="0" y="0" width="572" height="528" rx="7" fill="#F3F4F6" stroke="#94A3B8" stroke-width="1.5" />
     <!-- タイトルバー -->
-    <path d="M 0 7 Q 0 0 7 0 L 553 0 Q 560 0 560 7 L 560 32 L 0 32 Z" fill="url(#titleGrad)" />
+    <path d="M 0 7 Q 0 0 7 0 L 565 0 Q 572 0 572 7 L 572 32 L 0 32 Z" fill="url(#titleGrad)" />
     <rect x="12" y="8" width="16" height="16" rx="3" fill="#38BDF8" />
     <text x="20" y="20" class="mono" font-size="10" font-weight="700" fill="#0F172A" text-anchor="middle">&gt;_</text>
     <text x="36" y="21" class="ui" font-size="13" font-weight="700" fill="#FFFFFF">Monaca Term</text>
@@ -45,160 +47,166 @@
 
     <!-- ウィンドウ制御ボタン -->
     <g stroke="#E2E8F0" stroke-width="1.4" fill="none">
-      <line x1="478" y1="17" x2="489" y2="17" />
-      <rect x="506" y="11" width="10" height="10" />
-      <line x1="534" y1="11" x2="544" y2="21" />
-      <line x1="544" y1="11" x2="534" y2="21" />
+      <line x1="490" y1="17" x2="501" y2="17" />
+      <rect x="518" y="11" width="10" height="10" />
+      <line x1="546" y1="11" x2="556" y2="21" />
+      <line x1="556" y1="11" x2="546" y2="21" />
     </g>
 
-    <!-- ① メニューバー (mnuTopMenu 全7項目) -->
-    <rect x="1" y="32" width="558" height="26" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
-    <text x="12" y="49" class="ui" font-size="11.5" fill="#1E293B">ファイル(F)</text>
-    <text x="78" y="49" class="ui" font-size="11.5" fill="#1E293B">ポート(P)</text>
-    <rect x="136" y="34" width="64" height="22" rx="3" fill="#DBEAFE" />
-    <text x="143" y="49" class="ui" font-size="11.5" font-weight="700" fill="#1D4ED8">モード(M)</text>
-    <text x="208" y="49" class="ui" font-size="11.5" fill="#1E293B">フォント(T)</text>
-    <text x="276" y="49" class="ui" font-size="11.5" fill="#1E293B">設定(S)</text>
-    <text x="328" y="49" class="ui" font-size="11.5" fill="#1E293B">時間表示(I)</text>
-    <text x="400" y="49" class="ui" font-size="11.5" fill="#1E293B">ヘルプ(H)</text>
+    <!-- ① メニューバー (全5項目: 狭い幅でも欠けない階層整理版) -->
+    <rect x="1" y="32" width="570" height="26" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+    <text x="12" y="49" class="ui" font-size="11" fill="#1E293B">ファイル(F)</text>
+    <rect x="78" y="34" width="84" height="22" rx="3" fill="#DBEAFE" />
+    <text x="84" y="49" class="ui" font-size="11" font-weight="700" fill="#1D4ED8">通信ポート(C)</text>
+    <text x="174" y="49" class="ui" font-size="11" fill="#1E293B">設定(S)</text>
+    <rect x="228" y="34" width="80" height="22" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9" />
+    <text x="234" y="49" class="ui" font-size="11" font-weight="700" fill="#92400E">支援ツール(T)</text>
+    <text x="320" y="49" class="ui" font-size="11" fill="#1E293B">ヘルプ(H)</text>
 
-    <!-- ② アイコンツールバー (termToolBar: 左13要素 + 右端LEDランプ) -->
-    <rect x="1" y="58" width="558" height="36" fill="url(#toolGrad)" stroke="#CBD5E1" stroke-width="1" />
+    <!-- ② アイコンツールバー (ログ表示ドロップダウン統合 + 右端③ LED) -->
+    <rect x="1" y="58" width="570" height="36" fill="url(#toolGrad)" stroke="#CBD5E1" stroke-width="1" />
     <g transform="translate(8, 63)">
-      <!-- 1. 終了 -->
+      <!-- 終了 -->
       <rect x="0" y="0" width="26" height="26" class="tb-btn" />
       <rect x="6" y="5" width="11" height="16" fill="none" stroke="#475569" stroke-width="1.5" />
       <path d="M 13 13 L 21 13 M 18 10 L 21 13 L 18 16" stroke="#DC2626" stroke-width="1.5" fill="none" />
       <line x1="31" y1="3" x2="31" y2="23" stroke="#CBD5E1" stroke-width="1.2" />
 
-      <!-- 2. ログ開く / 3. ログ閉じる -->
+      <!-- ログ開く / ログ閉じる -->
       <rect x="36" y="0" width="26" height="26" class="tb-btn" />
       <path d="M 42 8 L 48 8 L 50 10 L 56 10 L 56 20 L 42 20 Z" fill="#FDE68A" stroke="#D97706" stroke-width="1.3" />
       <rect x="65" y="0" width="26" height="26" class="tb-btn-dis" />
       <path d="M 71 9 L 85 9 L 85 20 L 71 20 Z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.2" />
       <line x1="96" y1="3" x2="96" y2="23" stroke="#CBD5E1" stroke-width="1.2" />
 
-      <!-- 4. ポート開く / 5. ポート閉じる -->
-      <rect x="101" y="0" width="26" height="26" class="tb-btn-dis" />
-      <circle cx="114" cy="13" r="6" fill="none" stroke="#94A3B8" stroke-width="1.6" />
-      <rect x="130" y="0" width="26" height="26" class="tb-btn" />
-      <path d="M 137 13 L 149 13 M 140 8 L 146 18" stroke="#DC2626" stroke-width="1.8" />
-      <line x1="161" y1="3" x2="161" y2="23" stroke="#CBD5E1" stroke-width="1.2" />
+      <!-- 接続/切断 1ボタン統合トグル -->
+      <rect x="101" y="0" width="28" height="26" class="tb-btn-act" />
+      <circle cx="115" cy="13" r="6" fill="none" stroke="#15803D" stroke-width="1.8" />
+      <line x1="115" y1="5" x2="115" y2="12" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="134" y1="3" x2="134" y2="23" stroke="#CBD5E1" stroke-width="1.2" />
 
-      <!-- 6. プロパティ + 7. クイック設定▼ -->
-      <rect x="166" y="0" width="26" height="26" class="tb-btn" />
-      <circle cx="179" cy="13" r="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6" />
-      <rect x="194" y="0" width="16" height="26" class="tb-btn" />
-      <polygon points="199,11 205,11 202,16" fill="#334155" />
-      <line x1="215" y1="3" x2="215" y2="23" stroke="#CBD5E1" stroke-width="1.2" />
+      <!-- プロパティ + クイック設定▼ -->
+      <rect x="139" y="0" width="26" height="26" class="tb-btn" />
+      <circle cx="152" cy="13" r="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6" />
+      <rect x="167" y="0" width="16" height="26" class="tb-btn" />
+      <polygon points="172,11 178,11 175,16" fill="#334155" />
+      <line x1="188" y1="3" x2="188" y2="23" stroke="#CBD5E1" stroke-width="1.2" />
 
-      <!-- 8. テキスト送信 + 9. 履歴▼ -->
-      <rect x="220" y="0" width="26" height="26" class="tb-btn" />
-      <rect x="226" y="5" width="13" height="16" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.4" />
-      <path d="M 230 13 L 237 13" stroke="#0284C7" stroke-width="1.4" />
-      <rect x="248" y="0" width="16" height="26" class="tb-btn" />
-      <polygon points="253,11 259,11 256,16" fill="#334155" />
-      <line x1="269" y1="3" x2="269" y2="23" stroke="#CBD5E1" stroke-width="1.2" />
+      <!-- テキスト送信 + 履歴▼ -->
+      <rect x="193" y="0" width="26" height="26" class="tb-btn" />
+      <rect x="199" y="5" width="13" height="16" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.4" />
+      <path d="M 203 13 L 210 13" stroke="#0284C7" stroke-width="1.4" />
+      <rect x="221" y="0" width="16" height="26" class="tb-btn" />
+      <polygon points="226,11 232,11 229,16" fill="#334155" />
+      <line x1="242" y1="3" x2="242" y2="23" stroke="#CBD5E1" stroke-width="1.2" />
 
-      <!-- 10. コマンドパラメータ設定(エディタ起動) / 11. 実行▶ / 12. ▼ / 13. 停止■ -->
-      <rect x="274" y="0" width="26" height="26" class="tb-btn" />
-      <path d="M 281 18 L 291 8 L 294 11 L 284 21 Z" fill="#2563EB" />
-      <rect x="303" y="0" width="26" height="26" class="tb-btn" />
-      <polygon points="312,7 322,13 312,19" fill="#16A34A" />
-      <rect x="331" y="0" width="16" height="26" class="tb-btn" />
-      <polygon points="336,11 342,11 339,16" fill="#334155" />
-      <rect x="350" y="0" width="26" height="26" class="tb-btn" />
-      <rect x="358" y="8" width="10" height="10" fill="#DC2626" />
+      <!-- コマンド編集 / 実行▶ / ▼ / 停止■ -->
+      <rect x="247" y="0" width="26" height="26" class="tb-btn" />
+      <path d="M 254 18 L 264 8 L 267 11 L 257 21 Z" fill="#2563EB" />
+      <rect x="276" y="0" width="26" height="26" class="tb-btn" />
+      <polygon points="285,7 295,13 285,19" fill="#16A34A" />
+      <rect x="304" y="0" width="16" height="26" class="tb-btn" />
+      <polygon points="309,11 315,11 312,16" fill="#334155" />
+      <rect x="323" y="0" width="26" height="26" class="tb-btn" />
+      <rect x="331" y="8" width="10" height="10" fill="#DC2626" />
+      <line x1="354" y1="3" x2="354" y2="23" stroke="#CBD5E1" stroke-width="1.2" />
 
-      <!-- 14. 右端 LED 通信状態ランプ -->
-      <circle cx="530" cy="13" r="9.5" fill="url(#ledGreen)" stroke="#14532D" stroke-width="1.2" />
+      <!-- ログ表示切替ドロップダウン (ASCII / HEX / 両方 / ログ消去) -->
+      <rect x="359" y="0" width="38" height="26" class="tb-btn-log" />
+      <rect x="364" y="6" width="16" height="12" rx="1.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3" />
+      <path d="M 366 12 L 369 12 L 371 9 L 373 15 L 375 12 L 378 12" fill="none" stroke="#16A34A" stroke-width="1.2" />
+      <polygon points="384,11 390,11 387,16" fill="#1E40AF" />
+
+      <!-- ③ 右端 LED 通信状態ランプ -->
+      <circle cx="542" cy="13" r="9.5" fill="url(#ledGreen)" stroke="#14532D" stroke-width="1.2" />
     </g>
 
-    <!-- ④ 中央ターミナル送受信テキスト領域 (txtTerm) -->
-    <rect x="8" y="102" width="544" height="356" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" />
+    <!-- ④ 中央ターミナル送受信テキスト領域 (広い単一領域・色分け表示) -->
+    <rect x="8" y="100" width="556" height="390" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" />
     <!-- 垂直スクロールバー -->
-    <rect x="534" y="103" width="17" height="337" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1" />
-    <rect x="536" y="128" width="13" height="76" rx="3" fill="#CBD5E1" />
+    <rect x="546" y="101" width="17" height="371" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1" />
+    <rect x="548" y="122" width="13" height="84" rx="3" fill="#CBD5E1" />
     <!-- 水平スクロールバー -->
-    <rect x="9" y="440" width="525" height="17" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1" />
+    <rect x="9" y="472" width="537" height="17" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1" />
 
-    <!-- 送受信テキスト例 (青文字基調 + タイムスタンプ有効例) -->
-    <g class="mono" font-size="12" fill="#1D4ED8">
-      <text x="18" y="126">[ 2026/11/12 12:00:01.050 ] &gt; *IDN?</text>
-      <text x="18" y="148">[ 2026/11/12 12:00:01.092 ] MONACA-CONTROLLER,VER2.4,SN00182</text>
-      <text x="18" y="170">[ 2026/11/12 12:00:01.510 ] &gt; MEAS:TEMP? CH1</text>
-      <text x="18" y="192">[ 2026/11/12 12:00:01.548 ] +24.85 C</text>
-      <text x="18" y="214">[ 2026/11/12 12:00:02.100 ] &gt; STAT:ALM?</text>
-      <text x="18" y="236">[ 2026/11/12 12:00:02.134 ] 0000 (NORMAL)</text>
-      <text x="18" y="264" fill="#64748B">; 直接キー入力による対話送信 ＆ テキストファイル D&amp;D 送信に対応</text>
-      <text x="18" y="284" fill="#64748B">; 受信ストリームは IWorkBufferHost 経由で Set_Data / Get_Line と直結</text>
-      <rect x="18" y="300" width="8" height="15" fill="#2563EB" opacity="0.75" />
+    <!-- 送受信テキスト例 (TX青 / RX緑 / ERR赤) -->
+    <g class="mono" font-size="11.5">
+      <text x="18" y="126" fill="#1056C4">[ 2026/12/11 12:00:01.050 ] TX &gt; *IDN?</text>
+      <text x="18" y="148" fill="#128034">[ 2026/12/11 12:00:01.092 ] RX &lt; MONACA,DMM-6500,SN0001,1.0</text>
+      <text x="18" y="170" fill="#1056C4">[ 2026/12/11 12:00:01.510 ] TX &gt; MEAS:VOLT:DC?</text>
+      <text x="18" y="192" fill="#128034">[ 2026/12/11 12:00:01.548 ] RX &lt; +5.012E+00</text>
+      <text x="18" y="214" fill="#C4241E">[ 2026/12/11 12:00:04.550 ] ERR ! 応答タイムアウト (3000ms)</text>
+      <text x="18" y="236" fill="#C4241E">  【診断ヒント】 対向機器の電源・改行コード(CRLF)・COM競合を確認</text>
+      <text x="18" y="268" fill="#64748B">; ツールバー右側のログ表示▼から ASCII / HEX / 両方・ログ消去を切替</text>
+      <text x="18" y="288" fill="#64748B">; 受信ストリームは IWorkBufferHost 経由で Set_Data / Get_Line と直結</text>
+      <rect x="18" y="306" width="8" height="14" fill="#2563EB" opacity="0.75" />
     </g>
 
-    <!-- ⑤ 下部ステータスバー (stsUnderLine 3枠) -->
-    <rect x="1" y="466" width="558" height="29" rx="3" fill="#EEF2F6" stroke="#CBD5E1" stroke-width="1" />
-    <line x1="150" y1="469" x2="150" y2="492" stroke="#CBD5E1" stroke-width="1.2" />
-    <line x1="462" y1="469" x2="462" y2="492" stroke="#CBD5E1" stroke-width="1.2" />
-    <text x="12" y="485" class="ui" font-size="11.5" font-weight="600" fill="#15803D">ステータス: 接続中</text>
-    <text x="162" y="485" class="mono" font-size="11.5" fill="#1E293B">設定: COM10:9600,N,8,1</text>
-    <text x="510" y="485" class="mono" font-size="11.5" fill="#334155" text-anchor="middle">00:03:42</text>
+    <!-- ⑤ 下部ステータスバー (3枠・中央クリックでプロパティ直行) -->
+    <rect x="1" y="498" width="570" height="29" rx="3" fill="#EEF2F6" stroke="#CBD5E1" stroke-width="1" />
+    <line x1="130" y1="501" x2="130" y2="524" stroke="#CBD5E1" stroke-width="1.2" />
+    <line x1="494" y1="501" x2="494" y2="524" stroke="#CBD5E1" stroke-width="1.2" />
+    <text x="10" y="517" class="ui" font-size="10.5" font-weight="600" fill="#15803D">ステータス: 接続中</text>
+    <text x="138" y="517" class="mono" font-size="9.8" font-weight="700" fill="#1D4ED8" text-decoration="underline">設定: COM | COM10:9600,N,8,1 [接続中] (クリックで設定)</text>
+    <text x="532" y="517" class="mono" font-size="10.5" fill="#334155" text-anchor="middle">00:03:42</text>
   </g>
 
   <!-- 右側コールアウト群 -->
-  <!-- コールアウト A: 通信モード(M) ドロップダウン内訳 (全13種) -->
-  <g transform="translate(608, 26)" filter="url(#winShadow)">
-    <rect x="0" y="0" width="308" height="228" rx="6" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.4" />
-    <rect x="0" y="0" width="308" height="28" rx="6" fill="#EFF6FF" />
-    <text x="12" y="19" class="ui" font-size="11.5" font-weight="700" fill="#1E3A8A">① メニュー「モード(M)」切替一覧（全13種）</text>
-    <text x="14" y="46" class="mono" font-size="11" font-weight="700" fill="#1D4ED8">✓ RS-232C    (COM / c2c / Emu)</text>
-    <text x="14" y="65" class="mono" font-size="11" fill="#334155">  TELNET     (TCP/IP IPv4/IPv6)</text>
-    <text x="14" y="84" class="mono" font-size="11" fill="#334155">  MODBUS     (RTU / ASCII / TCP)</text>
-    <text x="14" y="103" class="mono" font-size="11" fill="#334155">  MELSEC     (計算機リンク 形式1～5)</text>
-    <text x="14" y="122" class="mono" font-size="11" fill="#334155">  MELSEC MC  (3E/4E TCP/UDP)</text>
-    <text x="14" y="141" class="mono" font-size="10.5" fill="#334155">  OMRON FINS / Sysmac (UDP/TCP/HL)</text>
-    <text x="14" y="160" class="mono" font-size="10.5" fill="#334155">  KEYENCE KV (TCP / UDP / Serial)</text>
-    <text x="14" y="179" class="mono" font-size="10.5" fill="#0F766E">  LXI Raw / LXI VXI-11 / LXI HiSLIP</text>
-    <text x="14" y="198" class="mono" font-size="10.5" fill="#0F766E">  LXI Event / LXI Sync / LXI Multi</text>
-    <text x="14" y="216" class="ui" font-size="9.5" fill="#64748B">  ※LXI 6種は各個別メニューとして展開（IPv4/IPv6対応）</text>
+  <!-- コールアウト A: ① 通信モード(M) ドロップダウン内訳 (全13種) -->
+  <g transform="translate(618, 24)" filter="url(#winShadow)">
+    <rect x="0" y="0" width="320" height="214" rx="6" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.4" />
+    <rect x="0" y="0" width="320" height="26" rx="6" fill="#EFF6FF" />
+    <text x="12" y="18" class="ui" font-size="10.8" font-weight="700" fill="#1E3A8A">① 通信ポート(C) ➔ 通信モード(M) 切替（全13種）</text>
+    <text x="14" y="44" class="mono" font-size="10.4" font-weight="700" fill="#1D4ED8">✓ RS-232C    (COM / USB-Serial / 仮想 COM)</text>
+    <text x="14" y="62" class="mono" font-size="10.8" fill="#334155">  TELNET     (TCP/IP IPv4/IPv6)</text>
+    <text x="14" y="80" class="mono" font-size="10.8" fill="#334155">  MODBUS     (RTU / ASCII / TCP)</text>
+    <text x="14" y="98" class="mono" font-size="10.8" fill="#334155">  MELSEC     (計算機リンク 形式1～5)</text>
+    <text x="14" y="116" class="mono" font-size="10.8" fill="#334155">  MELSEC MC  (3E/4E TCP 5002 / UDP)</text>
+    <text x="14" y="134" class="mono" font-size="10.3" fill="#334155">  OMRON FINS / Sysmac (UDP/TCP/HL)</text>
+    <text x="14" y="152" class="mono" font-size="10.3" fill="#334155">  KEYENCE KV (TCP 8501 / UDP / Serial)</text>
+    <text x="14" y="170" class="mono" font-size="10.3" fill="#0F766E">  LXI Raw / LXI VXI-11 / LXI HiSLIP</text>
+    <text x="14" y="188" class="mono" font-size="10.3" fill="#0F766E">  LXI Event / LXI Sync / LXI Multi</text>
+    <text x="14" y="205" class="ui" font-size="9.5" fill="#64748B">  ※「ヘルプ(H)」から「はじめての接続ガイド...」を起動可</text>
   </g>
-  <path d="M 200 74 L 606 74" fill="none" stroke="#3B82F6" stroke-width="1.5" stroke-dasharray="4 3" />
+  <path d="M 184 68 L 616 68" fill="none" stroke="#3B82F6" stroke-width="1.5" stroke-dasharray="4 3" />
 
-  <!-- コールアウト B: 各部説明 -->
-  <rect x="608" y="264" width="308" height="264" class="callout-box" />
-  <text x="622" y="282" class="callout-title">② ツールバー（左 ➔ 右）</text>
-  <text x="622" y="298" class="callout-txt">・終了 ｜ ログ開く・閉じる ｜ ポート開く・閉じる</text>
-  <text x="622" y="313" class="callout-txt">・プロパティ・速度設定▼ ｜ テキスト送信・履歴▼</text>
-  <text x="622" y="328" class="callout-txt">・コマンド編集・コマンド実行▶▼・停止■</text>
+  <!-- コールアウト B: ②～⑤ 各部説明 -->
+  <rect x="618" y="250" width="320" height="302" class="callout-box" />
+  <text x="630" y="270" class="callout-title">② アイコンツールバー（接続統合・ログ表示▼）</text>
+  <text x="630" y="286" class="callout-txt">・終了 ｜ ログ開閉 ｜ 接続/切断トグル(CommToggleItem)</text>
+  <text x="630" y="301" class="callout-txt">・プロパティ・速度▼ ｜ テキスト送信・履歴▼</text>
+  <text x="630" y="316" class="callout-txt">・コマンド編集・実行▶▼・停止■</text>
+  <text x="630" y="331" class="callout-txt">・ログ表示▼（ASCII / HEX / 両方 / ログ消去を1統合）</text>
 
-  <text x="622" y="349" class="callout-title">③ 通信状態 LED ランプ（右端）</text>
-  <text x="622" y="365" class="callout-txt">・未接続時は赤色、ポート接続中は緑色に点灯します。</text>
+  <text x="630" y="355" class="callout-title">③ 通信状態 LED ランプ（右端: CommLedItem）</text>
+  <text x="630" y="371" class="callout-txt">・未接続＝赤、接続中＝緑。クリックトグル補助も維持。</text>
 
-  <text x="622" y="386" class="callout-title">④ 送受信ターミナル画面（txtTerm）</text>
-  <text x="622" y="402" class="callout-txt">・送受信データのリアルタイム表示・直接キー送信。</text>
-  <text x="622" y="417" class="callout-txt">・「時間表示(I) ➔ 表示(S)」でミリ秒時刻を先頭付加。</text>
-  <text x="622" y="432" class="callout-txt">・受信データは共通ワークバッファへ自動格納。</text>
+  <text x="630" y="395" class="callout-title">④ ターミナル送受信画面（TX/RX/ERR 色分け）</text>
+  <text x="630" y="411" class="callout-txt">・TX(青) / RX(緑) / ERR(赤) 色分け＋日本語診断ヒント。</text>
+  <text x="630" y="426" class="callout-txt">・受信データは共通ワークバッファへ自動格納。</text>
 
-  <text x="622" y="453" class="callout-title">⑤ 下部ステータスバー（3ペイン）</text>
-  <text x="622" y="469" class="callout-txt">・左：現在の通信ステータス（接続中／切断中 等）</text>
-  <text x="622" y="484" class="callout-txt">・中：現在の接続先条件（COMポート・速度・IP等）</text>
-  <text x="622" y="499" class="callout-txt">・右：ポート接続後の経過時間タイマー（HH:mm:ss）</text>
-  <text x="622" y="516" class="callout-txt">※メニュー「設定(S)」から言語切替・監査ログ確認可</text>
+  <text x="630" y="450" class="callout-title">⑤ 下部ステータスバー（クリックで設定直行）</text>
+  <text x="630" y="466" class="callout-txt">・左：接続ステータス（接続中／切断中 等）</text>
+  <text x="630" y="481" class="callout-txt">・中：現在接続条件（クリックでプロパティ設定直行）</text>
+  <text x="630" y="496" class="callout-txt">・右：接続経過時間タイマー（HH:mm:ss）</text>
+  <text x="630" y="518" class="callout-txt">※「支援ツール(T)」：応答パーサ(T-2) / PLCウォッチ(T-3)</text>
+  <text x="630" y="534" class="callout-txt">※「設定(S)」内にフォント(T)・時刻表示・言語切替を集約</text>
 
-  <!-- 番号バッジ -->
+  <!-- 番号バッジ (①～⑤: 説明と1対1で完全一致) -->
   <g>
-    <circle cx="24" cy="70" r="11" class="badge-circle" />
-    <text x="24" y="70" class="badge-num">1</text>
+    <circle cx="22" cy="68" r="10.5" class="badge-circle" />
+    <text x="22" y="68" class="badge-num">1</text>
 
-    <circle cx="24" cy="102" r="11" class="badge-circle" />
-    <text x="24" y="102" class="badge-num">2</text>
+    <circle cx="22" cy="100" r="10.5" class="badge-circle" />
+    <text x="22" y="100" class="badge-num">2</text>
 
-    <circle cx="562" cy="102" r="11" class="badge-circle" />
-    <text x="562" y="102" class="badge-num">3</text>
+    <circle cx="572" cy="100" r="10.5" class="badge-circle" />
+    <text x="572" y="100" class="badge-num">3</text>
 
-    <circle cx="48" cy="240" r="11" class="badge-circle" />
-    <text x="48" y="240" class="badge-num">4</text>
+    <circle cx="46" cy="210" r="10.5" class="badge-circle" />
+    <text x="46" y="210" class="badge-num">4</text>
 
-    <circle cx="24" cy="505" r="11" class="badge-circle" />
-    <text x="24" y="505" class="badge-num">5</text>
+    <circle cx="22" cy="535" r="10.5" class="badge-circle" />
+    <text x="22" y="535" class="badge-num">5</text>
   </g>
 </svg>

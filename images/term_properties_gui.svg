@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="980" height="540" viewBox="0 0 980 540">
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="680" viewBox="0 0 980 680">
   <defs>
     <filter id="winShadow" x="-3%" y="-3%" width="106%" height="108%">
       <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#0F172A" flood-opacity="0.16" />
@@ -12,197 +12,172 @@
       .ui { font-family: 'Yu Gothic UI', 'Meiryo UI', 'Segoe UI', sans-serif; }
       .mono { font-family: 'Consolas', 'BIZ UDGothic', 'MS Gothic', monospace; }
       .grp-box { fill: #F8FAFC; stroke: #CBD5E1; stroke-width: 1.2; rx: 4; }
-      .grp-lbl-bg { fill: #F3F4F6; }
-      .grp-lbl { font-family: 'Yu Gothic UI', 'Meiryo UI', sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .grp-lbl { font-family: 'Yu Gothic UI', 'Meiryo UI', sans-serif; font-size: 10.5px; font-weight: 700; fill: #1E293B; }
       .input-box { fill: #FFFFFF; stroke: #94A3B8; stroke-width: 1; rx: 3; }
+      .input-dis { fill: #F1F5F9; stroke: #CBD5E1; stroke-width: 1; rx: 3; }
       .btn-box { fill: #FFFFFF; stroke: #94A3B8; stroke-width: 1; rx: 4; }
       .btn-pri { fill: #2563EB; stroke: #1D4ED8; stroke-width: 1; rx: 4; }
+      .btn-green { fill: #E4F5E8; stroke: #50AF69; stroke-width: 1.1; rx: 4; }
+      .btn-blue-out { fill: #FFFFFF; stroke: #82AAE1; stroke-width: 1.1; rx: 4; }
       .badge-circle { fill: #E8590C; stroke: #FFFFFF; stroke-width: 2; }
-      .badge-num { font-family: 'Segoe UI', 'Yu Gothic UI', sans-serif; font-size: 12.5px; font-weight: 700; fill: #FFFFFF; text-anchor: middle; dominant-baseline: central; }
+      .badge-num { font-family: 'Segoe UI', 'Yu Gothic UI', sans-serif; font-size: 12px; font-weight: 700; fill: #FFFFFF; text-anchor: middle; dominant-baseline: central; }
       .callout-box { fill: #FFFBEB; stroke: #F59E0B; stroke-width: 1.3; rx: 6; }
     </style>
   </defs>
 
   <!-- 背景 -->
-  <rect x="0" y="0" width="980" height="540" fill="#F8FAFC" rx="10" />
+  <rect x="0" y="0" width="980" height="680" fill="#F8FAFC" rx="10" />
 
   <!-- ========================================================= -->
-  <!-- 左ウィンドウ: 第1タブ「コマンド集」表示状態 (448 x 412)    -->
+  <!-- 左ウィンドウ: 第1タブ「コマンド集」（上部バーなし・4タブ） -->
   <!-- ========================================================= -->
-  <g transform="translate(22, 22)" filter="url(#winShadow)">
-    <rect x="0" y="0" width="448" height="412" rx="6" fill="#F3F4F6" stroke="#94A3B8" stroke-width="1.4" />
-    <path d="M 0 6 Q 0 0 6 0 L 442 0 Q 448 0 448 6 L 448 30 L 0 30 Z" fill="url(#titleGrad)" />
-    <text x="14" y="20" class="ui" font-size="12.5" font-weight="700" fill="#FFFFFF">通信ポートのプロパティ</text>
-    <line x1="424" y1="10" x2="434" y2="20" stroke="#FFFFFF" stroke-width="1.6" />
-    <line x1="434" y1="10" x2="424" y2="20" stroke="#FFFFFF" stroke-width="1.6" />
+  <g transform="translate(18, 16)" filter="url(#winShadow)">
+    <rect x="0" y="0" width="456" height="566" rx="6" fill="#F3F4F6" stroke="#94A3B8" stroke-width="1.4" />
+    <!-- タイトルバー (固定サイズ 560x420 / ControlBox=false 閉じるボタンなし) -->
+    <path d="M 0 6 Q 0 0 6 0 L 450 0 Q 456 0 456 6 L 456 28 L 0 28 Z" fill="url(#titleGrad)" />
+    <text x="14" y="19" class="ui" font-size="12" font-weight="700" fill="#FFFFFF">通信ポートのプロパティ（固定サイズ・閉じるボタン非表示）</text>
 
-    <!-- タブヘッダ: [コマンド集] アクティブ / [通信ポート] 非アクティブ -->
-    <path d="M 12 62 L 12 40 Q 12 36 16 36 L 106 36 Q 110 36 110 40 L 110 62 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" />
-    <text x="61" y="53" class="ui" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">コマンド集</text>
-    <path d="M 112 62 L 112 42 Q 112 38 116 38 L 204 38 Q 208 38 208 42 L 208 62 Z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1" />
-    <text x="160" y="53" class="ui" font-size="11.5" fill="#475569" text-anchor="middle">通信ポート</text>
+    <!-- 4タブヘッダ (上部常駐パネル・折りたたみなし) -->
+    <path d="M 10 58 L 10 40 Q 10 36 14 36 L 86 36 Q 90 36 90 40 L 90 58 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" />
+    <text x="50" y="51" class="ui" font-size="9.8" font-weight="700" fill="#1D4ED8" text-anchor="middle">コマンド集</text>
+    <path d="M 92 58 L 92 42 Q 92 38 96 38 L 168 38 Q 172 38 172 42 L 172 58 Z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1" />
+    <text x="132" y="51" class="ui" font-size="9.6" fill="#475569" text-anchor="middle">通信ポート</text>
+    <path d="M 174 58 L 174 42 Q 174 38 178 38 L 288 38 Q 292 38 292 42 L 292 58 Z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1" />
+    <text x="233" y="51" class="ui" font-size="9.4" fill="#475569" text-anchor="middle">モード・疎通テスト</text>
+    <path d="M 294 58 L 294 42 Q 294 38 298 38 L 442 38 Q 446 38 446 42 L 446 58 Z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1" />
+    <text x="370" y="51" class="ui" font-size="9.2" fill="#475569" text-anchor="middle">プロファイル・自動再接続</text>
 
-    <!-- タブページ本体 -->
-    <rect x="12" y="61" width="424" height="300" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" />
-    <line x1="13" y1="61" x2="109" y2="61" stroke="#FFFFFF" stroke-width="2" />
+    <rect x="10" y="57" width="436" height="442" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" />
+    <line x1="11" y1="57" x2="89" y2="57" stroke="#FFFFFF" stroke-width="2" />
 
-    <!-- GroupBox: コマンド集 -->
-    <rect x="24" y="76" width="400" height="238" class="grp-box" />
-    <rect x="34" y="68" width="76" height="16" fill="#FFFFFF" />
-    <text x="38" y="80" class="grp-lbl">コマンド集</text>
+    <!-- GroupBox: コマンド集 (1段階単一リスト構成) -->
+    <rect x="20" y="72" width="416" height="368" class="grp-box" />
+    <rect x="30" y="65" width="68" height="14" fill="#FFFFFF" />
+    <text x="34" y="76" class="grp-lbl">コマンド集</text>
 
-    <!-- 上段: コマンド集選択 -->
-    <text x="38" y="99" class="ui" font-size="11" font-weight="600" fill="#334155">コマンド集選択（現在有効なマクロスクリプト）</text>
-    <rect x="38" y="105" width="372" height="68" class="input-box" />
-    <rect x="39" y="106" width="370" height="22" fill="#DBEAFE" />
-    <text x="46" y="121" class="mono" font-size="11.5" font-weight="700" fill="#1E3A8A">MODBUS_INVERTER.csv</text>
-    <text x="46" y="142" class="mono" font-size="11.5" fill="#0F172A">SERIAL_SENSOR.csv</text>
+    <text x="32" y="96" class="ui" font-size="9.8" font-weight="600" fill="#334155">コマンド集選択（1 段階登録：現在有効なマクロスクリプト）</text>
+    <rect x="32" y="104" width="392" height="322" class="input-box" />
+    <rect x="33" y="105" width="390" height="22" fill="#DBEAFE" />
+    <text x="40" y="120" class="mono" font-size="10.2" font-weight="700" fill="#1E3A8A">MODBUS_INVERTER.csv</text>
+    <text x="40" y="142" class="mono" font-size="10.2" fill="#0F172A">SERIAL_SENSOR.csv</text>
+    <text x="40" y="164" class="mono" font-size="10.2" fill="#0F172A">MELSEC_Q_LINK.csv</text>
+    <text x="40" y="186" class="mono" font-size="10.2" fill="#0F172A">TELNET_ROUTER_DIAG.csv</text>
 
-    <!-- 中央移動ボタン [↑] [↓] -->
-    <rect x="168" y="180" width="48" height="24" class="btn-box" />
-    <text x="192" y="196" class="ui" font-size="12" font-weight="700" fill="#1D4ED8" text-anchor="middle">↑</text>
-    <rect x="232" y="180" width="48" height="24" class="btn-box" />
-    <text x="256" y="196" class="ui" font-size="12" font-weight="700" fill="#1D4ED8" text-anchor="middle">↓</text>
-
-    <!-- 下段: コマンド集リスト -->
-    <text x="38" y="220" class="ui" font-size="11" font-weight="600" fill="#334155">コマンド集リスト（登録済み控えリスト）</text>
-    <rect x="38" y="226" width="372" height="76" class="input-box" />
-    <text x="46" y="244" class="mono" font-size="11.5" fill="#475569">MELSEC_Q_LINK.csv</text>
-    <text x="46" y="264" class="mono" font-size="11.5" fill="#475569">TELNET_ROUTER_DIAG.csv</text>
-
-    <!-- コマンド追加 / コマンド削除 -->
-    <rect x="74" y="322" width="132" height="28" class="btn-box" />
-    <text x="140" y="340" class="ui" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle">コマンド追加</text>
-    <rect x="242" y="322" width="132" height="28" class="btn-box" />
-    <text x="308" y="340" class="ui" font-size="11.5" font-weight="600" fill="#B91C1C" text-anchor="middle">コマンド削除</text>
+    <rect x="78" y="454" width="128" height="28" class="btn-box" />
+    <text x="142" y="472" class="ui" font-size="10.2" font-weight="600" fill="#1E293B" text-anchor="middle">コマンド追加</text>
+    <rect x="248" y="454" width="128" height="28" class="btn-box" />
+    <text x="312" y="472" class="ui" font-size="10.2" font-weight="600" fill="#B91C1C" text-anchor="middle">コマンド削除</text>
 
     <!-- 下部共通 OK / キャンセル -->
-    <rect x="122" y="371" width="96" height="30" class="btn-pri" />
-    <text x="170" y="390" class="ui" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">OK</text>
-    <rect x="234" y="371" width="96" height="30" class="btn-box" />
-    <text x="282" y="390" class="ui" font-size="12" font-weight="600" fill="#1E293B" text-anchor="middle">キャンセル</text>
+    <rect x="248" y="506" width="90" height="26" class="btn-pri" />
+    <text x="293" y="523" class="ui" font-size="10.8" font-weight="700" fill="#FFFFFF" text-anchor="middle">OK</text>
+    <rect x="348" y="506" width="96" height="26" class="btn-box" />
+    <text x="396" y="523" class="ui" font-size="10.8" font-weight="600" fill="#1E293B" text-anchor="middle">キャンセル</text>
+
+    <!-- 最下部ステータスバー -->
+    <rect x="1" y="540" width="454" height="25" rx="2" fill="#E2E8F0" stroke="#CBD5E1" />
+    <text x="10" y="556" class="ui" font-size="9.1" font-weight="600" fill="#1E293B">カテゴリ: 汎用  |  モード: Term  |  シリアル (既定 9600/8N1/CRLF)  |  ライセンス有効</text>
   </g>
 
   <!-- ========================================================= -->
-  <!-- 右ウィンドウ: 第2タブ「通信ポート」＋プロトコル連動構成    -->
+  <!-- 右ウィンドウ: 「モード・疎通テスト」タブ ＆ 第4タブ案内    -->
   <!-- ========================================================= -->
-  <g transform="translate(510, 22)" filter="url(#winShadow)">
-    <rect x="0" y="0" width="448" height="412" rx="6" fill="#F3F4F6" stroke="#94A3B8" stroke-width="1.4" />
-    <path d="M 0 6 Q 0 0 6 0 L 442 0 Q 448 0 448 6 L 448 30 L 0 30 Z" fill="url(#titleGrad)" />
-    <text x="14" y="20" class="ui" font-size="12.5" font-weight="700" fill="#FFFFFF">通信ポートのプロパティ</text>
-    <line x1="424" y1="10" x2="434" y2="20" stroke="#FFFFFF" stroke-width="1.6" />
-    <line x1="434" y1="10" x2="424" y2="20" stroke="#FFFFFF" stroke-width="1.6" />
+  <g transform="translate(506, 16)" filter="url(#winShadow)">
+    <rect x="0" y="0" width="456" height="566" rx="6" fill="#F3F4F6" stroke="#94A3B8" stroke-width="1.4" />
+    <path d="M 0 6 Q 0 0 6 0 L 450 0 Q 456 0 456 6 L 456 28 L 0 28 Z" fill="url(#titleGrad)" />
+    <text x="14" y="19" class="ui" font-size="12" font-weight="700" fill="#FFFFFF">通信ポートのプロパティ</text>
 
-    <!-- タブヘッダ: [コマンド集] 非アクティブ / [通信ポート] アクティブ -->
-    <path d="M 12 62 L 12 42 Q 12 38 16 38 L 106 38 Q 110 38 110 42 L 110 62 Z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1" />
-    <text x="61" y="53" class="ui" font-size="11.5" fill="#475569" text-anchor="middle">コマンド集</text>
-    <path d="M 112 62 L 112 40 Q 112 36 116 36 L 208 36 Q 212 36 212 40 L 212 62 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" />
-    <text x="162" y="53" class="ui" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">通信ポート</text>
+    <!-- 4タブヘッダ (モード・疎通テスト アクティブ) -->
+    <path d="M 10 58 L 10 42 Q 10 38 14 38 L 86 38 Q 90 38 90 42 L 90 58 Z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1" />
+    <text x="50" y="51" class="ui" font-size="9.6" fill="#475569" text-anchor="middle">コマンド集</text>
+    <path d="M 92 58 L 92 42 Q 92 38 96 38 L 168 38 Q 172 38 172 42 L 172 58 Z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1" />
+    <text x="132" y="51" class="ui" font-size="9.6" fill="#475569" text-anchor="middle">MelcoMC</text>
+    <path d="M 174 58 L 174 40 Q 174 36 178 36 L 288 36 Q 292 36 292 40 L 292 58 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" />
+    <text x="233" y="51" class="ui" font-size="9.4" font-weight="700" fill="#1D4ED8" text-anchor="middle">モード・疎通テスト</text>
+    <path d="M 294 58 L 294 42 Q 294 38 298 38 L 442 38 Q 446 38 446 42 L 446 58 Z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1" />
+    <text x="370" y="51" class="ui" font-size="9.2" fill="#475569" text-anchor="middle">プロファイル・自動再接続</text>
 
-    <!-- モード連動タブバッジ案内 -->
-    <rect x="220" y="38" width="214" height="20" rx="4" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1" />
-    <text x="327" y="52" class="ui" font-size="10" font-weight="600" fill="#1E40AF" text-anchor="middle">※モードに応じ TELNET / Modbus 等へ切替</text>
+    <rect x="10" y="57" width="436" height="442" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" />
+    <line x1="175" y1="57" x2="291" y2="57" stroke="#FFFFFF" stroke-width="2" />
 
-    <!-- タブページ本体 -->
-    <rect x="12" y="61" width="424" height="300" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" />
-    <line x1="113" y1="61" x2="211" y2="61" stroke="#FFFFFF" stroke-width="2" />
+    <!-- カテゴリ＋プロトコル選択＋自動検出 -->
+    <rect x="20" y="70" width="416" height="64" rx="4" fill="#EEF5FF" stroke="#BFDBFE" stroke-width="1" />
+    <text x="30" y="90" class="ui" font-size="9.3" font-weight="700" fill="#0F172A">カテゴリ:</text>
+    <circle cx="80" cy="86" r="5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <text x="89" y="90" class="ui" font-size="9.3" fill="#334155">汎用</text>
+    <circle cx="118" cy="86" r="5" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4" />
+    <circle cx="118" cy="86" r="2.5" fill="#2563EB" />
+    <text x="127" y="90" class="ui" font-size="9.3" font-weight="700" fill="#0F172A">PLC</text>
+    <circle cx="154" cy="86" r="5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <text x="163" y="90" class="ui" font-size="9.3" fill="#334155">LXI</text>
+    <rect x="188" y="76" width="238" height="20" class="input-box" />
+    <text x="194" y="90" class="ui" font-size="8.8" font-weight="600" fill="#1D4ED8">三菱 MELSEC MC プロトコル (TCP 5002) ▼</text>
+    <rect x="30" y="104" width="186" height="22" class="btn-blue-out" />
+    <text x="123" y="119" class="ui" font-size="8.8" font-weight="700" fill="#1452A8" text-anchor="middle">ローカル稼働中ポートを自動検出</text>
+    <rect x="226" y="104" width="136" height="22" class="btn-box" />
+    <text x="294" y="119" class="ui" font-size="8.8" fill="#334155" text-anchor="middle">標準デフォルトへ戻す</text>
 
-    <!-- 左列1: ポート -->
-    <rect x="24" y="76" width="194" height="58" class="grp-box" />
-    <rect x="34" y="68" width="46" height="16" fill="#FFFFFF" />
-    <text x="38" y="80" class="grp-lbl">ポート</text>
-    <rect x="36" y="92" width="170" height="26" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4" rx="3" />
-    <text x="46" y="109" class="mono" font-size="11.5" font-weight="700" fill="#1E3A8A">COM10 (物理+c2c/Emu)</text>
-    <polygon points="192,102 200,102 196,108" fill="#1E40AF" />
+    <!-- かんたん入力 ＆ 疎通テスト -->
+    <rect x="20" y="144" width="416" height="162" class="grp-box" />
+    <text x="30" y="164" class="ui" font-size="9.5" font-weight="700" fill="#166534">かんたん設定 ＆ 疎通テスト</text>
+    <text x="30" y="188" class="ui" font-size="9" fill="#334155">ホスト/IP:</text>
+    <rect x="82" y="175" width="96" height="20" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.1" rx="3" />
+    <text x="88" y="189" class="mono" font-size="9.2" font-weight="700" fill="#1E3A8A">127.0.0.1</text>
+    <text x="186" y="189" class="ui" font-size="9" fill="#334155">ポート:</text>
+    <rect x="222" y="175" width="60" height="20" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.1" rx="3" />
+    <text x="228" y="189" class="mono" font-size="9.2" font-weight="700" fill="#1E3A8A">5002</text>
 
-    <!-- 左列2: 通信速度 -->
-    <rect x="24" y="144" width="194" height="58" class="grp-box" />
-    <rect x="34" y="136" width="60" height="16" fill="#FFFFFF" />
-    <text x="38" y="148" class="grp-lbl">通信速度</text>
-    <rect x="36" y="160" width="170" height="26" class="input-box" />
-    <text x="46" y="177" class="mono" font-size="12" fill="#0F172A">9600</text>
-    <polygon points="192,170 200,170 196,176" fill="#475569" />
+    <text x="30" y="216" class="ui" font-size="9" fill="#94A3B8">COM / プリセット:</text>
+    <rect x="118" y="203" width="306" height="20" class="input-dis" />
+    <text x="124" y="217" class="mono" font-size="8.6" fill="#94A3B8">(TCP/IP モードのため無効 / シリアル時は COM＋9600/8N1/CRLF 有効)</text>
 
-    <!-- 左列3: 接続設定 -->
-    <rect x="24" y="212" width="194" height="136" class="grp-box" />
-    <rect x="34" y="204" width="60" height="16" fill="#FFFFFF" />
-    <text x="38" y="216" class="grp-lbl">接続設定</text>
+    <rect x="30" y="234" width="118" height="24" class="btn-green" />
+    <text x="89" y="250" class="ui" font-size="9" font-weight="700" fill="#126E2A" text-anchor="middle">1 クリック疎通テスト</text>
+    <rect x="156" y="235" width="76" height="22" class="input-box" />
+    <text x="162" y="250" class="mono" font-size="8.6" fill="#0F172A">D0 1W読出</text>
+    <rect x="238" y="234" width="68" height="24" class="btn-box" />
+    <text x="272" y="250" class="ui" font-size="8.8" fill="#1E293B" text-anchor="middle">試し送受信</text>
+    <rect x="312" y="234" width="114" height="24" class="btn-blue-out" />
+    <text x="369" y="250" class="ui" font-size="8.6" font-weight="600" fill="#1955A5" text-anchor="middle">Excel コマンドコピー</text>
 
-    <text x="36" y="241" class="ui" font-size="11" fill="#334155">データビット</text>
-    <rect x="118" y="226" width="88" height="24" class="input-box" />
-    <text x="128" y="242" class="mono" font-size="11.5" fill="#0F172A">8</text>
-    <polygon points="192,235 200,235 196,241" fill="#475569" />
+    <text x="30" y="284" class="mono" font-size="8.8" font-weight="600" fill="#127D30">疎通 OK: 127.0.0.1:5002 (MelsecMc) への TCP 接続に成功しました。</text>
 
-    <text x="36" y="279" class="ui" font-size="11" fill="#334155">パリティ</text>
-    <rect x="118" y="264" width="88" height="24" class="input-box" />
-    <text x="128" y="280" class="mono" font-size="11.5" fill="#0F172A">None</text>
-    <polygon points="192,273 200,273 196,279" fill="#475569" />
-
-    <text x="36" y="317" class="ui" font-size="11" fill="#334155">ストップビット</text>
-    <rect x="118" y="302" width="88" height="24" class="input-box" />
-    <text x="128" y="318" class="mono" font-size="11.5" fill="#0F172A">One</text>
-    <polygon points="192,311 200,311 196,317" fill="#475569" />
-
-    <!-- 右列1: 応答待ち時間 -->
-    <rect x="230" y="76" width="194" height="82" class="grp-box" />
-    <rect x="240" y="68" width="84" height="16" fill="#FFFFFF" />
-    <text x="244" y="80" class="grp-lbl">応答待ち時間</text>
-    <line x1="244" y1="104" x2="374" y2="104" stroke="#94A3B8" stroke-width="3" stroke-linecap="round" />
-    <rect x="266" y="95" width="10" height="18" rx="2" fill="#2563EB" />
-    <text x="392" y="109" class="mono" font-size="12" font-weight="700" fill="#1E293B">3</text>
-    <rect x="244" y="128" width="14" height="14" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" />
-    <text x="264" y="139" class="ui" font-size="11" fill="#1E293B">自動調整</text>
-
-    <!-- 右列2: エコー -->
-    <rect x="230" y="168" width="194" height="54" class="grp-box" />
-    <rect x="240" y="160" width="46" height="16" fill="#FFFFFF" />
-    <text x="244" y="172" class="grp-lbl">エコー</text>
-    <circle cx="258" cy="198" r="6.5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
-    <text x="270" y="202" class="ui" font-size="11.5" fill="#0F172A">なし</text>
-    <circle cx="332" cy="198" r="6.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" />
-    <circle cx="332" cy="198" r="3.2" fill="#2563EB" />
-    <text x="344" y="202" class="ui" font-size="11.5" fill="#0F172A">あり</text>
-
-    <!-- 右列3: フロー制御（縦1列4段配置） -->
-    <rect x="230" y="232" width="194" height="116" class="grp-box" />
-    <rect x="240" y="224" width="68" height="16" fill="#FFFFFF" />
-    <text x="244" y="236" class="grp-lbl">フロー制御</text>
-    <circle cx="254" cy="258" r="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" />
-    <circle cx="254" cy="258" r="3" fill="#2563EB" />
-    <text x="266" y="262" class="ui" font-size="11" fill="#0F172A">なし</text>
-
-    <circle cx="254" cy="280" r="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
-    <text x="266" y="284" class="mono" font-size="11" fill="#0F172A">Xon/Xoff</text>
-
-    <circle cx="254" cy="302" r="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
-    <text x="266" y="306" class="mono" font-size="11" fill="#0F172A">RTS</text>
-
-    <circle cx="254" cy="324" r="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
-    <text x="266" y="328" class="mono" font-size="11" fill="#0F172A">Xon/RTS</text>
+    <!-- 第4タブ「プロファイル・自動再接続」収録内容プレビュー -->
+    <rect x="20" y="320" width="416" height="164" rx="4" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.1" />
+    <text x="30" y="340" class="ui" font-size="9.8" font-weight="700" fill="#92400E">第 4 タブ「プロファイル・自動再接続」収録項目（T-1 / T-4）</text>
+    <text x="30" y="364" class="ui" font-size="9.2" fill="#451A03">・通信プロファイル XML（Desktop\Monaca\Term\*.xml）:</text>
+    <text x="42" y="382" class="ui" font-size="9" fill="#451A03">コンボ選択 / 読込 / XML 保存 / 別名保存... / フォルダ</text>
+    <text x="30" y="406" class="ui" font-size="9.2" fill="#451A03">・長時間試験向け 自動再接続 ＆ ハートビート監視:</text>
+    <text x="42" y="424" class="ui" font-size="9" fill="#451A03">☑ 自動再接続を有効化（間隔: 2000 ms / 最大 5 回 / 指数バックオフ）</text>
+    <text x="42" y="442" class="ui" font-size="9" fill="#451A03">☑ ハートビート監視（間隔: 10000 ms / 確認コマンド: *IDN?）</text>
+    <text x="30" y="468" class="ui" font-size="8.8" fill="#64748B">※ プロトコル詳細パラメータは第 2 タブ（選択プロトコル専用タブ）で設定</text>
 
     <!-- 下部共通 OK / キャンセル -->
-    <rect x="122" y="371" width="96" height="30" class="btn-pri" />
-    <text x="170" y="390" class="ui" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">OK</text>
-    <rect x="234" y="371" width="96" height="30" class="btn-box" />
-    <text x="282" y="390" class="ui" font-size="12" font-weight="600" fill="#1E293B" text-anchor="middle">キャンセル</text>
+    <rect x="248" y="506" width="90" height="26" class="btn-pri" />
+    <text x="293" y="523" class="ui" font-size="10.8" font-weight="700" fill="#FFFFFF" text-anchor="middle">OK</text>
+    <rect x="348" y="506" width="96" height="26" class="btn-box" />
+    <text x="396" y="523" class="ui" font-size="10.8" font-weight="600" fill="#1E293B" text-anchor="middle">キャンセル</text>
+
+    <!-- 最下部ステータスバー -->
+    <rect x="1" y="540" width="454" height="25" rx="2" fill="#E2E8F0" stroke="#CBD5E1" />
+    <text x="10" y="556" class="ui" font-size="9.2" font-weight="600" fill="#1E293B">カテゴリ: PLC  |  モード: MelsecMc  |  既定ポート: 5002  |  ライセンス有効</text>
   </g>
 
   <!-- 下部解説ボックス -->
-  <rect x="22" y="440" width="936" height="90" class="callout-box" />
-  <text x="40" y="460" class="ui" font-size="11.5" font-weight="700" fill="#92400E">① 「コマンド集」タブ（全モード共通） ＋ ② 「通信ポート」等のモード別通信設定タブ ＋ ③ 「OK / キャンセル」</text>
-  <text x="40" y="479" class="ui" font-size="11" fill="#451A03">・左図「コマンド集」では「コマンド追加」で CSV を登録し、「↑」「↓」で有効化するコマンド集（上段）と控えリスト（下段）を切り替えます。</text>
-  <text x="40" y="498" class="ui" font-size="10.4" fill="#451A03">・右図の第2タブ以降は通信モードに連動して［通信ポート］／［TELNET］／［Modbus RTU］／［Modbus TCP］／［MELSEC］／［MELSEC MC］／［OMRON FINS］</text>
-  <text x="40" y="516" class="ui" font-size="10.4" fill="#451A03">　／［KEYENCE KV］および［LXI Raw］／［LXI VXI-11］／［LXI HiSLIP］／［LXI Event］／［LXI Sync］／［LXI Multi］（IPv4/IPv6対応）へ切り替わります。</text>
+  <rect x="18" y="594" width="944" height="74" class="callout-box" />
+  <text x="32" y="614" class="ui" font-size="11" font-weight="700" fill="#92400E">① 「コマンド集」タブ（上下 50:50 レスポンシブ） ＋ ② 「モード・疎通テスト」タブ ＋ ③ 「プロファイル・自動再接続」タブ ＆ 最下部ステータスバー</text>
+  <text x="32" y="633" class="ui" font-size="10.2" fill="#451A03">・上部常駐パネルと折りたたみトグルを廃止し、4 つのタブ（コマンド集 / プロトコル専用設定 / モード・疎通テスト / プロファイル・自動再接続）へ完全整理。</text>
+  <text x="32" y="651" class="ui" font-size="10.2" fill="#451A03">・固定サイズ（560×420）・右上閉じるボタン非表示（ControlBox=false）とし、最下部ステータスバーへカテゴリ・モード・既定ポート・ライセンス状態を常時表示します。</text>
 
   <!-- 番号バッジ -->
   <g>
-    <circle cx="42" cy="66" r="11" class="badge-circle" />
-    <text x="42" y="66" class="badge-num">1</text>
+    <circle cx="32" cy="64" r="10.5" class="badge-circle" />
+    <text x="32" y="64" class="badge-num">1</text>
 
-    <circle cx="628" cy="66" r="11" class="badge-circle" />
-    <text x="628" y="66" class="badge-num">2</text>
+    <circle cx="696" cy="64" r="10.5" class="badge-circle" />
+    <text x="696" y="64" class="badge-num">2</text>
 
-    <circle cx="136" cy="404" r="11" class="badge-circle" />
-    <text x="136" y="404" class="badge-num">3</text>
+    <circle cx="520" cy="568" r="10.5" class="badge-circle" />
+    <text x="520" y="568" class="badge-num">3</text>
   </g>
 </svg>

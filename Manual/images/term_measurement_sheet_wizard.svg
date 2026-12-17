@@ -1,0 +1,117 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" width="920" height="470">
+  <defs>
+    <style>
+      .f { font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif; }
+      .mono { font-family: Consolas, "Courier New", monospace; }
+      .title { font-size: 13px; font-weight: 700; fill: #0f172a; }
+      .sec { font-size: 11.5px; font-weight: 700; fill: #1e293b; }
+      .lbl { font-size: 11px; fill: #334155; }
+      .val { font-size: 11px; font-weight: 600; fill: #0f172a; }
+      .note { font-size: 10.2px; fill: #334155; }
+      .tag { font-size: 10.5px; font-weight: 700; fill: #ffffff; }
+    </style>
+    <filter id="sh" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <rect width="920" height="470" fill="#eef2f6"/>
+
+  <!-- Left: MeasurementSheetWizardDialog (Actual Dialog Layout) -->
+  <rect x="16" y="16" width="510" height="438" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#sh)"/>
+
+  <!-- Dialog Title Bar -->
+  <path d="M24,16 H518 A8,8 0 0 1 526,24 V46 H16 V24 A8,8 0 0 1 24,16 Z" fill="#f1f5f9"/>
+  <line x1="16" y1="46" x2="526" y2="46" stroke="#cbd5e1"/>
+  <text x="30" y="35" class="f title">Excel 通信計測シート作成ウィザード</text>
+  <text x="506" y="35" text-anchor="end" class="f lbl">×</text>
+
+  <!-- Banner -->
+  <rect x="28" y="56" width="486" height="36" rx="4" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="38" y="71" class="f" style="font-size:10.5px;font-weight:600;fill:#1e4182;">「接続 ＋ コマンド送受信 ＋ 結果出力領域 ＋ 切断」を備えた</text>
+  <text x="38" y="86" class="f" style="font-size:10.5px;font-weight:600;fill:#1e4182;">通信計測シートを自動生成します。</text>
+
+  <!-- Form Rows -->
+  <text x="32" y="117" class="f lbl">通信モード:</text>
+  <rect x="148" y="102" width="366" height="24" rx="3" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
+  <text x="158" y="118" class="f val">LXI / SCPI 計測器 (Raw / VXI-11 / HiSLIP)             ▼</text>
+
+  <text x="32" y="151" class="f lbl">タスク番号:</text>
+  <rect x="148" y="136" width="180" height="24" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="158" y="152" class="f val">P1 (Term タスク 1)      ▼</text>
+
+  <text x="32" y="185" class="f lbl">接続先メモ:</text>
+  <rect x="148" y="170" width="366" height="24" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="158" y="186" class="mono val">127.0.0.1:5025 (LXI Raw / SCPI)</text>
+
+  <text x="32" y="219" class="f lbl">送信コマンド:</text>
+  <rect x="148" y="204" width="366" height="24" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="158" y="220" class="mono val">MEAS:VOLT:DC?                                  ▼</text>
+
+  <!-- GroupBox: シート生成オプション -->
+  <rect x="28" y="242" width="486" height="148" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="40" y="259" class="f sec">シート生成オプション</text>
+
+  <circle cx="48" cy="279" r="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <circle cx="48" cy="279" r="3" fill="#2563eb"/>
+  <text x="60" y="283" class="f val">新しいワークシートを作成</text>
+
+  <circle cx="240" cy="279" r="6" fill="#ffffff" stroke="#64748b" stroke-width="1.3"/>
+  <text x="252" y="283" class="f lbl">アクティブシートの選択セルへ配置</text>
+
+  <text x="42" y="313" class="f lbl">新規シート名:</text>
+  <rect x="140" y="298" width="358" height="24" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="150" y="314" class="f val">通信計測_P1</text>
+
+  <rect x="42" y="334" width="14" height="14" rx="2" fill="#2563eb" stroke="#1d4ed8"/>
+  <text x="45" y="345" class="f" style="font-size:11px;font-weight:700;fill:#ffffff;">✓</text>
+  <text x="64" y="345" class="f lbl">Start / Step 一括実行ボタンを自動配置する</text>
+
+  <rect x="42" y="360" width="14" height="14" rx="2" fill="#2563eb" stroke="#1d4ed8"/>
+  <text x="45" y="371" class="f" style="font-size:11px;font-weight:700;fill:#ffffff;">✓</text>
+  <text x="64" y="371" class="f lbl">計測結果出力領域（合否判定数式・名前定義付き）を作成する</text>
+
+  <!-- Dialog Footer Buttons -->
+  <rect x="278" y="406" width="136" height="32" rx="4" fill="#186ecd"/>
+  <text x="346" y="426" text-anchor="middle" class="f tag">計測シートを作成</text>
+
+  <rect x="424" y="406" width="90" height="32" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="469" y="426" text-anchor="middle" class="f val">キャンセル</text>
+
+  <!-- Right Panel: Presets & Generated Sheet Summary -->
+  <rect x="542" y="16" width="362" height="438" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#sh)"/>
+
+  <!-- Launch Path Header -->
+  <path d="M550,16 H896 A8,8 0 0 1 904,24 V52 H542 V24 A8,8 0 0 1 550,16 Z" fill="#eff6ff"/>
+  <line x1="542" y1="52" x2="904" y2="52" stroke="#bfdbfe"/>
+  <text x="556" y="38" class="f sec" style="fill:#1d4ed8;">起動元: Excel リボン [Term制御] → [計測シート作成]</text>
+
+  <!-- Mode Presets Table -->
+  <text x="556" y="76" class="f sec">通信モード別 自動プリセット（4 モード対応）</text>
+
+  <rect x="556" y="86" width="334" height="46" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="566" y="103" class="f val" style="fill:#0369a1;">1. RS-232C / USB-COM (汎用シリアル)</text>
+  <text x="566" y="121" class="mono note">COM1 (9600/8N1/CRLF)  |  *IDN?, MEAS:VOLT:DC?, AT</text>
+
+  <rect x="556" y="138" width="334" height="46" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="566" y="155" class="f val" style="fill:#0369a1;">2. Telnet (TCP 23)</text>
+  <text x="566" y="173" class="mono note">127.0.0.1:23  |  *IDN?, status, version, help</text>
+
+  <rect x="556" y="190" width="334" height="46" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="566" y="207" class="f val" style="fill:#0369a1;">3. PLC (MELSEC / MC / Modbus / OMRON / KEYENCE)</text>
+  <text x="566" y="225" class="mono note">127.0.0.1:5002  |  D100 1W読出, 4x0001, DM100</text>
+
+  <rect x="556" y="242" width="334" height="46" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="566" y="259" class="f val" style="fill:#1d4ed8;">4. LXI / SCPI 計測器 (Raw / VXI-11 / HiSLIP)</text>
+  <text x="566" y="277" class="mono note">127.0.0.1:5025  |  MEAS:VOLT:DC?, *IDN?, SYST:ERR?</text>
+
+  <!-- Generated Excel Sheet Structure -->
+  <text x="556" y="314" class="f sec">自動生成される計測シート構成</text>
+  <rect x="556" y="324" width="334" height="116" rx="5" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="568" y="344" class="f note" style="fill:#166534;font-weight:700;">① 制御ブロック: Start / Step ボタン ＋ 開始・現在位置</text>
+  <text x="568" y="366" class="f note" style="fill:#166534;">② 計測シーケンス: 接続(Open) → 送受信 → 切断(Close)</text>
+  <text x="568" y="388" class="f note" style="fill:#166534;">③ 結果出力領域: 測定値・下限/上限・合否判定数式</text>
+  <text x="568" y="410" class="f note" style="fill:#166534;">④ 名前定義連携: 受信結果を自動転記（P1〜P10 対応）</text>
+  <text x="568" y="430" class="f" style="font-size:9.8px;fill:#475569;">※ 同名シート存在時は連番を自動付与して安全作成</text>
+</svg>

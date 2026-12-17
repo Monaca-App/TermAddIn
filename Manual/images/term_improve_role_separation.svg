@@ -1,0 +1,76 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" width="960" height="350">
+  <defs>
+    <style>
+      .f { font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif; }
+      .mono { font-family: Consolas, "Courier New", monospace; }
+      .h1 { font-size: 15px; font-weight: 700; fill: #0f172a; }
+      .h2 { font-size: 13px; font-weight: 700; fill: #ffffff; }
+      .lbl { font-size: 11px; fill: #334155; }
+      .bold { font-size: 11.5px; font-weight: 700; fill: #0f172a; }
+    </style>
+    <filter id="sh" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#d97706"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#0284c7"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="350" fill="#f8fafc" rx="8"/>
+  <text x="480" y="28" text-anchor="middle" class="f h1">TermEmulator（PLC・計測機器を模擬する側）と TermAddIn（通信・自動制御を行う側）の役割分離</text>
+
+  <!-- Left: TermEmulator -->
+  <rect x="24" y="46" width="380" height="282" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2" filter="url(#sh)"/>
+  <path d="M32,46 H396 A8,8 0 0 1 404,54 V84 H24 V54 A8,8 0 0 1 32,46 Z" fill="#d97706"/>
+  <text x="40" y="70" class="f h2">TermEmulator（仮想機器・PLC・LXI 模擬側）</text>
+
+  <rect x="40" y="96" width="348" height="68" rx="6" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="52" y="114" class="f bold" style="fill:#92400e;">① 13 プロトコル対応の仮想機器・仮想レジスタ模擬</text>
+  <text x="52" y="132" class="f lbl">• COM(c2c) / Telnet / PLC 5種(三菱・オムロン・キーエンス・Modbus)</text>
+  <text x="52" y="149" class="f lbl">• LXI 6種(Raw/VXI-11/HiSLIP/Event/Sync/Multi) 応答模擬</text>
+
+  <rect x="40" y="174" width="348" height="68" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="52" y="192" class="f bold" style="fill:#b91c1c;">② ワンクリック通信異常・異常応答注入</text>
+  <text x="52" y="210" class="f lbl">• 無応答タイムアウト / NAK エラー / BCC・CRC 破損 / 遅延</text>
+  <text x="52" y="227" class="f lbl">• 異常時リトライ・エラー分岐シーケンスを安全検証</text>
+
+  <rect x="40" y="252" width="348" height="62" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="52" y="270" class="f bold">③ 接続先ポート・c2c ペア自動共有</text>
+  <text x="52" y="288" class="f lbl">• 稼働中 IP/ポート・仮想 COM ペアを TermAddIn へ通知</text>
+  <text x="52" y="304" class="f lbl" style="fill:#dc2626;font-weight:600;">✕ Excel 成績書出力や検査合否ロジックは持たない</text>
+
+  <!-- Arrows -->
+  <line x1="406" y1="146" x2="550" y2="146" stroke="#d97706" stroke-width="3" marker-end="url(#arrA)"/>
+  <rect x="418" y="112" width="124" height="28" rx="5" fill="#fffbeb" stroke="#f59e0b"/>
+  <text x="480" y="125" text-anchor="middle" class="f bold" style="font-size:10px;fill:#92400e;">模擬応答フレーム</text>
+  <text x="480" y="136" text-anchor="middle" class="mono" style="font-size:9px;fill:#b45309;">ポート/c2c自動検出</text>
+
+  <line x1="552" y1="234" x2="408" y2="234" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrB)"/>
+  <rect x="418" y="242" width="124" height="28" rx="5" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="480" y="255" text-anchor="middle" class="f bold" style="font-size:10px;fill:#0369a1;">制御コマンド送信</text>
+  <text x="480" y="266" text-anchor="middle" class="mono" style="font-size:9px;fill:#0369a1;">SCPI / PLC / Modbus</text>
+
+  <!-- Right: TermAddIn -->
+  <rect x="556" y="46" width="380" height="282" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2" filter="url(#sh)"/>
+  <path d="M564,46 H928 A8,8 0 0 1 936,54 V84 H556 V54 A8,8 0 0 1 564,46 Z" fill="#0284c7"/>
+  <text x="572" y="70" class="f h2">TermAddIn（本物の通信制御・データ取得を行う側）</text>
+
+  <rect x="572" y="96" width="348" height="68" rx="6" fill="#e0f2fe" stroke="#7dd3fc"/>
+  <text x="584" y="114" class="f bold" style="fill:#0369a1;">① 2 段階通信設定 ＆ 1 クリック疎通テスト</text>
+  <text x="584" y="132" class="f lbl">• カテゴリ別プロトコル選択（既定ポート・9600/8N1 自動設定）</text>
+  <text x="584" y="149" class="f lbl">• USB シリアル機器名列挙＋稼働中 TermEmulator 自動候補</text>
+
+  <rect x="572" y="174" width="348" height="68" rx="6" fill="#eef2ff" stroke="#a5b4fc"/>
+  <text x="584" y="192" class="f bold" style="fill:#3730a3;">② 試し送受信 ＆ 応答パース確認</text>
+  <text x="584" y="210" class="f lbl">• *IDN? / D0 読出 / HR0 読出を 1 クリック実行して応答確認</text>
+  <text x="584" y="227" class="f lbl">• 受信文字列の数値抽出結果をプレビューしてコマンドコピー</text>
+
+  <rect x="572" y="252" width="348" height="62" rx="6" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="584" y="270" class="f bold" style="fill:#065f46;">③ 多重タスク実行（P1〜P10）＆ Excel 自動計測</text>
+  <text x="584" y="288" class="f lbl">• 複数 PLC・計測器を並列制御して Excel セルへ自動記録</text>
+  <text x="584" y="304" class="f lbl">• 通信ログ（ASCII/HEX 切替）と平易なエラー原因ガイド</text>
+</svg>

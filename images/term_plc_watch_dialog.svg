@@ -1,0 +1,153 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 620" width="920" height="620">
+  <defs>
+    <style>
+      .f { font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif; }
+      .mono { font-family: Consolas, "Courier New", monospace; }
+      .title { font-size: 13px; font-weight: 700; fill: #0f172a; }
+      .sec { font-size: 11.5px; font-weight: 700; fill: #1e293b; }
+      .lbl { font-size: 11px; fill: #334155; }
+      .val { font-size: 11px; font-weight: 600; fill: #0f172a; }
+      .th { font-size: 10.5px; font-weight: 700; fill: #334155; }
+      .td { font-size: 10.5px; fill: #0f172a; }
+      .note { font-size: 10.5px; fill: #334155; }
+    </style>
+    <filter id="sh" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <rect width="920" height="620" fill="#eef2f6"/>
+
+  <!-- Dialog Frame -->
+  <rect x="16" y="14" width="888" height="592" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#sh)"/>
+
+  <!-- Title Bar -->
+  <path d="M24,14 H896 A8,8 0 0 1 904,22 V44 H16 V22 A8,8 0 0 1 24,14 Z" fill="#f1f5f9"/>
+  <line x1="16" y1="44" x2="904" y2="44" stroke="#cbd5e1"/>
+  <text x="32" y="33" class="f title">PLC レジスタ・ライブウォッチ ＆ ビット待機支援</text>
+  <text x="880" y="33" text-anchor="end" class="f lbl">×</text>
+
+  <!-- Top Control Bar -->
+  <rect x="28" y="54" width="864" height="38" rx="5" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="40" y="77" class="f val">対象 PLC プロトコル:</text>
+  <rect x="158" y="61" width="234" height="24" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="1.3"/>
+  <text x="168" y="77" class="f val">MELSEC MC プロトコル (Mc_*)    ▼</text>
+
+  <text x="406" y="77" class="f lbl">更新周期(ms):</text>
+  <rect x="484" y="61" width="68" height="24" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="510" y="77" text-anchor="middle" class="mono val">500</text>
+  <text x="542" y="77" text-anchor="middle" class="f" style="font-size:9px;fill:#64748b;">↕</text>
+
+  <rect x="564" y="60" width="154" height="26" rx="4" fill="#ffeae8" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="641" y="77" text-anchor="middle" class="f val" style="fill:#b9201c;">■ ライブウォッチ停止</text>
+
+  <rect x="726" y="60" width="68" height="26" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="760" y="77" text-anchor="middle" class="f lbl">1回更新</text>
+
+  <text x="804" y="77" class="f" style="font-size:9.8px;fill:#166534;font-weight:700;">停止時は ▶ 開始</text>
+
+  <!-- Group 1: Watch Table -->
+  <rect x="28" y="102" width="864" height="206" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="40" y="120" class="f sec">PLC デバイス監視リスト（D100 / M10 / 4x0001 等）</text>
+
+  <!-- Add Row Bar -->
+  <text x="40" y="145" class="f lbl">デバイス:</text>
+  <rect x="96" y="130" width="96" height="22" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="104" y="145" class="mono val">D101</text>
+
+  <rect x="200" y="130" width="106" height="22" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="208" y="145" class="f lbl">Word (DEC)   ▼</text>
+
+  <rect x="314" y="129" width="90" height="24" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="359" y="145" text-anchor="middle" class="f val">＋ 監視追加</text>
+
+  <rect x="412" y="129" width="86" height="24" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="455" y="145" text-anchor="middle" class="f lbl">選択行削除</text>
+
+  <rect x="520" y="131" width="14" height="14" rx="2" fill="#fff8d2" stroke="#eab308"/>
+  <text x="540" y="143" class="f" style="font-size:10px;fill:#854d0e;">淡黄色＝前回更新から値が変化した行を自動ハイライト</text>
+
+  <!-- DataGridView -->
+  <rect x="40" y="160" width="840" height="136" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+  <!-- Header -->
+  <rect x="41" y="161" width="838" height="24" fill="#f1f5f9"/>
+  <line x1="40" y1="185" x2="880" y2="185" stroke="#cbd5e1"/>
+  <text x="54" y="177" class="f th">デバイス</text>
+  <text x="176" y="177" class="f th">形式</text>
+  <text x="316" y="177" class="f th">現在値</text>
+  <text x="486" y="177" class="f th">更新時刻</text>
+  <text x="626" y="177" class="f th">用途メモ</text>
+
+  <!-- Row 1 (Changed highlight) -->
+  <rect x="41" y="186" width="838" height="26" fill="#fff8d2"/>
+  <line x1="40" y1="212" x2="880" y2="212" stroke="#e2e8f0"/>
+  <text x="54" y="203" class="mono val">M10</text>
+  <text x="176" y="203" class="f td">Bit (0/1)</text>
+  <text x="316" y="203" class="mono val" style="fill:#15803d;">1 (ON)</text>
+  <text x="486" y="203" class="mono td">10:15:32.510</text>
+  <text x="626" y="203" class="f td">開始要求ビット (PLC -&gt; PC)</text>
+
+  <!-- Row 2 (Changed highlight) -->
+  <rect x="41" y="213" width="838" height="26" fill="#fff8d2"/>
+  <line x1="40" y1="239" x2="880" y2="239" stroke="#e2e8f0"/>
+  <text x="54" y="230" class="mono val">D100</text>
+  <text x="176" y="230" class="f td">Word (DEC)</text>
+  <text x="316" y="230" class="mono val" style="fill:#1d4ed8;">1234</text>
+  <text x="486" y="230" class="mono td">10:15:32.510</text>
+  <text x="626" y="230" class="f td">測定値レジスタ</text>
+
+  <!-- Row 3 -->
+  <rect x="41" y="240" width="838" height="26" fill="#ffffff"/>
+  <line x1="40" y1="266" x2="880" y2="266" stroke="#e2e8f0"/>
+  <text x="54" y="257" class="mono val">M11</text>
+  <text x="176" y="257" class="f td">Bit (0/1)</text>
+  <text x="316" y="257" class="mono td">0 (OFF)</text>
+  <text x="486" y="257" class="mono td">10:15:32.510</text>
+  <text x="626" y="257" class="f td">測定完了ビット (PC -&gt; PLC)</text>
+
+  <!-- Row 4 -->
+  <rect x="41" y="267" width="838" height="28" fill="#ffffff"/>
+  <text x="54" y="284" class="mono val">4x0001</text>
+  <text x="176" y="284" class="f td">Word (DEC)</text>
+  <text x="316" y="284" class="mono td" style="fill:#64748b;">1042 [模擬]</text>
+  <text x="486" y="284" class="mono td">10:15:32.510</text>
+  <text x="626" y="284" class="f td">Modbus 保持レジスタ例</text>
+
+  <!-- Group 2: Handshake Template -->
+  <rect x="28" y="318" width="864" height="232" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="40" y="336" class="f sec">ビット待機ハンドシェイク雛形（開始ビット ON 待ち → 測定値読出 → 完了ビット書込）</text>
+
+  <!-- Handshake Config Bar -->
+  <text x="40" y="362" class="f lbl">開始ビット:</text>
+  <rect x="104" y="347" width="76" height="22" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="112" y="362" class="mono val">M10</text>
+
+  <text x="192" y="362" class="f lbl">測定値レジスタ:</text>
+  <rect x="278" y="347" width="76" height="22" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="286" y="362" class="mono val">D100</text>
+
+  <text x="366" y="362" class="f lbl">完了ビット:</text>
+  <rect x="430" y="347" width="76" height="22" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="438" y="362" class="mono val">M11</text>
+
+  <rect x="524" y="345" width="184" height="26" rx="4" fill="#e8f2ff" stroke="#78a8e0" stroke-width="1.3"/>
+  <text x="616" y="362" text-anchor="middle" class="f val" style="fill:#144a98;">ハンドシェイク雛形をコピー</text>
+
+  <!-- Generated Handshake Script Box -->
+  <rect x="40" y="378" width="840" height="160" rx="4" fill="#fafbfd" stroke="#94a3b8"/>
+  <text x="52" y="396" class="mono" style="font-size:10.5px;fill:#64748b;">; --- PLC ハンドシェイクシーケンス雛形（自動生成） ---</text>
+  <text x="52" y="411" class="mono" style="font-size:10.5px;fill:#64748b;">; 開始ビット ON 待ち (M10) -&gt; 測定値読出 (D100) -&gt; 完了ビット書込 (M11)</text>
+  <text x="52" y="427" class="mono" style="font-size:10.8px;fill:#0f172a;">,SEQUENCE, #WAIT_START_BIT#, Mc_ReadBit, "M10", "1", "START_FLG"</text>
+  <text x="52" y="443" class="mono" style="font-size:10.8px;fill:#0f172a;">,SEQUENCE, 20, Judge, EQU, "$START_FLG$", "1", #WAIT_POLL#</text>
+  <text x="52" y="459" class="mono" style="font-size:10.8px;fill:#1d4ed8;font-weight:700;">,SEQUENCE, 30, Mc_ReadWord, "D100", "1", "MEAS_VAL", "DEC"</text>
+  <text x="52" y="475" class="mono" style="font-size:10.8px;fill:#0f172a;">,SEQUENCE, 40, Set_Data, "RESULT_DATA", "R:%s", "%s"</text>
+  <text x="52" y="491" class="mono" style="font-size:10.8px;fill:#15803d;font-weight:700;">,SEQUENCE, 50, Mc_WriteBit, "M11", "1"</text>
+  <text x="52" y="507" class="mono" style="font-size:10.8px;fill:#0f172a;">,SEQUENCE, 60, Exit</text>
+  <text x="52" y="523" class="mono" style="font-size:10.8px;fill:#475569;">,SEQUENCE, #WAIT_POLL#, Wait, 500   /   ,SEQUENCE, 80, Jump, #WAIT_START_BIT#</text>
+
+  <!-- Footer -->
+  <text x="32" y="582" class="f note">対応 5 PLC: MELSEC MC / MELSEC 計算機リンク / Modbus / OMRON FINS / KEYENCE KV（未接続時は [模擬] 値で動作確認可）</text>
+  <rect x="798" y="562" width="94" height="30" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="845" y="581" text-anchor="middle" class="f val">閉じる</text>
+</svg>

@@ -1,0 +1,57 @@
+; ==============================================================================
+; Term Macro Script: 通信プロファイル XML 起動サンプル (LxiRaw DMM)
+; 生成AI: Antigravity (Gemini 3.1 Pro (Medium))
+; 対象システム: LXI Raw Socket 計測器 (--profile=DMM_LxiRaw 連携検証)
+; ==============================================================================
+TITLE, "Term_ProfileLaunch_Sample - DMM LXI Raw プロファイル起動"
+
+; ------------------------------------------------------------------------------
+; コマンド定義: PROF_DMM_OPEN (LXI Raw 接続および初期化)
+; ------------------------------------------------------------------------------
+COMMAND, "PROF_DMM_OPEN"
+,PARAM, HOST_IP, Text, "接続先IP", "127.0.0.1"
+,PARAM, PORT_NO, Text, "TCPポート番号", "5025"
+,PARAM, TIMEOUT_MS, Text, "通信タイムアウト(ms)", "5000"
+,PARAM, ALIAS, List, "セッションエイリアス", "default"
+,PARAM, INIT_CMD, List, "初期化コマンド", "*CLS;:TRIG:SOUR IMM", "*RST;*CLS;:TRIG:SOUR IMM"
+
+,SEQUENCE, 10, LxiRaw_Open, "$HOST_IP$", $PORT_NO$, $TIMEOUT_MS$, "$ALIAS$"
+,SEQUENCE, 20, LxiRaw_Send, "$INIT_CMD$"
+,SEQUENCE, 30, Exit
+
+; ------------------------------------------------------------------------------
+; コマンド定義: PROF_DMM_MEAS_DCV (DC 電圧連続計測)
+; ------------------------------------------------------------------------------
+COMMAND, "PROF_DMM_MEAS_DCV", "RESULT_DATA"
+,PARAM, RANGE, List, "測定レンジ", "AUTO", "0.1", "1", "10", "100", "1000"
+,PARAM, NPLC, List, "積分時間NPLC", "1", "0.2", "10", "100"
+,PARAM, COUNT, List, "取得回数", "5", "1", "10", "20", "50"
+,PARAM, INTERVAL, List, "サンプリング周期(ms)", "200", "100", "500", "1000"
+,PARAM, TIMESTAMP_EN, List, "タイムスタンプ付加", "false", "true"
+,PARAM, RESULT_DATA, Range, "測定データ結果", ""
+,PARAM, RAW_VAL, Work, "受信ワーク値", ""
+,PARAM, LOOP_CNT, Work, "ループカウンタ", "0"
+
+,SEQUENCE, 10, Time_Stamp, $TIMESTAMP_EN$
+,SEQUENCE, 20, LxiRaw_Send, ":CONF:VOLT:DC $RANGE$;:VOLT:DC:NPLC $NPLC$"
+,SEQUENCE, 30, Param_Set, "PROF_DMM_MEAS_DCV", "0", "LOOP_CNT"
+,SEQUENCE, #LOOP_START#, LxiRaw_Query, ":READ?", "RAW_VAL", 5000
+,SEQUENCE, 50, Judge, EQU, "$TIMESTAMP_EN$", "true", #PARSE_NO_TS#
+,SEQUENCE, 60, Set_Data, "RESULT_DATA", "[ %s %s ] R:%f", "%s, %s, %0.6f"
+,SEQUENCE, 70, Jump, #CHECK_COUNT#
+,SEQUENCE, #PARSE_NO_TS#, Set_Data, "RESULT_DATA", "R:%f", "%0.6f"
+,SEQUENCE, #CHECK_COUNT#, Param_Add, "PROF_DMM_MEAS_DCV", "LOOP_CNT", "1"
+,SEQUENCE, 100, Judge, LT, $LOOP_CNT$, $COUNT$, #FINISH#
+,SEQUENCE, 110, Wait, $INTERVAL$
+,SEQUENCE, 120, Jump, #LOOP_START#
+,SEQUENCE, #FINISH#, Time_Stamp, false
+,SEQUENCE, 140, Exit
+
+; ------------------------------------------------------------------------------
+; コマンド定義: PROF_DMM_CLOSE (接続終了)
+; ------------------------------------------------------------------------------
+COMMAND, "PROF_DMM_CLOSE"
+,PARAM, ALIAS, List, "切断エイリアス", "default", "ALL"
+
+,SEQUENCE, 10, LxiRaw_Close, "$ALIAS$"
+,SEQUENCE, 20, Exit

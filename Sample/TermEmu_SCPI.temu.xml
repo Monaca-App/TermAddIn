@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<TermEmulatorProfile Version="1.0">
+  <Channel ChannelId="0" Enabled="true" Name="TermEmu_SCPI (LxiRaw 127.0.0.1:5025)" Mode="TcpServerDevice" ProtocolKey="LxiRaw" ShareGlobalMemory="true">
+    <EndpointA PortName="COM10" BaudRate="9600" DataBits="8" Parity="None" StopBits="One" Handshake="None" ListenAddress="127.0.0.1" Port="5025" PipeName="TermEmulatorPipe0" />
+    <EndpointB TargetHost="127.0.0.1" TargetPort="5025" TargetPortName="COM11" TargetBaudRate="9600" />
+    <Framing DelimiterMode="Lf" IdleTimeoutMs="20" FixedFrameLength="8" CustomDelimiterHex="0A" EncodingName="ASCII" DefaultTerminator="\n" DefaultChecksum="None" />
+    <ProtocolOptions>
+      <ProtocolOption Key="BaseDelayMs" Value="5" />
+      <ProtocolOption Key="DefaultStb" Value="16" />
+      <ProtocolOption Key="DualStackIpv6" Value="true" />
+      <ProtocolOption Key="IdnResponse" Value="Monaca Instruments,DMM-LxiRaw,SN20260001,1.00" />
+      <ProtocolOption Key="SubAddress" Value="" />
+      <ProtocolOption Key="EnableAdvertiser" Value="true" />
+      <ProtocolOption Key="AdvertiserHttpPort" Value="8080" />
+    </ProtocolOptions>
+    <Rules>
+      <Rule RuleId="r001" Enabled="true" Name="IDN Query" Priority="10" PatternType="ExactAscii" MatchPattern="*IDN?" CaseSensitive="false" ReplyPayload="Monaca Instruments,DMM-LxiRaw,SN20260001,1.00" ReplyIsHex="false" ResponseDelayMs="5" AppendChecksum="None" AppendTerminator="true" MemoryWriteExpression="" />
+      <Rule RuleId="r002" Enabled="true" Name="DCV Read" Priority="20" PatternType="ContainsAscii" MatchPattern="MEAS:VOLT:DC?" CaseSensitive="false" ReplyPayload="+$RANDF:4.998000,5.002000$E+00" ReplyIsHex="false" ResponseDelayMs="5" AppendChecksum="None" AppendTerminator="true" MemoryWriteExpression="" />
+      <Rule RuleId="r003" Enabled="true" Name="READ Query" Priority="30" PatternType="ContainsAscii" MatchPattern="READ?" CaseSensitive="false" ReplyPayload="+$RANDF:4.998000,5.002000$E+00" ReplyIsHex="false" ResponseDelayMs="5" AppendChecksum="None" AppendTerminator="true" MemoryWriteExpression="" />
+    </Rules>
+    <FaultInjection Enabled="false" Direction="TxOnly" BaseLatencyMs="20" JitterMs="5" ChunkSplitEnabled="false" ChunkSizeBytes="16" InterChunkGapMs="10" DropTrigger="EveryNPackets" DropEveryN="10" DropPercent="5" CorruptTrigger="EveryNPackets" CorruptKind="InvertLastTwoBytes" CorruptEveryN="10" CorruptPercent="5" DisconnectEveryNPackets="0" DisconnectHoldMs="500" />
+    <PeriodicEmit PeriodicEnabled="false" IntervalMs="2000" PeriodicPayload="+5.000000E+00" PeriodicIsHex="false" AppendChecksum="None" AppendTerminator="true" ScenarioEnabled="false" ScenarioLoop="true" />
+  </Channel>
+</TermEmulatorProfile>
